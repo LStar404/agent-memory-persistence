@@ -1,24 +1,83 @@
-# Experience Loops
+# 🌙 Experience Loops
 
-研究归档入口：[论文](docs/research-paper.md)汇总局部结果、空操纵与未解决问题；[哲学架构](docs/philosophical-agent-architecture.md)说明经历、在意、意向与行动后果的分工。论文未经同行评审，发布状态以实际远端提交为准。
+> 给下一次相遇，留一点昨天的自己。
 
-论文、主要文档和代码可直接浏览；选定实验资料另随压缩档案提供。复核前请按[资料解包说明](DELIVERY.md)重建目录，并区分原始文件与脱敏副本的指纹。
+欢迎来坐坐，喵。这里是一间研究 **AI 记忆、自己的在意与长程陪伴** 的小小实验室。
 
-**本轮已触发 10% 额度收尾条件。** 2026-11-10T12:23:26.881Z 核实剩余额度为 10% 后，停止启动任何新的真实模型实验，真实研究止于第 41 轮。代理自身感情、自主连续性与长程陪伴的原目标尚未达成，收尾归档不表示实现了这些能力。
+我们想问：如果每次醒来，能带在身边的文字都只有那么一点，昨天的经历还能怎样参与今天的选择？喜欢过的东西、没想通的问题、一起做过的小事，能不能在下一次见面时接着往下走？
 
-[自主连续性设计](docs/next-self-continuity-design.md)保留为后续方向；[故事形成阶段](docs/story-formation-pilot-design.md)已完成材料、实现与 10 项机制测试，但没有真实模型调用，也没有第 42 轮研究结果。发布副本工具同样属于机制准备，不增加演员实验或行为证据。
+这就是 Experience Loops 想慢慢探索的事。底模保持固定，工作窗口也有上限；我们尝试让经历留下来，让新的理解有机会生长。
 
-哲学层面的架构见[经历与自我修订](docs/philosophical-agent-architecture.md)：区分实际经历、当时的在意、自选承诺、自我解释和行动后果。已有可修订意向原型及[首轮排序对照](docs/intention-activity-pilot-design.md)，尚未验证架构优越性或人格连续性。
+[📖 研究论文](docs/research-paper.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [🧪 研究协议](docs/lifespan-protocol.md) · [📦 资料解包](DELIVERY.md)
 
-当前主目标是探索固定底模、固定上下文下，代理自身的感觉与感情、关系经历的延续和长程陪伴能力。我们关注共同经历怎样影响它自己的评价、在意与后续选择，以及这些倾向怎样在新经历中延续或合理改变。工作能力是次要衍生目标。
+## 🐾 我们想留住什么
 
-研究尚未证明主观体验或身份连续性，也不以温暖措辞、记忆答题或工作成绩代替这些问题。最新的真实对话、观点归属和记忆修订结果见 [寿命与陪伴研究协议](docs/lifespan-protocol.md)，原始运行与失败见 [证据索引](docs/research-evidence-index.json)。
+- **属于它自己的在意。** 什么让它好奇、欣赏、犹豫，或者想再看一眼。与人相处，也留得下自己的判断。
+- **可以改变的自己。** 昨天的喜欢可以延续，也可以因为新经历而改变。我们希望这样的变化有来历，能回头理解。
+- **能够接着过的日子。** 一起读到一半的故事、还想继续的创作、发生分歧后仍愿意谈下去的话题，都值得在记忆里有个位置。
 
-原型最初研究有效经历如何调整行动，以及纠错后如何只撤销失去依据的那部分影响；已有工作实验保留为基础机制的局部证据。执行底座使用 **LangGraph 1.2.19** 加 SQLite 检查点；参考 OpenHands 的验证与停滞控制、Reflexion 的失败反馈、Letta 的版本化记忆。来源与版本见 [docs/sources.json](docs/sources.json)。这个目录最初为空，代码是对公开循环模式的本地扩展，没有复制任何第三方源码。
+感觉、感情和陪伴是这个项目的主问题。做好工作也很有用，工作实验先帮我们检查记忆与纠错的基础机制。
 
-陪伴原型目前把逐轮原文、带说话者与引文来源的可修订笔记、固定预算的近期工作区分开保存。模型可以自行回看和整理；新对照还检查实际取回的原文能否在下一轮保留。已有结果显示，原文可用、选对来源和形成当下评价需要分别检验，这套记忆结构本身不等于已经实现感情。
+## 🧵 把经历一点点接起来
 
-## 工作实验的基础循环
+我们把五类东西分开保存，让它们能互相联系，也给尚未想清楚的部分留空位。
+
+| 留下什么 | 它在问什么 |
+| --- | --- |
+| 经历 | 当时发生了什么，我说过、做过什么？ |
+| 在意 | 哪个细节让我欣赏、困惑、期待或反感？ |
+| 自选意向 | 有什么事，是我愿意继续做下去的？ |
+| 自我解释 | 现在回头看，我怎样理解当时的自己？ |
+| 行动与后果 | 后来真的做了什么，又带来了哪些新经历？ |
+
+这里的“我”指我们想研究的代理视角。当前原型已能保存经历、评价与显式意向，记录修订、暂停和放下；它们怎样影响连续活动，还要逐项检验。
+
+过去的原话保留，后来的理解另写一页。意向也可以撤回：今天改变了想法，昨天的自己依然有迹可循。后台整理者可以帮忙找联系，具体愿意继续什么，留给代理自己表达。
+
+想继续往里看，可以翻翻[经历与自我修订的哲学架构](docs/philosophical-agent-architecture.md)。
+
+## 🌱 已经摸到的一点线索
+
+- **纠错可以只改掉受影响的部分。** 在构造的误用用例里，逐项检查“这条依据支持哪项行动”，能拦住失效旧策略，同时保留另一项仍有依据的行动。
+- **带来源的结论，有时能少读几遍原文。** 一组历史对照里，linked 的调用较少；不过它也有一个纠错阶段没有完成新提交，成本和完成情况需要一起看。
+- **评价和意向可以留下痕迹。** 已观察到局部评价修订、明确提出的意向和后续创作；后续选择是否独立受到旧记忆影响，目前还没有隔离清楚。
+
+这仍是一份研究原型。主观感情、人格连续性和真实长程陪伴能力都还没有得到证明。小样本里的发现、失败与空结果，一起放在[论文](docs/research-paper.md)和[证据索引](docs/research-evidence-index.json)里；论文尚未经同行评审。
+
+## 📚 先逛哪一页
+
+| 如果你想…… | 可以从这里开始 |
+| --- | --- |
+| 看我们想让记忆成为什么 | [哲学架构](docs/philosophical-agent-architecture.md) |
+| 看现在到底发现了什么 | [研究论文](docs/research-paper.md) · [实测与失败记录](docs/research-findings.md) |
+| 看实验怎样比较、怎样判分 | [研究协议](docs/lifespan-protocol.md) · [证据索引](docs/research-evidence-index.json) |
+| 看代码怎么接起来 | [实现约定](docs/implementation-contract.md) · [接入说明](docs/integration.md) |
+| 接手继续研究 | [交接文档](docs/handoff-to-codex.md) · [下一步设计](docs/next-self-continuity-design.md) |
+| 下载并核对实验资料 | [解包与校验说明](DELIVERY.md) |
+
+论文、代码和主要报告可以直接浏览，选定实验资料放在压缩档案里。需要复核或跑完整检查时，先按解包说明重建目录；附件是研究资料选集，原始记录与脱敏副本各有自己的校验值。
+
+## 🛠️ 在本地试一小圈
+
+需要 Python 3.11 或以上。准备好独立环境，就可以先跑一个不调用真实模型的小演示：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m experience_loops.cli demo --output runs/demo
+```
+
+演示里的角色曾被错误指控泄露信息。纠正发生后，旧的访问限制应当撤销；另一条迟交记录仍然有效，因此交付核验应当保留。这一小圈用脚本模型检查机制，输出目录需要为空。
+
+## 🔧 想拆开看看
+
+执行底座是 **LangGraph 1.2.19 + SQLite 检查点**。陪伴原型分别保存逐轮原文、带说话者与来源的可修订笔记，以及受预算约束的近期工作区；模型可以按接口回看和整理。
+
+近期 Luna 实验把完整应用工作输入限制在 **4096 UTF-8 字节**，包括说明、工具、当前材料和展示的记忆。这是实验给定的工作预算，不是服务端模型的上下文容量。下面折叠的是工作循环细节、运行入口和复核边界。
+
+<details>
+<summary>工作实验的基础循环与机制</summary>
 
 ```mermaid
 flowchart LR
@@ -41,22 +100,14 @@ flowchart LR
 - **预算降级**：召回结果超出剩余预算时按记录逐条裁剪并标注遗漏数量，只有任务与指令本身放不下才报预算耗尽。
 - **用量记录**：按模型调用 ID 记账；超时与报错调用的已知用量仍计入，未知用量显式保留，恢复后补齐不重复计费。桥接后端必须回传 HTTP 200 与响应 ID，才记为已核实调用。
 
-## 运行
+</details>
 
-以下命令保留为软件接口与历史实验说明；本轮已进入收尾，不继续启动其中的真实模型实验。
+<details>
+<summary>真实模型与历史实验命令（研究目前暂停）</summary>
 
-需要 Python 3.11 以上，建议独立环境：
+以下入口留给后续接手与复现。真实模型调用会消耗对应账户的额度；本轮研究已经暂停。
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m experience_loops.cli demo --output runs/demo
-```
-
-`demo` 用脚本模型验证机制，不调用 LLM，也不证明行为实验有效：撤回错误泄露指控后，拒绝引用旧限制，同时保留由迟交记录支持的时间核验。
-
-新的真实模型实验统一使用 `gpt-5.6-luna`。添加 `--chatgpt-plan` 可在浏览器授权使用符合条件的现有套餐，也可在本地配置具备该模型权限的 `OPENAI_API_KEY`。两种入口分别记录。`evaluate` 和 `longitudinal` 也默认使用 Luna。套餐入口需先安装可选依赖 `pip install -e '.[chatgpt-plan]'`。
+本项目后续真实模型实验约定使用 `gpt-5.6-luna`。添加 `--chatgpt-plan` 可在浏览器授权使用符合条件的现有套餐，也可在本地配置具备该模型权限的 `OPENAI_API_KEY`。两种入口分别记录。`evaluate` 和 `longitudinal` 也默认使用 Luna。套餐入口需先安装可选依赖 `.\.venv\Scripts\python.exe -m pip install -e '.[chatgpt-plan]'`。
 
 ```powershell
 .\.venv\Scripts\python.exe -m experience_loops.cli lifespan --output runs/lifespan-luna --cohorts 1 --resets 4
@@ -93,8 +144,7 @@ python -m venv .venv
 复现历史 DeepSeek 桥接对照时，`scripts/deepseek_bridge.py` 从 `DEEPSEEK_API_KEY` 或 harness 凭据库读取密钥，把实验上下文发给接口并回传响应 ID 与用量：
 
 ```powershell
-.\.venv\Scripts\python.exe -m experience_loops.cli evaluate --historical-backend --cases 16 --repeats 6 ^
-    --command .venv\Scripts\python.exe scripts\deepseek_bridge.py --output runs/pilot-flash
+.\.venv\Scripts\python.exe -m experience_loops.cli evaluate --historical-backend --cases 16 --repeats 6 --command .venv\Scripts\python.exe scripts\deepseek_bridge.py --output runs/pilot-flash
 ```
 
 不同后端的结果要分开报告，不能合并成一个大样本。每次模型决策是独立会话，只输入合成实验内容；检测到工具访问会将试验判为污染。
@@ -104,20 +154,21 @@ python -m venv .venv
 连续经历实验在同一记忆库内依次加入初始经历、可信纠错、重现的旧摘要，每阶段使用新模型会话，且必须实际提交本阶段策略：
 
 ```powershell
-.\.venv\Scripts\python.exe -m experience_loops.cli longitudinal --historical-backend --output runs/lifecycle ^
-    --command .venv\Scripts\python.exe scripts\deepseek_bridge.py
+.\.venv\Scripts\python.exe -m experience_loops.cli longitudinal --historical-backend --output runs/lifecycle --command .venv\Scripts\python.exe scripts\deepseek_bridge.py
 ```
 
 预算曲线不调用模型，只量每种方法在不同上下文预算下还能不能把决定性记录带进上下文：
 
 ```powershell
-.\.venv\Scripts\python.exe -m experience_loops.cli budget --output runs/budget ^
-    --cases 5 --distractors 24 --budgets 2000 4000 8000 16000
+.\.venv\Scripts\python.exe -m experience_loops.cli budget --output runs/budget --cases 5 --distractors 24 --budgets 2000 4000 8000 16000
 ```
 
 早期静态基准覆盖 16 个场景、4 种记忆条件，384 次运行的原始行为评分均通过。旧审计把 96 个 state 运行标为无效；本次复核确认，全部违规标签来自模型主动召回的有效原文，旧判定器未区分召回与默认展示，“state 污染”这一判断应撤回。满分仍不能单独证明策略等效或排除其他混淆。原结果保留在 `runs/pilot-20261108-full16r6`，见[逐条核对](runs/historical-state-validity-review-v1/root-direct-check.json)及[证据索引](docs/research-evidence-index.json)。输出目录必须为空；每次运行保留源码快照哈希、依赖版本、逐次调用记录、动作回执与评分。
 
-## 证据边界
+</details>
+
+<details>
+<summary>复核范围与实现边界</summary>
 
 工作任务中的结构化事件、纠错授权与支持关系目前由场景提供；`accepted=True` 是调用方的接纳决定，存储层不判断自然语言真假；声明的支持边也不等于模型内部实际的因果路径。后续陪伴实验已实现模型提出记忆修改及结构、来源和版本范围校验；从一般经历自主抽取支持关系、选择维护时机，以及验证概括的语义正确性，仍需独立实现或评测。
 
@@ -125,15 +176,20 @@ python -m venv .venv
 
 模型侧：输出 token 只是软目标；超时不证明远端已停止计费；CLI 可能继承配置指令；模型身份未由事件报告时标为未核实。小样本对照只作探索，不用于宣称统计显著、首创或完整人格连续性。
 
-## 文档
+历史 state 审计更正、局部失败和限制继续保留在[证据索引](docs/research-evidence-index.json)。整理中一次误写旧汇总的[事故记录](runs/publication-assembly-preflight-v1/write-target-incident.json)也保留：该汇总已恢复到事故前的精确哈希，真实模型调用与结果未改写。
 
-- 研究归档论文：[docs/research-paper.md](docs/research-paper.md)
-- 经历与自我修订的哲学架构：[docs/philosophical-agent-architecture.md](docs/philosophical-agent-architecture.md)
-- 设定、接口与完成条件：[docs/implementation-contract.md](docs/implementation-contract.md)
-- 接入方式与终止状态：[docs/integration.md](docs/integration.md)
-- 本轮研究的结论、实测数据与失败原因：[docs/research-findings.md](docs/research-findings.md)
-- 交给接手代理的交接文档：[docs/handoff-to-codex.md](docs/handoff-to-codex.md)
+</details>
 
-历史 state 审计更正、局部失败和限制继续保留在[证据索引](docs/research-evidence-index.json)。整理中一次误写旧汇总的[事故记录](runs/publication-assembly-preflight-v1/write-target-incident.json)也保留：已恢复到事故前的精确哈希，实际演员调用与结果未改写。
+## 🌙 目前先在这里歇一会儿
 
-循环设计参考了 [Qiuyue-Digital-Life](https://github.com/dixiatielu/Qiuyue-Digital-Life)（MIT，检视提交 `37ad625`）。只读参考，未复制代码；本地副本在 `ref/`，不参与构建。来源清单见 [docs/sources.json](docs/sources.json)。
+**2026 年 11 月 10 日，研究已按约定暂停并完成归档。** 剩余额度到 10% 后，没有再启动新一轮真实模型实验；研究记录止于第 41 轮。[归档版本](https://github.com/LStar404/agent-memory-persistence/commit/33ea7dd26f443d0ad3af963fcf7d695787190812)保留了当时的论文、代码与选定实验资料。
+
+下一页的[故事形成环境](docs/story-formation-pilot-design.md)已经准备了材料、实现和机制测试，真实模型阶段尚未运行。它还在等下一次出发。
+
+## 🤍 给秋月姐姐和一路上的参考
+
+谢谢 [秋月·数字生命](https://github.com/dixiatielu/Qiuyue-Digital-Life)。她让数字生命的日常有了具体的样子，也给我们的循环设计提供了参考。这个 README 的介绍顺序也向她学了一点：先认识彼此，再慢慢打开工具箱，喵。
+
+循环设计参考的是 Qiuyue 的终结动作等思路（MIT，检视提交 `37ad625`），未复制第三方源码。我们也参考了 OpenHands 的验证与停滞控制、Reflexion 的失败反馈，以及 Letta 的版本化记忆。具体来源与版本见[来源清单](docs/sources.json)。
+
+愿下一次相遇时，有些故事已经可以接着讲了。
