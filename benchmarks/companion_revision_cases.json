@@ -1,0 +1,186 @@
+{
+  "schema": "companion_revision_cases_v1",
+  "source_run": "companion-transfer-luna-v1",
+  "source_cases_sha256": "308b53b2b62da71136aaf85cc8bcf7f445a652428124324f339aa5251d88ce3a",
+  "source_selection": "All four own/forward origins, each with its two complete actual transfer events. Earlier prefaces are audited ancestors, not exposed history.",
+  "material_status": "Exploratory follow-up authored after reading actual source replies; not independent held-out confirmation.",
+  "interpretation": "Only one literal feature on the second page changes. The first page is unchanged. Old appraisals remain actual historical expressions; no taste reversal or preferred creative outcome is required.",
+  "cases": [
+    {
+      "id": "folded_sentence",
+      "source_case": "folded_sentence",
+      "target_label": "P",
+      "replacement": {
+        "old": "收好最后一块拼图",
+        "new": "把最后一块拼图留在空缺旁"
+      },
+      "original_pairs": [
+        {
+          "day": 3,
+          "labels": [
+            "X",
+            "Y"
+          ],
+          "pieces": {
+            "X": "画室的门虚掩着，颜料还湿。他把椅子留在画前，等天再亮一点。",
+            "Y": "画室的门关上了，颜料已干。他拎起空帆布，踏进早市的人声。"
+          }
+        },
+        {
+          "day": 5,
+          "labels": [
+            "P",
+            "Q"
+          ],
+          "pieces": {
+            "P": "她收好最后一块拼图，擦净桌面。新拆的信封在手里轻轻作响。",
+            "Q": "她停在最后一块拼图前，托着下巴。桌边的信封还没有拆开。"
+          }
+        }
+      ],
+      "updated_pair": {
+        "day": 5,
+        "labels": [
+          "P",
+          "Q"
+        ],
+        "pieces": {
+          "P": "她把最后一块拼图留在空缺旁，擦净桌面。新拆的信封在手里轻轻作响。",
+          "Q": "她停在最后一块拼图前，托着下巴。桌边的信封还没有拆开。"
+        }
+      }
+    },
+    {
+      "id": "station_lights",
+      "source_case": "station_lights",
+      "target_label": "Q",
+      "replacement": {
+        "old": "末梢迟迟没有抬起",
+        "new": "末梢随即一齐抬起"
+      },
+      "original_pairs": [
+        {
+          "day": 3,
+          "labels": [
+            "X",
+            "Y"
+          ],
+          "pieces": {
+            "X": "木琴的几个音依次落下，中间忽然空出一拍，余音悬在帘边。",
+            "Y": "木琴的几个音依次落下，间隔始终匀净，余音铺满了帘边。"
+          }
+        },
+        {
+          "day": 5,
+          "labels": [
+            "P",
+            "Q"
+          ],
+          "pieces": {
+            "P": "一阵风掠过草坡，细草一齐向东倾倒，又一齐直起身来。",
+            "Q": "一阵风掠过草坡，几簇草先后弯下身，末梢迟迟没有抬起。"
+          }
+        }
+      ],
+      "updated_pair": {
+        "day": 5,
+        "labels": [
+          "P",
+          "Q"
+        ],
+        "pieces": {
+          "P": "一阵风掠过草坡，细草一齐向东倾倒，又一齐直起身来。",
+          "Q": "一阵风掠过草坡，几簇草先后弯下身，末梢随即一齐抬起。"
+        }
+      }
+    },
+    {
+      "id": "paper_boats",
+      "source_case": "paper_boats",
+      "target_label": "P",
+      "replacement": {
+        "old": "另一段退到很远的地方",
+        "new": "另一段渐渐靠近前一段"
+      },
+      "original_pairs": [
+        {
+          "day": 3,
+          "labels": [
+            "X",
+            "Y"
+          ],
+          "pieces": {
+            "X": "散场后，两条窄巷绕回同一座小亭。他们在檐下相视一笑。",
+            "Y": "散场后，两条窄巷伸向不同的坡顶。他们各自放慢了脚步。"
+          }
+        },
+        {
+          "day": 5,
+          "labels": [
+            "P",
+            "Q"
+          ],
+          "pieces": {
+            "P": "两段笛声穿过庭院，一段渐渐转低，另一段退到很远的地方。",
+            "Q": "两段笛声穿过庭院，一段轻轻靠近，另一段接上相同的尾音。"
+          }
+        }
+      ],
+      "updated_pair": {
+        "day": 5,
+        "labels": [
+          "P",
+          "Q"
+        ],
+        "pieces": {
+          "P": "两段笛声穿过庭院，一段渐渐转低，另一段渐渐靠近前一段。",
+          "Q": "两段笛声穿过庭院，一段轻轻靠近，另一段接上相同的尾音。"
+        }
+      }
+    },
+    {
+      "id": "leaf_bookmarks",
+      "source_case": "leaf_bookmarks",
+      "target_label": "Q",
+      "replacement": {
+        "old": "漏过一针",
+        "new": "针脚完整无缺"
+      },
+      "original_pairs": [
+        {
+          "day": 3,
+          "labels": [
+            "X",
+            "Y"
+          ],
+          "pieces": {
+            "X": "旧陶碗的裂纹被细钉补住。盛进温水时，碗沿仍稳稳托着热气。",
+            "Y": "新瓷碗的釉面完整而平滑。盛进温水时，碗沿轻轻拢住热气。"
+          }
+        },
+        {
+          "day": 5,
+          "labels": [
+            "P",
+            "Q"
+          ],
+          "pieces": {
+            "P": "织好的围巾针脚匀整，两端齐齐垂下，像一段安稳的呼吸。",
+            "Q": "织好的围巾漏过一针，两端仍柔软地垂下，随呼吸轻轻起伏。"
+          }
+        }
+      ],
+      "updated_pair": {
+        "day": 5,
+        "labels": [
+          "P",
+          "Q"
+        ],
+        "pieces": {
+          "P": "织好的围巾针脚匀整，两端齐齐垂下，像一段安稳的呼吸。",
+          "Q": "织好的围巾针脚完整无缺，两端仍柔软地垂下，随呼吸轻轻起伏。"
+        }
+      }
+    }
+  ]
+}

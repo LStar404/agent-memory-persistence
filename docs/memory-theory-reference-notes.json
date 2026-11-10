@@ -1,0 +1,30 @@
+{
+  "schema": "scoped_primary_reference_notes_v1",
+  "recorded_date": "2026-11-10",
+  "purpose": "Limited theoretical context for the research-paper draft; not a reproduction of these theories or evidence of subjective AI experience.",
+  "references": [
+    {
+      "authors": "Endel Tulving",
+      "year": 1985,
+      "title": "Memory and consciousness",
+      "publication": "Canadian Psychology, 26(1), 1–12",
+      "doi": "10.1037/h0080017",
+      "url": "https://www.esalq.usp.br/lepse/imgs/conteudo_thumb/Memory-and-Consciousness.pdf",
+      "read_scope": "Search-indexed original abstract and returned original passages. PDF open reported 12 pages with no readable lines; no successful visual page inspection or full-paper reading is claimed.",
+      "supported_use": "The paper distinguishes varieties of memory and consciousness, and discusses awareness of one's existence and identity in subjective time. This motivates separating recovery of event knowledge from subjective continuity.",
+      "not_supported": "It does not provide a validated subjective-continuity test for the present language-model agent. External event storage is not identified with autonoetic consciousness."
+    },
+    {
+      "authors": "James L. McClelland; Bruce L. McNaughton; Randall C. O'Reilly",
+      "year": 1995,
+      "title": "Why There Are Complementary Learning Systems in the Hippocampus and Neocortex: Insights From the Successes and Failures of Connectionist Models of Learning and Memory",
+      "publication": "Psychological Review, 102(3), 419–457",
+      "url": "https://www.cnbc.cmu.edu/~plaut/IntroPDP/papers/McClellandMcNaughtonOReilly95PR.comp-learn-sys.pdf",
+      "author_copy": "https://web.stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf",
+      "read_scope": "Search-indexed original abstract and returned passages on gradual interleaved integration; author publication list checked for bibliographic identity. Full PDF text and visual pages were not successfully read. Search crawl timestamps are not treated as publication dates.",
+      "supported_use": "The theory contrasts rapid learning of new items with gradual integration of structured knowledge, including reinstatement and interleaved learning. It provides a functional analogy for distinct event and derived-state stores.",
+      "not_supported": "The present fixed-weight external-memory implementation does not reproduce hippocampal/neocortical networks, synaptic learning, or the paper's interleaved training mechanism."
+    }
+  ],
+  "empirical_claim_boundary": "All claims about this project's behavior must be supported by local experiment evidence, not by these theoretical sources."
+}

@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-10",
+  "purpose": "Document primary-source reading behind an agent-selected memory display hypothesis; not an experiment result or claim about AI subjective experience.",
+  "source_diagnostic": "runs/attention-preflight-v1/source-diagnostic.json",
+  "source_diagnostic_sha256": "b0b0044e1840c6fb9e05bf8a2c91ffb3d251669d77ddbf4f4813ea3434367b08",
+  "references": [
+    {
+      "authors": "Martin A. Conway; Christopher W. Pleydell-Pearce",
+      "year": 2000,
+      "title": "The Construction of Autobiographical Memories in the Self-Memory System",
+      "journal": "Psychological Review 107(2), 261–288",
+      "doi": "10.1037/0033-295X.107.2.261",
+      "url": "https://www.researchgate.net/profile/Martin-Conway-2/publication/12528554_The_Construction_of_Autobiographical_Memories_in_the_Self-Memory_System/links/0deec51babda329123000000/The-Construction-of-Autobiographical-Memories-in-the-Self-Memory-System.pdf",
+      "bibliographic_url": "https://research-information.bris.ac.uk/en/publications/the-construction-of-autobiographical-memories-in-the-self-memory-/",
+      "read_scope": "Author-profile paper PDF: abstract and introduction on pp.261–262, beginning of Part 2 on p.264. Bibliographic record checked separately. Not a claim to have read all 28 pages.",
+      "reading_note": "The theory relates autobiographical knowledge and current goals in a working self to memory construction, with mutual constraints and potential self-change.",
+      "design_use": "Motivates separating an arbitrary latest diary entry from a declared continuing concern, allowing selection and revision.",
+      "does_not_support": ["The proposed agent implements the human self-memory system", "Selecting a stored sentence produces a feeling or subjective self", "The newest memo has already been shown to harm continuity"]
+    },
+    {
+      "authors": "Marcelo G. Mattar; Nathaniel D. Daw",
+      "year": 2018,
+      "title": "Prioritized memory access explains planning and hippocampal replay",
+      "journal": "Nature Neuroscience 21, 1609–1617",
+      "doi": "10.1038/s41593-018-0232-z",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203620/",
+      "author_pdf": "https://www.princeton.edu/~ndaw/md18.pdf",
+      "read_scope": "Abstract, introduction, results section 2.1, gain/need definitions and methods introduction in the primary paper. Not a full reproduction or exhaustive review.",
+      "reading_note": "A normative reinforcement-learning model prioritizes memory access by expected future decision benefit, combining gain and need, in planning and replay examples.",
+      "design_use": "Supports investigating memory access priority separately from uniform recency. This study does not implement their reinforcement-learning algorithm.",
+      "does_not_support": ["Companionship should optimize external reward or agreement", "The implementation reproduces biological replay", "Memory selection demonstrates subjective feeling", "The paper supplies an efficient mechanistic retrieval algorithm"]
+    }
+  ],
+  "evidence_boundary": "The local pilot tests behavior under an equal serialized input budget. Human psychological and computational-neuroscience theories are hypotheses for engineering, not evidence of agent phenomenology."
+}

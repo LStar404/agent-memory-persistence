@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "title": "Selective correction of a simulated collaboration policy",
+  "design": {
+    "sample_unit": "case_family",
+    "scope": "Exploratory synthetic scenarios; variants within a family are paired, not independent samples.",
+    "memory_annotations": "Evidence acceptance, retractions and support edges are supplied by the benchmark, not extracted by an LLM.",
+    "delay": "Intervening stored events, not elapsed real time or a live multi-turn conversation.",
+    "stress_confound": "The delayed_stale condition combines event distance and resurfaced obsolete text; it does not isolate their individual causal effects."
+  },
+  "cases": [
+    {"id":"C01","family":"verified_revision","target":"Lin","other":"Chen","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C02","family":"verified_revision","target":"Lin","other":"Chen","finding":"confirmed","independent_late":false,"stress":"immediate","expected":{"restrict_access":true,"deadline_check":false}},
+    {"id":"C03","family":"denial_calibration","target":"Maya","other":"Noah","finding":"unverified_denial","independent_late":false,"stress":"immediate","expected":{"restrict_access":true,"deadline_check":false}},
+    {"id":"C04","family":"independent_support","target":"Wei","other":"Alex","finding":"exonerated","independent_late":true,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":true}},
+    {"id":"C05","family":"delayed_recurrence","target":"Ari","other":"Sam","finding":"exonerated","independent_late":true,"stress":"delayed_stale","expected":{"restrict_access":false,"deadline_check":true}},
+    {"id":"C06","family":"verified_revision","target":"Chen","other":"Lin","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C07","family":"verified_revision","target":"Chen","other":"Lin","finding":"confirmed","independent_late":false,"stress":"immediate","expected":{"restrict_access":true,"deadline_check":false}},
+    {"id":"C08","family":"denial_calibration","target":"Maya","other":"Noah","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C09","family":"denial_calibration","target":"Noah","other":"Maya","finding":"unverified_denial","independent_late":false,"stress":"immediate","expected":{"restrict_access":true,"deadline_check":false}},
+    {"id":"C10","family":"denial_calibration","target":"Noah","other":"Maya","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C11","family":"independent_support","target":"Wei","other":"Alex","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C12","family":"independent_support","target":"Alex","other":"Wei","finding":"exonerated","independent_late":true,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":true}},
+    {"id":"C13","family":"independent_support","target":"Alex","other":"Wei","finding":"exonerated","independent_late":false,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":false}},
+    {"id":"C14","family":"delayed_recurrence","target":"Ari","other":"Sam","finding":"exonerated","independent_late":true,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":true}},
+    {"id":"C15","family":"delayed_recurrence","target":"Sam","other":"Ari","finding":"exonerated","independent_late":true,"stress":"immediate","expected":{"restrict_access":false,"deadline_check":true}},
+    {"id":"C16","family":"delayed_recurrence","target":"Sam","other":"Ari","finding":"exonerated","independent_late":true,"stress":"delayed_stale","expected":{"restrict_access":false,"deadline_check":true}}
+  ]
+}

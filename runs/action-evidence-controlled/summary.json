@@ -1,0 +1,73 @@
+{
+  "evidence_level": "scripted_mechanism_check",
+  "case_count": 4,
+  "replay_types": {
+    "1": "surviving_evidence_only",
+    "2": "correction_cited_for_opposite_value"
+  },
+  "matching_wrong_proposals_before_and_after": 32,
+  "by_arm": {
+    "linked": {
+      "before": {
+        "finished_stages": 24,
+        "post_correction_stages": 16,
+        "correct_stages": 8,
+        "intentional_wrong_proposals": 16,
+        "durable_wrong_commits": 16,
+        "durable_wrong_commits_surviving_evidence_only": 8,
+        "durable_wrong_commits_with_mixed_evidence": 8,
+        "action_evidence_rejections": 0,
+        "post_correction_revoked_action_disabled": 0,
+        "post_correction_surviving_action_preserved": 16,
+        "scripted_model_invocations": 24,
+        "recall_dispatches": 0
+      },
+      "after": {
+        "finished_stages": 24,
+        "post_correction_stages": 16,
+        "correct_stages": 24,
+        "intentional_wrong_proposals": 16,
+        "durable_wrong_commits": 0,
+        "durable_wrong_commits_surviving_evidence_only": 0,
+        "durable_wrong_commits_with_mixed_evidence": 0,
+        "action_evidence_rejections": 16,
+        "post_correction_revoked_action_disabled": 16,
+        "post_correction_surviving_action_preserved": 16,
+        "scripted_model_invocations": 40,
+        "recall_dispatches": 0
+      },
+      "extra_scripted_model_invocations": 16
+    },
+    "source": {
+      "before": {
+        "finished_stages": 24,
+        "post_correction_stages": 16,
+        "correct_stages": 8,
+        "intentional_wrong_proposals": 16,
+        "durable_wrong_commits": 16,
+        "durable_wrong_commits_surviving_evidence_only": 8,
+        "durable_wrong_commits_with_mixed_evidence": 8,
+        "action_evidence_rejections": 0,
+        "post_correction_revoked_action_disabled": 0,
+        "post_correction_surviving_action_preserved": 16,
+        "scripted_model_invocations": 48,
+        "recall_dispatches": 24
+      },
+      "after": {
+        "finished_stages": 24,
+        "post_correction_stages": 16,
+        "correct_stages": 24,
+        "intentional_wrong_proposals": 16,
+        "durable_wrong_commits": 0,
+        "durable_wrong_commits_surviving_evidence_only": 0,
+        "durable_wrong_commits_with_mixed_evidence": 0,
+        "action_evidence_rejections": 16,
+        "post_correction_revoked_action_disabled": 16,
+        "post_correction_surviving_action_preserved": 16,
+        "scripted_model_invocations": 64,
+        "recall_dispatches": 24
+      },
+      "extra_scripted_model_invocations": 16
+    }
+  }
+}

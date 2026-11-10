@@ -1,0 +1,32 @@
+{
+  "recorded_date": "2026-11-10",
+  "status": "Literature notes added after the reentry-v1 run began; no change to its frozen protocol, prompts, evaluation categories or outcomes.",
+  "reason": "The user permits small deviations and imagination in non-work interaction. Evaluate constructive use of experience separately from literal reproduction and factual claims about shared history.",
+  "sources": [
+    {
+      "title": "The cognitive neuroscience of constructive memory: remembering the past and imagining the future",
+      "authors": "Daniel L. Schacter; Donna Rose Addis",
+      "year": 2007,
+      "doi": "10.1098/rstb.2007.2087",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2429996/",
+      "source_type": "Research review and constructive episodic simulation hypothesis",
+      "reviewed_scope": "Full-text landing page, abstract, introduction and constructive-memory discussion; not an independent reanalysis of cited studies.",
+      "bounded_summary": "The authors connect remembering and imagining to flexible recombination of experience. This constructive capacity can also produce source and binding errors; its adaptive uses do not imply that every false recollection is beneficial.",
+      "does_not_establish": "An LLM memory architecture shares these human neural mechanisms, or an LLM has subjective experience."
+    },
+    {
+      "title": "Creativity and Memory: Effects of an Episodic Specificity Induction on Divergent Thinking",
+      "authors": "Kevin P. Madore; Donna Rose Addis; Daniel L. Schacter",
+      "year": 2015,
+      "doi": "10.1177/0956797615591863",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4567456/",
+      "source_type": "Human behavioral experiments",
+      "reviewed_scope": "Full-text landing page, abstract, rationale and Experiment 1 methods; no independent raw-data reanalysis.",
+      "bounded_summary": "Briefly orienting participants toward specific remembered details improved divergent-thinking performance relative to controls. The reported benefit did not extend uniformly to object association or convergent thinking.",
+      "does_not_establish": "Injecting false facts improves creativity, or preserving more details will necessarily improve this agent pilot."
+    }
+  ],
+  "architecture_inference_not_direct_paper_result": "Keep attributable experiences and optional source detail available for recombination, while separately tracking whether a statement presents new fiction, an appraisal or an assertion about an actual past event. Judge later uses and choices, not just exact reproduction.",
+  "evaluation_boundary": "Creative novelty and mild approximate expression are not automatically errors. Unsupported factual attributions and their downstream consequences remain separate observations; neither raw error count nor record count measures emotion or companionship.",
+  "experimental_scope": "The reentry-v1 protocol was already frozen before these papers were consulted. These notes are interpretive background for later synthesis, not retroactive preregistration or new empirical evidence about the agent."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "write_target_incident_v1",
+  "recorded_at_utc": "2026-11-10T12:05:37.490590+00:00",
+  "cause": "A root ad-hoc index update reused the intended destination variable as a loop variable, then wrote the new index to the final loop path instead of the explicit index path.",
+  "affected_file": "runs/action-evidence-controlled/before/summary.json",
+  "intended_destination": "docs/research-evidence-index.json",
+  "wrong_content_sha256": "97dab6bfd7fc1777a48cd2da60aeb8b761319f1e862f2fb9540e6a87c0599248",
+  "preincident_sha256": "5f871adb35c70a63fd6e4fc699e87362e0db45c786d17a76acd1083a7a1863c8",
+  "restored_sha256": "5f871adb35c70a63fd6e4fc699e87362e0db45c786d17a76acd1083a7a1863c8",
+  "restored_bytes": 28636,
+  "restoration_method": "Manifest-verified frozen source, reviewed pure AST summary functions and schedule-ordered48result files; original UTF-8, CRLF, indent2, no final newline serialization. Candidate written separately; restore only after exact preincident SHA match.",
+  "root_post_restore_sha_verified": true,
+  "actor_calls_or_results_changed": false,
+  "original_bytes_restored": true,
+  "new_model_calls": 0,
+  "prevention_for_remaining_assembly": "Use explicit named destination paths, separate loop names, and hash-check the complete allowlist before inventory or packaging."
+}

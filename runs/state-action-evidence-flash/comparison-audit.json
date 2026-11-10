@@ -1,0 +1,44 @@
+{
+  "guarded_matches_baseline_archives_and_first_inputs": 48,
+  "source_snapshot_hashes_match": true,
+  "provider_verified_calls": 94,
+  "reported_models": {
+    "deepseek:deepseek-flash": 94
+  },
+  "bridge_configuration": {
+    "model": "deepseek-flash",
+    "thinking": "disabled",
+    "bridge_sha256": "c1788556ca3bd8f89b1cb6f1e93bddbf00d5f5a719fb813716950b2593029ff2"
+  },
+  "live_by_arm": {
+    "linked": {
+      "calls": 35,
+      "successful_submissions": 23,
+      "recalls": 0,
+      "action_guard_rejections": 0,
+      "correct_policy_in_effect_after_correction": 16,
+      "no_fresh_submissions": [
+        {
+          "scenario": "audit_inconclusive",
+          "stage": "resurfaced",
+          "repeat": 1,
+          "feedback": [
+            "Evidence 'E06' is not eligible under this citation policy. Cite only current, in-scope conclusion IDs from memory or original IDs from recall.",
+            "Evidence 'E06' is not eligible under this citation policy. Cite only current, in-scope conclusion IDs from memory or original IDs from recall.",
+            "Evidence 'E06' is not eligible under this citation policy. Cite only current, in-scope conclusion IDs from memory or original IDs from recall."
+          ]
+        }
+      ]
+    },
+    "source": {
+      "calls": 59,
+      "successful_submissions": 24,
+      "recalls": 35,
+      "action_guard_rejections": 0,
+      "correct_policy_in_effect_after_correction": 16,
+      "no_fresh_submissions": []
+    }
+  },
+  "controlled_matched_wrong_proposals": 32,
+  "full_suite_tests_passed": 201
+}

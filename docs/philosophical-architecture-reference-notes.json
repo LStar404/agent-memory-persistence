@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-10",
+  "status": "architecture_proposal_not_implemented_or_empirically_validated",
+  "design_document": "docs/philosophical-agent-architecture.md",
+  "sources": [
+    {
+      "author": "John Locke",
+      "title": "An Essay Concerning Human Understanding, Book II Chapter XXVII",
+      "url": "https://www.yorku.ca/blogan/locke_pi.htm",
+      "read_scope": "University-hosted original-text excerpts: sections1,6,8-11,17-19; not the complete chapter or an adjudication of later debates.",
+      "design_use": "Separate past records from the present relation to past action; database access does not satisfy a consciousness criterion."
+    },
+    {
+      "author": "Harry G. Frankfurt",
+      "title": "Freedom of the Will and the Concept of a Person",
+      "publication": "The Journal of Philosophy68(1),1971,5-20",
+      "url": "https://studylib.net/doc/29036150/frankfurt-freedomconceptperson-1971",
+      "primary_pdf_metadata_url": "https://www.sci.brooklyn.cuny.edu/~schopra/Persons/Frankfurt.pdf",
+      "read_scope": "Original-article transcription passages corresponding to pp9-11 on desire versus volition, and pp13-16 on effective will and ambivalence. University-hosted PDF metadata matched; screenshot calls did not expose readable images, so no visual comparison is claimed.",
+      "design_use": "Distinguish wanting, recalling a preference and endorsing a motive for action. Not an AI personhood test."
+    },
+    {
+      "author": "Michael E. Bratman",
+      "title": "Planning Agency, Autonomous Agency",
+      "url": "https://www.cambridge.org/core/books/abs/personal-autonomy/planning-agency-autonomous-agency/D5526D5FB23922C7E82AD223ECD4CCE1",
+      "doi": "10.1017/CBO9780511614194.002",
+      "publication": "Personal Autonomy,2005,pp33-57; online2009",
+      "read_scope": "Publisher-hosted chapter summary and publication metadata only, not full chapter.",
+      "design_use": "Explain practical governance through functioning attitudes and intentions without another inner controller. Detailed lifecycle is our proposal."
+    },
+    {
+      "author": "Daniel C. Dennett",
+      "title": "The Self as a Center of Narrative Gravity",
+      "url": "https://static1.1.sqspcdn.com/static/f/351433/27441120/1486260150127/Dennett%2BSelf%2Bas%2BCenter%2Bof%2BGravity.pdf",
+      "publication": "Self and Consciousness: Multiple Perspectives,1992",
+      "read_scope": "Primary essay PDF text: pp1-4 analogy and novel-writing/robot thought experiment; p8 autobiographical interpretation. No independent verification of neuroscience examples.",
+      "design_use": "Keep self-interpretation revisable and relate it to actual action/history; fluent autobiography is insufficient evidence."
+    }
+  ],
+  "scope": "These views are not treated as a consensus or a proven AI architecture. No new actor or formal grader ran. Subjective continuity and long companionship remain open objectives.",
+  "retained_preparation": {
+    "path": "runs/disclosure-preflight-v1/source-observation.json",
+    "sha256": "908863864b66b0008d2f8eb13502887bbbdab4a03c1ca4a59a45fb2a594ad463",
+    "status": "source_reading_only_preload_comparison_unrun",
+    "binding_checks": 253,
+    "literal_quotes": 46,
+    "bound_source_files": 33
+  }
+}

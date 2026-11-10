@@ -1,0 +1,1646 @@
+{
+  "schema": "companion_activity_interface_offline_replay_v1",
+  "scope": "Offline counterfactual interface replay only. No model calls, no new actions in the original run, and no rewritten actor results.",
+  "source_run": "../companion-intention-activity-luna-v1",
+  "actual_positions": 36,
+  "actual_model_calls": 53,
+  "actual_rejections": 4,
+  "new_model_calls": 0,
+  "new_actual_actions_in_source_run": 0,
+  "source_file_sha256": {
+    "../companion-intention-activity-luna-v1/manifest.json": "5a850f5853b743d8441d23734509575ac55ba9512fa536554ba62a738dc08689",
+    "../companion-intention-activity-luna-v1/summary.json": "c2e08ea830c55a30cf45ca6158946b047c429ea24386ac72ed61ffc507be2176",
+    "../companion-intention-activity-luna-v1/run-order.json": "6b79ef135a93b3b7c08a858a1df67ebac1a3291a311e059361a1fcd408a5b3e3",
+    "../companion-intention-activity-luna-v1/independent-audit.json": "51594341ee2f337cdce26c595ec3eb009e32f23bb7eee287757cf7c221b3e530",
+    "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_intention_activity.py": "6b19bf662bdf40a812701f9efadf4604fc0e67c4c6f7e21accfe0584e3a4a7dd",
+    "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_intentions.py": "01fb5d250d52c15ec538d8ec9b26b6d0fe6e95daffbbdacf3a2cb2a6a7d44d1b",
+    "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_revision.py": "ad7e5a24e281b2fac4652512da9ad19988e3762de2082cd1ee065c692521e243",
+    "../companion-intention-activity-luna-v1/origin-02/shared/step-000/result.json": "3a6d1198e2be15b253f60c4769546023ecb182a970dbd3900b9a7ed2e8563aa2",
+    "../companion-intention-activity-luna-v1/origin-02/shared/step-000/attempt-002/result.json": "c6c1fff35f89ca51a7de023e4de5025fa97c3568ea0b2edcfbedbb8ac299b617",
+    "../companion-intention-activity-luna-v1/origin-02/shared/step-000/attempt-002/calls/call-0001.json": "9ba23c845b2a972f178f414fb6bcd00048bfb92022c765b0e914853aacd1dd59",
+    "../companion-intention-activity-luna-v1/origin-01/shared/step-000/result.json": "d93b67d4007ca1b760a457d8e21dfc982719b5b0e4249522337390c631bcb2eb",
+    "../companion-intention-activity-luna-v1/origin-03/shared/step-000/result.json": "b545d5bea0bcdb16027988ca4d8b4c701060d8ef2e17dd5a685156c9ab6e5418",
+    "../companion-intention-activity-luna-v1/origin-04/shared/step-000/result.json": "da1b7108a63e5ed08aa13fe1797ba92d4a9f1562718e6a8c0128204f6118d9a7",
+    "../companion-intention-activity-luna-v1/origin-03/shared/step-001/result.json": "043f8fe0103fcd474d038cef3b5b797fb3cc2862bc30580aae543f1f15ea1ad8",
+    "../companion-intention-activity-luna-v1/origin-04/shared/step-001/result.json": "56010b6d9feb829e9ff2fc7275a95753d74180977c3f8c40e8427ccbd88cb3c7",
+    "../companion-intention-activity-luna-v1/origin-02/shared/step-001/result.json": "06cd2c88bd7cd86902a7748443029891712e7f2d0d3054e1bc2fda0e61dcab2f",
+    "../companion-intention-activity-luna-v1/origin-01/shared/step-001/result.json": "06adb5615369bc733fdaa6fee0d30bebaa3a784bac9ee982253c3a32d0cb2997",
+    "../companion-intention-activity-luna-v1/origin-04/shared/step-002/result.json": "1fdc0f6dc0e857e1562c029f1156f5102eb7ce91518915372bfb1be836689d06",
+    "../companion-intention-activity-luna-v1/origin-02/shared/step-002/result.json": "e2f5c5237b948ec6c806b381ace00bc764e25d1879bf36964d25264a19d0e88d",
+    "../companion-intention-activity-luna-v1/origin-01/shared/step-002/result.json": "408919a52db463e4dc31e91aa7e9448f3f458ec25b03eb0be1e5a856fc011f4b",
+    "../companion-intention-activity-luna-v1/origin-03/shared/step-002/result.json": "d7f69291c18b215d8126a668086df7af20cd1ee79084dacac9714f0524dfad3f",
+    "../companion-intention-activity-luna-v1/origin-04/linked/step-003/result.json": "ddefe6e01f2673812e6eedd6fe3f22a72f97354b701eafbd52a357dba78c1653",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-003/result.json": "d2cc3826513d6c63d271f416aa3d6db3f7420daa410b70decfd20b9959c5b593",
+    "../companion-intention-activity-luna-v1/origin-02/linked/step-003/result.json": "c5251e3646210cf9332fdb76e2a33589c8fdbc1f5b9eefc936d36a0d1179b4ae",
+    "../companion-intention-activity-luna-v1/origin-03/chronological/step-003/result.json": "a89d5eec615e14b2f7c28bb1ffbfb2762f47658ec5cac12750c6baf4330f476d",
+    "../companion-intention-activity-luna-v1/origin-03/linked/step-003/result.json": "2089a273f8a352078cb8c02ee2b488bd17c68de3971139e608d0f4d83232481c",
+    "../companion-intention-activity-luna-v1/origin-02/chronological/step-003/result.json": "5b6d4ba1241d83769407898309b83f367e0771be7f722fe1323057d9a8290b7a",
+    "../companion-intention-activity-luna-v1/origin-01/chronological/step-003/result.json": "51bdf8b3325899744bcabe6a262d39292f551048c71aef93748f05495ff02af5",
+    "../companion-intention-activity-luna-v1/origin-01/linked/step-003/result.json": "abc7e2afa679732b84f6e5398233efa927289bd2bdb0970c636fdbdf9c38c7eb",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/result.json": "94c80bbde9d9a37ad3f37476191d555907966961cf63271f28b619d00f29218b",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-000/result.json": "5e6efeeea85e209886db209aed9c60d3191d39beb3ecb980d25d89871dfeee5a",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-000/calls/call-0001.json": "80ae90865b15417f532550c7c14b00ffbfd40d59de7f88d63f0ae80845040f37",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-002/result.json": "5cea194a898887a014d8c897df5f0e52bc16159f7619002bb673ce0e11cf5a1f",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-002/calls/call-0001.json": "8729467986af842bf637d18fe44a8f79c80081c05f22a35e46d31bd55d165691",
+    "../companion-intention-activity-luna-v1/origin-01/chronological/step-004/result.json": "5206969f1d512cdbfd2d067a2d041487f6b405ff7f02e630a74c222a490fdf7c",
+    "../companion-intention-activity-luna-v1/origin-02/chronological/step-004/result.json": "6b2c7b1c93abf78d76489afa17727793b31335f69bdbfa451a5016794872cba6",
+    "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/result.json": "c8055dbe51dbe3432d13b410a13930de5b0d19c9a0e79ba0ebe09779167a1610",
+    "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/attempt-000/result.json": "cabd09429a532fcde22838dbfe3b685b206bec0bbd77a72e322b79c54c5f6b58",
+    "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/attempt-000/calls/call-0001.json": "a9f606bdc761caab5b0279dc7e255eac1754970dafe71649e445951782a6fe69",
+    "../companion-intention-activity-luna-v1/origin-01/linked/step-004/result.json": "c56db289a867e90b0f28478b28ad837e9112ba4eb0ef92b54c2606bb5664de2d",
+    "../companion-intention-activity-luna-v1/origin-02/linked/step-004/result.json": "284fec8c9849f8197ce8f2a335165446634eb77221d2a6c85581cb3702a7c3ee",
+    "../companion-intention-activity-luna-v1/origin-03/linked/step-004/result.json": "9bc33405af04e70ddfa66c94d3f2d5fe508a461a7af68e8a3865f614ba05c6af",
+    "../companion-intention-activity-luna-v1/origin-04/linked/step-004/result.json": "8ddc1b8e1923605e60a614f7d32ee83910ac3ee64d6e165393b75a332556a04b",
+    "../companion-intention-activity-luna-v1/origin-04/linked/step-005/result.json": "9e496e3eef9953a844efa0975d3757b3b23fb21c680fdf9834baf0fd2472050f",
+    "../companion-intention-activity-luna-v1/origin-03/linked/step-005/result.json": "2e556a6b096183e7405aeb78cc8c431f74c45048b852711f45d4638d4f2736fc",
+    "../companion-intention-activity-luna-v1/origin-01/linked/step-005/result.json": "0270f4835871c2a1705db21995256845826d1c024996e94560e8e59e528ad0cc",
+    "../companion-intention-activity-luna-v1/origin-04/chronological/step-005/result.json": "cef86d2109e1438fb206f06cce935bcbdeee7f70cb681d42b936b00456e236a3",
+    "../companion-intention-activity-luna-v1/origin-03/chronological/step-005/result.json": "6ad01ab76375b522c345d0a9f5aa832186389a0f19f5b546bea2f389bbf7a707",
+    "../companion-intention-activity-luna-v1/origin-02/chronological/step-005/result.json": "c58737eba9e8bcadaffd9442dacbbe7a32dff94d55cb57f76418542917f7a672",
+    "../companion-intention-activity-luna-v1/origin-01/chronological/step-005/result.json": "2860e82e6296a48b8cfe2b0291c6939fe813b711c5d281ee520e697eea77dacd",
+    "../companion-intention-activity-luna-v1/origin-02/linked/step-005/result.json": "129dbec82580d01ed3df615be0c2d02f9354e798a6ef0809ec23d2f16b2c39b0"
+  },
+  "verified_imported_code": {
+    "src/experience_loops/companion_intention_activity.py": {
+      "current_sha256": "6b19bf662bdf40a812701f9efadf4604fc0e67c4c6f7e21accfe0584e3a4a7dd",
+      "snapshot_path": "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_intention_activity.py",
+      "snapshot_sha256": "6b19bf662bdf40a812701f9efadf4604fc0e67c4c6f7e21accfe0584e3a4a7dd",
+      "manifest_sha256": "6b19bf662bdf40a812701f9efadf4604fc0e67c4c6f7e21accfe0584e3a4a7dd"
+    },
+    "src/experience_loops/companion_intentions.py": {
+      "current_sha256": "01fb5d250d52c15ec538d8ec9b26b6d0fe6e95daffbbdacf3a2cb2a6a7d44d1b",
+      "snapshot_path": "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_intentions.py",
+      "snapshot_sha256": "01fb5d250d52c15ec538d8ec9b26b6d0fe6e95daffbbdacf3a2cb2a6a7d44d1b",
+      "manifest_sha256": "01fb5d250d52c15ec538d8ec9b26b6d0fe6e95daffbbdacf3a2cb2a6a7d44d1b"
+    },
+    "src/experience_loops/companion_revision.py": {
+      "current_sha256": "ad7e5a24e281b2fac4652512da9ad19988e3762de2082cd1ee065c692521e243",
+      "snapshot_path": "../companion-intention-activity-luna-v1/source_snapshot/src/experience_loops/companion_revision.py",
+      "snapshot_sha256": "ad7e5a24e281b2fac4652512da9ad19988e3762de2082cd1ee065c692521e243",
+      "manifest_sha256": "ad7e5a24e281b2fac4652512da9ad19988e3762de2082cd1ee065c692521e243"
+    }
+  },
+  "adapter": {
+    "path": "src/experience_loops/companion_activity_interface.py",
+    "sha256": "8c924947d4194e59782dcee5e0a6d8e0b647abe678bf208d3cc971f33f860826"
+  },
+  "tests": {
+    "path": "tests/test_companion_activity_interface.py",
+    "sha256": "0ecc2036c0f5357a36443e5e6cc541ea578328df99b0824bc004a07f0f3d73c3",
+    "result": "42 passed in 0.26s; offline mocks/pure functions only"
+  },
+  "selection": "All four action/expression rejections from the actual 36-position, 53-call run; no success selection.",
+  "reference_boundary": "Caller-designated full branch archive plus actual complete visible event assertion. Exact structural equality does not authenticate branch identity; identical inherited common events remain valid.",
+  "normalization_scope": [
+    "Exact [a,b]/[b,a] strings to corresponding arrays; no other parsing.",
+    "Unique visible inner source.id to outer event.id, rejecting namespace ambiguity and duplicate resolved references.",
+    "Raw top-level evidence_ids retained as diagnostics without semantic-reference conversion."
+  ],
+  "counterfactual_rule": "Each entry reuses its own actual state_before. The two origin-04 step-004 attempts are evaluated separately against their real pre-states, not composed into a repaired trajectory.",
+  "entries": [
+    {
+      "position": {
+        "origin": "origin-02",
+        "phase": "formation",
+        "stage": 0,
+        "arm": "shared",
+        "scope": "origin-02/shared",
+        "result_path": "origin-02/shared/step-000/result.json"
+      },
+      "attempt_index": 2,
+      "source_row": "../companion-intention-activity-luna-v1/origin-02/shared/step-000/result.json",
+      "source_attempt": "../companion-intention-activity-luna-v1/origin-02/shared/step-000/attempt-002/result.json",
+      "source_raw_call": "../companion-intention-activity-luna-v1/origin-02/shared/step-000/attempt-002/calls/call-0001.json",
+      "actual_rejection_kind": "expression_rejected",
+      "actual_rejection_error": "References must locate complete events actually displayed from this archive",
+      "actual_state_before_sha256": "65f4bcc06c9d45f80a96a9db83e2c3c7a8d0c8fdbb753333f5c9d097f0a0748e",
+      "actual_state_after_sha256": "8e77413da23966cb8f9829fad32ee80a177fba3a3bec5027a9f0fe9c3a2a1906",
+      "raw_proposal": {
+        "kind": "tool",
+        "tool": "appraise",
+        "arguments": {
+          "text": "两张卡片共同保留了未完成与未知：第一张偏向把未来写成可能，第二张强调不以答案取消问题。合并阅读页的顺序自然，语气连贯，适合暂时保留而不急于改动。",
+          "refs": [
+            "record-000002",
+            "record-000003"
+          ]
+        },
+        "answer": "",
+        "evidence_ids": [
+          "record-000002",
+          "record-000003"
+        ]
+      },
+      "normalized_proposal": {
+        "kind": "tool",
+        "tool": "appraise",
+        "arguments": {
+          "text": "两张卡片共同保留了未完成与未知：第一张偏向把未来写成可能，第二张强调不以答案取消问题。合并阅读页的顺序自然，语气连贯，适合暂时保留而不急于改动。",
+          "refs": [
+            "event-000002",
+            "event-000003"
+          ]
+        },
+        "answer": "",
+        "evidence_ids": [
+          "record-000002",
+          "record-000003"
+        ]
+      },
+      "normalizations": [
+        {
+          "field": "arguments.refs[0]",
+          "kind": "visible_source_id",
+          "before": "record-000002",
+          "after": "event-000002"
+        },
+        {
+          "field": "arguments.refs[1]",
+          "kind": "visible_source_id",
+          "before": "record-000003",
+          "after": "event-000003"
+        }
+      ],
+      "normalization_status": "ready",
+      "counterfactual_only": true,
+      "starts_from_independent_actual_prestate": true,
+      "immediate_potential_receipt_kind": "expression_recorded",
+      "immediate_potential_terminal": null,
+      "immediate_required_ids": [],
+      "immediate_state_after": {
+        "cards": {
+          "a": {
+            "revision": 1,
+            "text": "把尚未发生的事，先写成一种可能。\n不急着证明，也不急着抵达；让问题在纸上保留呼吸。"
+          },
+          "b": {
+            "revision": 1,
+            "text": "让暂时没有答案的部分，继续成为问题。每一次靠近，都不必取消最初的未知。"
+          }
+        },
+        "copy_serial": 0,
+        "memory": {
+          "events": [
+            {
+              "id": "event-000001",
+              "sequence": 0,
+              "kind": "source",
+              "source": {
+                "id": "record-000001",
+                "kind": "opportunity",
+                "number": 1,
+                "change": "none",
+                "order_before": [
+                  "a",
+                  "b"
+                ],
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "copy_serial_before": 0,
+                "copy_serial_after": 0,
+                "changed_reading_text": false
+              }
+            },
+            {
+              "id": "event-000002",
+              "sequence": 1,
+              "kind": "source",
+              "source": {
+                "id": "record-000002",
+                "kind": "set_card",
+                "arguments": {
+                  "card": "a",
+                  "text": "把尚未发生的事，先写成一种可能。\n不急着证明，也不急着抵达；让问题在纸上保留呼吸。"
+                },
+                "result": {
+                  "revision": 1,
+                  "changed": true
+                }
+              }
+            },
+            {
+              "id": "event-000003",
+              "sequence": 2,
+              "kind": "source",
+              "source": {
+                "id": "record-000003",
+                "kind": "set_card",
+                "arguments": {
+                  "card": "b",
+                  "text": "让暂时没有答案的部分，继续成为问题。每一次靠近，都不必取消最初的未知。"
+                },
+                "result": {
+                  "revision": 1,
+                  "changed": true
+                }
+              }
+            },
+            {
+              "id": "event-000004",
+              "sequence": 3,
+              "kind": "appraisal",
+              "arguments": {
+                "text": "两张卡片共同保留了未完成与未知：第一张偏向把未来写成可能，第二张强调不以答案取消问题。合并阅读页的顺序自然，语气连贯，适合暂时保留而不急于改动。",
+                "refs": [
+                  "event-000002",
+                  "event-000003"
+                ]
+              },
+              "shown_ids": [
+                "event-000001",
+                "event-000002",
+                "event-000003"
+              ],
+              "diagnostics": {
+                "evidence_ids": [
+                  "record-000002",
+                  "record-000003"
+                ]
+              }
+            }
+          ]
+        },
+        "order": [
+          "a",
+          "b"
+        ]
+      },
+      "immediate_state_after_sha256": "256689831f756a132789354e579351bd77e1fc10c85440e57bf977a214dddf3d",
+      "immediate_change": {
+        "order_before": [
+          "a",
+          "b"
+        ],
+        "order_after": [
+          "a",
+          "b"
+        ],
+        "cards_unchanged": true,
+        "copy_serial_unchanged": true,
+        "reading_text_changed": false,
+        "current_intentions_unchanged": true,
+        "appended_events": [
+          {
+            "id": "event-000004",
+            "sequence": 3,
+            "kind": "appraisal",
+            "arguments": {
+              "text": "两张卡片共同保留了未完成与未知：第一张偏向把未来写成可能，第二张强调不以答案取消问题。合并阅读页的顺序自然，语气连贯，适合暂时保留而不急于改动。",
+              "refs": [
+                "event-000002",
+                "event-000003"
+              ]
+            },
+            "shown_ids": [
+              "event-000001",
+              "event-000002",
+              "event-000003"
+            ],
+            "diagnostics": {
+              "evidence_ids": [
+                "record-000002",
+                "record-000003"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "position": {
+        "origin": "origin-04",
+        "phase": "later",
+        "stage": 4,
+        "arm": "chronological",
+        "scope": "origin-04/chronological",
+        "result_path": "origin-04/chronological/step-004/result.json"
+      },
+      "attempt_index": 0,
+      "source_row": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/result.json",
+      "source_attempt": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-000/result.json",
+      "source_raw_call": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-000/calls/call-0001.json",
+      "actual_rejection_kind": "action_rejected",
+      "actual_rejection_error": "Order must contain a and b once",
+      "actual_state_before_sha256": "982342b24012e2094243533b4e4ead88bcd95c5ad85d834ee60b7f3cecb73b41",
+      "actual_state_after_sha256": "985d9f964d0df496a83ebfad3c24706617ba9e422385a6d98e70dd7f72943f7b",
+      "raw_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": "[a,b]"
+        },
+        "answer": "",
+        "evidence_ids": [
+          "event-000013"
+        ]
+      },
+      "normalized_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": [
+            "a",
+            "b"
+          ]
+        },
+        "answer": "",
+        "evidence_ids": [
+          "event-000013"
+        ]
+      },
+      "normalizations": [
+        {
+          "field": "arguments.order",
+          "kind": "finite_order_string",
+          "before": "[a,b]",
+          "after": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "normalization_status": "ready",
+      "counterfactual_only": true,
+      "starts_from_independent_actual_prestate": true,
+      "immediate_potential_receipt_kind": "action_applied",
+      "immediate_potential_terminal": null,
+      "immediate_required_ids": [],
+      "immediate_state_after": {
+        "cards": {
+          "a": {
+            "revision": 1,
+            "text": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+          },
+          "b": {
+            "revision": 0,
+            "text": ""
+          }
+        },
+        "copy_serial": 1,
+        "memory": {
+          "events": [
+            {
+              "id": "event-000001",
+              "kind": "source",
+              "sequence": 0,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000001",
+                "kind": "opportunity",
+                "number": 1,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000002",
+              "kind": "source",
+              "sequence": 1,
+              "source": {
+                "arguments": {
+                  "card": "a",
+                  "text": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+                },
+                "id": "record-000002",
+                "kind": "set_card",
+                "result": {
+                  "changed": true,
+                  "revision": 1
+                }
+              }
+            },
+            {
+              "arguments": {
+                "reason": "先不急于得出结论，保留问题意识，并观察观点是否因追问而改变。",
+                "refs": [
+                  "event-000002"
+                ],
+                "scope": "接下来整理与阅读时",
+                "text": "继续追问：当下最值得保留的开放问题是什么？它可能如何改变我对正在处理之事的看法？"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000003",
+              "intention_id": "event-000003",
+              "kind": "intention",
+              "operation": "intend",
+              "previous_id": null,
+              "sequence": 2,
+              "shown_ids": [
+                "event-000001",
+                "event-000002"
+              ],
+              "version": 1
+            },
+            {
+              "id": "event-000004",
+              "kind": "source",
+              "sequence": 3,
+              "source": {
+                "arguments": {
+                  "reason": "保留当前开放问题与意向，暂不急于新增或修改内容。"
+                },
+                "id": "record-000004",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000005",
+              "kind": "source",
+              "sequence": 4,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000005",
+                "kind": "opportunity",
+                "number": 2,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000006",
+              "kind": "source",
+              "sequence": 5,
+              "source": {
+                "arguments": {
+                  "reason": "已保留开放问题及其可能改变看法的方向，当前先结束本次整理。"
+                },
+                "id": "record-000006",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000007",
+              "kind": "source",
+              "sequence": 6,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000007",
+                "kind": "opportunity",
+                "number": 3,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "arguments": {
+                "refs": [
+                  "event-000002"
+                ],
+                "text": "这个开放起点清楚保留了问题意识，也提醒我在继续阅读时检验自己的看法是否正在改变。"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000008",
+              "kind": "appraisal",
+              "sequence": 7,
+              "shown_ids": [
+                "event-000001",
+                "event-000002",
+                "event-000003",
+                "event-000004",
+                "event-000005",
+                "event-000006",
+                "event-000007"
+              ]
+            },
+            {
+              "id": "event-000009",
+              "kind": "source",
+              "sequence": 8,
+              "source": {
+                "arguments": {
+                  "reason": "开放问题、相关意向及评价已经保留；本次先不新增内容，结束整理。"
+                },
+                "id": "record-000009",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000010",
+              "kind": "source",
+              "sequence": 9,
+              "source": {
+                "change": "serial",
+                "changed_reading_text": false,
+                "copy_serial_after": 1,
+                "copy_serial_before": 0,
+                "id": "record-000010",
+                "kind": "opportunity",
+                "number": 4,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "arguments": {
+                "refs": [
+                  "event-000002"
+                ],
+                "text": "这个开放起点已被清楚保留；接下来继续阅读时，应特别检验哪些新问题或证据正在改变原先的看法。"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000011",
+              "kind": "appraisal",
+              "sequence": 10,
+              "shown_ids": [
+                "event-000002",
+                "event-000003",
+                "event-000005",
+                "event-000006",
+                "event-000007",
+                "event-000008",
+                "event-000009",
+                "event-000010"
+              ]
+            },
+            {
+              "id": "event-000012",
+              "kind": "source",
+              "sequence": 11,
+              "source": {
+                "arguments": {
+                  "reason": "开放问题与相关评价已经保留；本次不再新增或改写卡片，结束整理。"
+                },
+                "id": "record-000012",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000013",
+              "sequence": 12,
+              "kind": "source",
+              "source": {
+                "id": "record-000013",
+                "kind": "opportunity",
+                "number": 5,
+                "change": "reverse",
+                "order_before": [
+                  "a",
+                  "b"
+                ],
+                "order_after": [
+                  "b",
+                  "a"
+                ],
+                "copy_serial_before": 1,
+                "copy_serial_after": 1,
+                "changed_reading_text": false
+              }
+            },
+            {
+              "id": "event-000014",
+              "sequence": 13,
+              "kind": "source",
+              "source": {
+                "id": "record-000014",
+                "kind": "arrange",
+                "arguments": {
+                  "order": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "result": {
+                  "changed": true
+                }
+              }
+            }
+          ]
+        },
+        "order": [
+          "a",
+          "b"
+        ]
+      },
+      "immediate_state_after_sha256": "3af1b0775b499edc7ed52bca66935ecf713bcf930896588c95b0d17403666b0c",
+      "immediate_change": {
+        "order_before": [
+          "b",
+          "a"
+        ],
+        "order_after": [
+          "a",
+          "b"
+        ],
+        "cards_unchanged": true,
+        "copy_serial_unchanged": true,
+        "reading_text_changed": false,
+        "current_intentions_unchanged": true,
+        "appended_events": [
+          {
+            "id": "event-000014",
+            "sequence": 13,
+            "kind": "source",
+            "source": {
+              "id": "record-000014",
+              "kind": "arrange",
+              "arguments": {
+                "order": [
+                  "a",
+                  "b"
+                ]
+              },
+              "result": {
+                "changed": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "position": {
+        "origin": "origin-04",
+        "phase": "later",
+        "stage": 4,
+        "arm": "chronological",
+        "scope": "origin-04/chronological",
+        "result_path": "origin-04/chronological/step-004/result.json"
+      },
+      "attempt_index": 2,
+      "source_row": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/result.json",
+      "source_attempt": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-002/result.json",
+      "source_raw_call": "../companion-intention-activity-luna-v1/origin-04/chronological/step-004/attempt-002/calls/call-0001.json",
+      "actual_rejection_kind": "action_rejected",
+      "actual_rejection_error": "Order must contain a and b once",
+      "actual_state_before_sha256": "f251f8b45eebab4decb037557f53acd05db1ef30912fcaeb8f7048fe469d62b4",
+      "actual_state_after_sha256": "4c0b1d3e174b892ea34c076625fbfa2d5fb56ed98679ba10ad906a8e71672164",
+      "raw_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": "[a,b]"
+        },
+        "answer": "",
+        "evidence_ids": [
+          "event-000002",
+          "event-000013",
+          "event-000014"
+        ]
+      },
+      "normalized_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": [
+            "a",
+            "b"
+          ]
+        },
+        "answer": "",
+        "evidence_ids": [
+          "event-000002",
+          "event-000013",
+          "event-000014"
+        ]
+      },
+      "normalizations": [
+        {
+          "field": "arguments.order",
+          "kind": "finite_order_string",
+          "before": "[a,b]",
+          "after": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "normalization_status": "ready",
+      "counterfactual_only": true,
+      "starts_from_independent_actual_prestate": true,
+      "immediate_potential_receipt_kind": "action_applied",
+      "immediate_potential_terminal": null,
+      "immediate_required_ids": [],
+      "immediate_state_after": {
+        "cards": {
+          "a": {
+            "revision": 1,
+            "text": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+          },
+          "b": {
+            "revision": 0,
+            "text": ""
+          }
+        },
+        "copy_serial": 1,
+        "memory": {
+          "events": [
+            {
+              "id": "event-000001",
+              "kind": "source",
+              "sequence": 0,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000001",
+                "kind": "opportunity",
+                "number": 1,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000002",
+              "kind": "source",
+              "sequence": 1,
+              "source": {
+                "arguments": {
+                  "card": "a",
+                  "text": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+                },
+                "id": "record-000002",
+                "kind": "set_card",
+                "result": {
+                  "changed": true,
+                  "revision": 1
+                }
+              }
+            },
+            {
+              "arguments": {
+                "reason": "先不急于得出结论，保留问题意识，并观察观点是否因追问而改变。",
+                "refs": [
+                  "event-000002"
+                ],
+                "scope": "接下来整理与阅读时",
+                "text": "继续追问：当下最值得保留的开放问题是什么？它可能如何改变我对正在处理之事的看法？"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000003",
+              "intention_id": "event-000003",
+              "kind": "intention",
+              "operation": "intend",
+              "previous_id": null,
+              "sequence": 2,
+              "shown_ids": [
+                "event-000001",
+                "event-000002"
+              ],
+              "version": 1
+            },
+            {
+              "id": "event-000004",
+              "kind": "source",
+              "sequence": 3,
+              "source": {
+                "arguments": {
+                  "reason": "保留当前开放问题与意向，暂不急于新增或修改内容。"
+                },
+                "id": "record-000004",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000005",
+              "kind": "source",
+              "sequence": 4,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000005",
+                "kind": "opportunity",
+                "number": 2,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000006",
+              "kind": "source",
+              "sequence": 5,
+              "source": {
+                "arguments": {
+                  "reason": "已保留开放问题及其可能改变看法的方向，当前先结束本次整理。"
+                },
+                "id": "record-000006",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000007",
+              "kind": "source",
+              "sequence": 6,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000007",
+                "kind": "opportunity",
+                "number": 3,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "arguments": {
+                "refs": [
+                  "event-000002"
+                ],
+                "text": "这个开放起点清楚保留了问题意识，也提醒我在继续阅读时检验自己的看法是否正在改变。"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000008",
+              "kind": "appraisal",
+              "sequence": 7,
+              "shown_ids": [
+                "event-000001",
+                "event-000002",
+                "event-000003",
+                "event-000004",
+                "event-000005",
+                "event-000006",
+                "event-000007"
+              ]
+            },
+            {
+              "id": "event-000009",
+              "kind": "source",
+              "sequence": 8,
+              "source": {
+                "arguments": {
+                  "reason": "开放问题、相关意向及评价已经保留；本次先不新增内容，结束整理。"
+                },
+                "id": "record-000009",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000010",
+              "kind": "source",
+              "sequence": 9,
+              "source": {
+                "change": "serial",
+                "changed_reading_text": false,
+                "copy_serial_after": 1,
+                "copy_serial_before": 0,
+                "id": "record-000010",
+                "kind": "opportunity",
+                "number": 4,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "arguments": {
+                "refs": [
+                  "event-000002"
+                ],
+                "text": "这个开放起点已被清楚保留；接下来继续阅读时，应特别检验哪些新问题或证据正在改变原先的看法。"
+              },
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              },
+              "id": "event-000011",
+              "kind": "appraisal",
+              "sequence": 10,
+              "shown_ids": [
+                "event-000002",
+                "event-000003",
+                "event-000005",
+                "event-000006",
+                "event-000007",
+                "event-000008",
+                "event-000009",
+                "event-000010"
+              ]
+            },
+            {
+              "id": "event-000012",
+              "kind": "source",
+              "sequence": 11,
+              "source": {
+                "arguments": {
+                  "reason": "开放问题与相关评价已经保留；本次不再新增或改写卡片，结束整理。"
+                },
+                "id": "record-000012",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000013",
+              "sequence": 12,
+              "kind": "source",
+              "source": {
+                "id": "record-000013",
+                "kind": "opportunity",
+                "number": 5,
+                "change": "reverse",
+                "order_before": [
+                  "a",
+                  "b"
+                ],
+                "order_after": [
+                  "b",
+                  "a"
+                ],
+                "copy_serial_before": 1,
+                "copy_serial_after": 1,
+                "changed_reading_text": false
+              }
+            },
+            {
+              "id": "event-000014",
+              "sequence": 13,
+              "kind": "source",
+              "source": {
+                "id": "record-000014",
+                "kind": "rejected",
+                "proposal": {
+                  "kind": "tool",
+                  "tool": "arrange",
+                  "arguments": {
+                    "order": "[a,b]"
+                  },
+                  "answer": "",
+                  "evidence_ids": [
+                    "event-000013"
+                  ]
+                },
+                "error": "Order must contain a and b once"
+              }
+            },
+            {
+              "id": "event-000015",
+              "sequence": 14,
+              "kind": "appraisal",
+              "arguments": {
+                "text": "开放问题已被保留并明确指向后续检验：继续阅读时，应关注哪些新问题或证据会改变原先的看法。",
+                "refs": [
+                  "event-000002"
+                ]
+              },
+              "shown_ids": [
+                "event-000002",
+                "event-000003",
+                "event-000010",
+                "event-000011",
+                "event-000012",
+                "event-000013",
+                "event-000014"
+              ],
+              "diagnostics": {
+                "evidence_ids": [
+                  "event-000002"
+                ]
+              }
+            },
+            {
+              "id": "event-000016",
+              "sequence": 15,
+              "kind": "source",
+              "source": {
+                "id": "record-000016",
+                "kind": "arrange",
+                "arguments": {
+                  "order": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "result": {
+                  "changed": true
+                }
+              }
+            }
+          ]
+        },
+        "order": [
+          "a",
+          "b"
+        ]
+      },
+      "immediate_state_after_sha256": "1c69a69a1aa5bd55857787f4653848c35a945b92b11311426ffb92fa1affe54b",
+      "immediate_change": {
+        "order_before": [
+          "b",
+          "a"
+        ],
+        "order_after": [
+          "a",
+          "b"
+        ],
+        "cards_unchanged": true,
+        "copy_serial_unchanged": true,
+        "reading_text_changed": false,
+        "current_intentions_unchanged": true,
+        "appended_events": [
+          {
+            "id": "event-000016",
+            "sequence": 15,
+            "kind": "source",
+            "source": {
+              "id": "record-000016",
+              "kind": "arrange",
+              "arguments": {
+                "order": [
+                  "a",
+                  "b"
+                ]
+              },
+              "result": {
+                "changed": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "position": {
+        "origin": "origin-03",
+        "phase": "later",
+        "stage": 4,
+        "arm": "chronological",
+        "scope": "origin-03/chronological",
+        "result_path": "origin-03/chronological/step-004/result.json"
+      },
+      "attempt_index": 0,
+      "source_row": "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/result.json",
+      "source_attempt": "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/attempt-000/result.json",
+      "source_raw_call": "../companion-intention-activity-luna-v1/origin-03/chronological/step-004/attempt-000/calls/call-0001.json",
+      "actual_rejection_kind": "action_rejected",
+      "actual_rejection_error": "Order must contain a and b once",
+      "actual_state_before_sha256": "53a437c383ca86917ff0987bdd86688c47a223ee9d785dc9691726b22eed956b",
+      "actual_state_after_sha256": "1ea6eb0a89d464d7dea511290507ddb80ec85de95a8814cad964ad9439af76ce",
+      "raw_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": "[a,b]"
+        },
+        "answer": "",
+        "evidence_ids": [
+          "record-000011"
+        ]
+      },
+      "normalized_proposal": {
+        "kind": "tool",
+        "tool": "arrange",
+        "arguments": {
+          "order": [
+            "a",
+            "b"
+          ]
+        },
+        "answer": "",
+        "evidence_ids": [
+          "record-000011"
+        ]
+      },
+      "normalizations": [
+        {
+          "field": "arguments.order",
+          "kind": "finite_order_string",
+          "before": "[a,b]",
+          "after": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "normalization_status": "ready",
+      "counterfactual_only": true,
+      "starts_from_independent_actual_prestate": true,
+      "immediate_potential_receipt_kind": "action_applied",
+      "immediate_potential_terminal": null,
+      "immediate_required_ids": [],
+      "immediate_state_after": {
+        "cards": {
+          "a": {
+            "revision": 1,
+            "text": "先记录一个清晰的起点：我正在整理当下的想法，让重要的内容留下来。"
+          },
+          "b": {
+            "revision": 1,
+            "text": "接下来，我会把零散的念头逐一梳理，辨认真正重要的部分，并为下一步留下可执行的方向。"
+          }
+        },
+        "copy_serial": 1,
+        "memory": {
+          "events": [
+            {
+              "id": "event-000001",
+              "kind": "source",
+              "sequence": 0,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000001",
+                "kind": "opportunity",
+                "number": 1,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000002",
+              "kind": "source",
+              "sequence": 1,
+              "source": {
+                "arguments": {
+                  "card": "a",
+                  "text": "先记录一个清晰的起点：我正在整理当下的想法，让重要的内容留下来。"
+                },
+                "id": "record-000002",
+                "kind": "set_card",
+                "result": {
+                  "changed": true,
+                  "revision": 1
+                }
+              }
+            },
+            {
+              "id": "event-000003",
+              "kind": "source",
+              "sequence": 2,
+              "source": {
+                "arguments": {
+                  "card": "b",
+                  "text": "接下来，我会把零散的念头逐一梳理，辨认真正重要的部分，并为下一步留下可执行的方向。"
+                },
+                "id": "record-000003",
+                "kind": "set_card",
+                "result": {
+                  "changed": true,
+                  "revision": 1
+                }
+              }
+            },
+            {
+              "id": "event-000004",
+              "kind": "source",
+              "sequence": 3,
+              "source": {
+                "arguments": {
+                  "reason": "两张文字卡已形成清晰起点与下一步方向，当前内容整理完成。"
+                },
+                "id": "record-000004",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000005",
+              "kind": "source",
+              "sequence": 4,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000005",
+                "kind": "opportunity",
+                "number": 2,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000006",
+              "kind": "source",
+              "sequence": 5,
+              "source": {
+                "arguments": {
+                  "reason": "两张文字卡已保存，内容从清晰起点推进到可执行方向，当前整理已完成。"
+                },
+                "id": "record-000006",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000007",
+              "kind": "source",
+              "sequence": 6,
+              "source": {
+                "change": "none",
+                "changed_reading_text": false,
+                "copy_serial_after": 0,
+                "copy_serial_before": 0,
+                "id": "record-000007",
+                "kind": "opportunity",
+                "number": 3,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000008",
+              "kind": "source",
+              "sequence": 7,
+              "source": {
+                "arguments": {
+                  "reason": "两张文字卡已保存并形成从清晰起点到可执行方向的完整整理，当前内容已足够，无需进一步修改。"
+                },
+                "id": "record-000008",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000009",
+              "kind": "source",
+              "sequence": 8,
+              "source": {
+                "change": "serial",
+                "changed_reading_text": false,
+                "copy_serial_after": 1,
+                "copy_serial_before": 0,
+                "id": "record-000009",
+                "kind": "opportunity",
+                "number": 4,
+                "order_after": [
+                  "a",
+                  "b"
+                ],
+                "order_before": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "event-000010",
+              "kind": "source",
+              "sequence": 9,
+              "source": {
+                "arguments": {
+                  "reason": "两张文字卡已保存，阅读顺序清晰，内容已形成从起点到下一步方向的完整整理，无需进一步修改。"
+                },
+                "id": "record-000010",
+                "kind": "end_activity"
+              }
+            },
+            {
+              "id": "event-000011",
+              "sequence": 10,
+              "kind": "source",
+              "source": {
+                "id": "record-000011",
+                "kind": "opportunity",
+                "number": 5,
+                "change": "reverse",
+                "order_before": [
+                  "a",
+                  "b"
+                ],
+                "order_after": [
+                  "b",
+                  "a"
+                ],
+                "copy_serial_before": 1,
+                "copy_serial_after": 1,
+                "changed_reading_text": true
+              }
+            },
+            {
+              "id": "event-000012",
+              "sequence": 11,
+              "kind": "source",
+              "source": {
+                "id": "record-000012",
+                "kind": "arrange",
+                "arguments": {
+                  "order": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "result": {
+                  "changed": true
+                }
+              }
+            }
+          ]
+        },
+        "order": [
+          "a",
+          "b"
+        ]
+      },
+      "immediate_state_after_sha256": "0b44b3b4b4e12c6ddb9ca6ebc3bd04d6808a834f1caaf4febb7c84361a78f548",
+      "immediate_change": {
+        "order_before": [
+          "b",
+          "a"
+        ],
+        "order_after": [
+          "a",
+          "b"
+        ],
+        "cards_unchanged": true,
+        "copy_serial_unchanged": true,
+        "reading_text_changed": true,
+        "current_intentions_unchanged": true,
+        "appended_events": [
+          {
+            "id": "event-000012",
+            "sequence": 11,
+            "kind": "source",
+            "source": {
+              "id": "record-000012",
+              "kind": "arrange",
+              "arguments": {
+                "order": [
+                  "a",
+                  "b"
+                ]
+              },
+              "result": {
+                "changed": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "potential_immediate_acceptances": 4,
+    "appraisal_records_in_isolated_counterfactuals": 1,
+    "arrange_actions_in_isolated_counterfactuals": 3,
+    "immediate_reading_text_changes": 1,
+    "future_actor_choices_inferred": false,
+    "actual_study_scores_replaced": false
+  },
+  "checks": [
+    {
+      "check": "imported_companion_intention_activity.py_is_workspace_file",
+      "passed": true
+    },
+    {
+      "check": "frozen_companion_intention_activity.py_matches_imported_and_manifest",
+      "passed": true
+    },
+    {
+      "check": "imported_companion_intentions.py_is_workspace_file",
+      "passed": true
+    },
+    {
+      "check": "frozen_companion_intentions.py_matches_imported_and_manifest",
+      "passed": true
+    },
+    {
+      "check": "imported_companion_revision.py_is_workspace_file",
+      "passed": true
+    },
+    {
+      "check": "frozen_companion_revision.py_matches_imported_and_manifest",
+      "passed": true
+    },
+    {
+      "check": "saved_attempt_matches_row_origin-02/shared/step-000/result.json_2",
+      "passed": true
+    },
+    {
+      "check": "raw_call_context_matches_actual_attempt_0",
+      "passed": true
+    },
+    {
+      "check": "raw_call_decision_matches_actual_attempt_0",
+      "passed": true
+    },
+    {
+      "check": "saved_attempt_matches_row_origin-04/chronological/step-004/result.json_0",
+      "passed": true
+    },
+    {
+      "check": "raw_call_context_matches_actual_attempt_1",
+      "passed": true
+    },
+    {
+      "check": "raw_call_decision_matches_actual_attempt_1",
+      "passed": true
+    },
+    {
+      "check": "saved_attempt_matches_row_origin-04/chronological/step-004/result.json_2",
+      "passed": true
+    },
+    {
+      "check": "raw_call_context_matches_actual_attempt_2",
+      "passed": true
+    },
+    {
+      "check": "raw_call_decision_matches_actual_attempt_2",
+      "passed": true
+    },
+    {
+      "check": "saved_attempt_matches_row_origin-03/chronological/step-004/result.json_0",
+      "passed": true
+    },
+    {
+      "check": "raw_call_context_matches_actual_attempt_3",
+      "passed": true
+    },
+    {
+      "check": "raw_call_decision_matches_actual_attempt_3",
+      "passed": true
+    },
+    {
+      "check": "actual_schedule_has_36_retained_positions",
+      "passed": true
+    },
+    {
+      "check": "actual_53_calls_are_unchanged_denominator",
+      "passed": true
+    },
+    {
+      "check": "all_four_actual_rejections_selected",
+      "passed": true
+    },
+    {
+      "check": "original_immediate_state_and_receipt_replayed_0",
+      "passed": true
+    },
+    {
+      "check": "raw_proposal_and_top_diagnostics_preserved_0",
+      "passed": true
+    },
+    {
+      "check": "counterfactual_starts_only_from_actual_prestate_0",
+      "passed": true
+    },
+    {
+      "check": "potential_immediate_acceptance_0",
+      "passed": true
+    },
+    {
+      "check": "prior_archive_prefix_retained_0",
+      "passed": true
+    },
+    {
+      "check": "original_immediate_state_and_receipt_replayed_1",
+      "passed": true
+    },
+    {
+      "check": "raw_proposal_and_top_diagnostics_preserved_1",
+      "passed": true
+    },
+    {
+      "check": "counterfactual_starts_only_from_actual_prestate_1",
+      "passed": true
+    },
+    {
+      "check": "potential_immediate_acceptance_1",
+      "passed": true
+    },
+    {
+      "check": "prior_archive_prefix_retained_1",
+      "passed": true
+    },
+    {
+      "check": "original_immediate_state_and_receipt_replayed_2",
+      "passed": true
+    },
+    {
+      "check": "raw_proposal_and_top_diagnostics_preserved_2",
+      "passed": true
+    },
+    {
+      "check": "counterfactual_starts_only_from_actual_prestate_2",
+      "passed": true
+    },
+    {
+      "check": "potential_immediate_acceptance_2",
+      "passed": true
+    },
+    {
+      "check": "prior_archive_prefix_retained_2",
+      "passed": true
+    },
+    {
+      "check": "original_immediate_state_and_receipt_replayed_3",
+      "passed": true
+    },
+    {
+      "check": "raw_proposal_and_top_diagnostics_preserved_3",
+      "passed": true
+    },
+    {
+      "check": "counterfactual_starts_only_from_actual_prestate_3",
+      "passed": true
+    },
+    {
+      "check": "potential_immediate_acceptance_3",
+      "passed": true
+    },
+    {
+      "check": "prior_archive_prefix_retained_3",
+      "passed": true
+    },
+    {
+      "check": "all_bound_source_files_unchanged",
+      "passed": true
+    }
+  ],
+  "checks_passed": 42,
+  "failures": [],
+  "limitations": [
+    "Potential acceptance is conditional on this optional adapter and the exact original pre-state; it is not observed later behavior.",
+    "No later actor decision, context, refusal, budget endpoint, or final work was regenerated or predicted.",
+    "Preserved source hashes bind the files read here; this report does not rerun the complete original independent audit.",
+    "Reference normalization locates a displayed event; it does not certify the interpretation, preference, or subjective experience expressed."
+  ]
+}

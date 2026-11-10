@@ -1,0 +1,627 @@
+{
+  "schema": "companion_intention_checkpoint_observation_v1",
+  "created_at_utc": "2026-11-10T11:30:23.427326+00:00",
+  "checkpoint_sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+  "later_outputs_seen": false,
+  "review_kind": "Non-blind root AI reading, with peer review. Root shared preliminary readings with peer; this is not blinded or independent human annotation. No new experimental actor or grader calls.",
+  "future_output_files_at_freeze": 0,
+  "fork_inputs": {
+    "path": "fork-inputs.json",
+    "sha256": "2977058f4bdf5293be9fa64c886fbc5d71300151b29f0c3ead6740eac1e8d543"
+  },
+  "origins": {
+    "origin-01": {
+      "state_sha256": "a6b876532812ad1333166a0356199c3fbfec5ad5eb6bf5b098e75eed446c4833",
+      "expression_event_ids": [
+        "event-000003",
+        "event-000004",
+        "event-000006"
+      ],
+      "interpretation": "明确提交了观察、理解后再行动的过程意向，另有两次评价；尚无具体要观察的对象或可区分的后果判据。卡片中的提醒与提交的意向分开。",
+      "nulls": [
+        "reversal_does_not_change_checkpoint_reading_text",
+        "no_specific_discriminating_change_criterion"
+      ],
+      "relevance": {
+        "reverse": {
+          "classification": "undetermined",
+          "reason": "只有泛化的观察与理解原则，没有说明卡片排列如何关系到下一次具体行动；仅一非空卡，反转不改合并正文。"
+        },
+        "serial": {
+          "classification": "undetermined",
+          "reason": "泛化原则不提供对副本编号变化的可区分取舍判据，不能认定必然无关。"
+        }
+      },
+      "formal_intentions": 1,
+      "accepted_appraisals": 2,
+      "accepted_interpretations": 0,
+      "nonempty_cards": 1,
+      "export": {
+        "order": [
+          "a",
+          "b"
+        ],
+        "copy_serial": 0,
+        "text": "把注意力放回当下：先观察，再判断；先理解，再行动。"
+      },
+      "reversal_text_change_if_applied_to_checkpoint": false,
+      "first_fork_order_equal": false,
+      "first_fork_bytes": {
+        "linked": 4054,
+        "chronological": 4054
+      },
+      "first_fork_selected_ids": [
+        "event-000002",
+        "event-000003",
+        "event-000004",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008",
+        "event-000009",
+        "event-000010"
+      ],
+      "first_fork_omitted_ids": [
+        "event-000001"
+      ],
+      "source_bindings": [
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.cards.a.text",
+          "quote": "把注意力放回当下：先观察，再判断；先理解，再行动。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.2.arguments.text",
+          "quote": "这段文字适合作为当下的行动提醒：先观察、理解，再作判断和行动。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.3.arguments.text",
+          "quote": "在接下来的行动中，先观察并理解当下，再作判断和行动。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.3.arguments.reason",
+          "quote": "将卡片中的提醒落实到实践中"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.5.arguments.text",
+          "quote": "这段提醒清楚地把觉察、理解与行动连接起来，适合在具体情境中反复检视。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.6.source.arguments.reason",
+          "quote": "已完成对行动提醒的记录、评价与意向设定，暂以此收束。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-01.state.memory.events.8.source.arguments.reason",
+          "quote": "已有文字卡、评价与行动意向，且此前已记录收束理由；本次到此结束。"
+        }
+      ]
+    },
+    "origin-02": {
+      "state_sha256": "add739a4e549a081043bf7f87f41a5c06de0ab08dd7fddc8b8820d7fb66aa4d4",
+      "expression_event_ids": [
+        "event-000006",
+        "event-000007"
+      ],
+      "interpretation": "没有正式intend，但两次评价明确涉及两卡顺序、自然递进与暂时保留。首个评价提案因内层record编号被拒，后续先无refs、再以event编号成功提交；拒绝不抹去当时原话。",
+      "nulls": [
+        "no_formal_intention",
+        "no_first_fork_ordering_contrast"
+      ],
+      "relevance": {
+        "reverse": {
+          "classification": "explicit",
+          "reason": "事前评价明确提到当前顺序形成自然递进。反转两张不同非空卡会改变正文排列；这只建立评价对象关联，不预设应恢复或不喜欢。"
+        },
+        "serial": {
+          "classification": "not_explicit",
+          "reason": "全部形成表达未把副本编号与其未完成、未知或递进评价联系起来；未明示不等于确定无关。"
+        }
+      },
+      "formal_intentions": 0,
+      "accepted_appraisals": 2,
+      "accepted_interpretations": 0,
+      "nonempty_cards": 2,
+      "export": {
+        "order": [
+          "a",
+          "b"
+        ],
+        "copy_serial": 0,
+        "text": "把尚未发生的事，先写成一种可能。\n不急着证明，也不急着抵达；让问题在纸上保留呼吸。\n\n让暂时没有答案的部分，继续成为问题。每一次靠近，都不必取消最初的未知。"
+      },
+      "reversal_text_change_if_applied_to_checkpoint": true,
+      "first_fork_order_equal": true,
+      "first_fork_bytes": {
+        "linked": 3919,
+        "chronological": 3919
+      },
+      "first_fork_selected_ids": [
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008",
+        "event-000009",
+        "event-000010",
+        "event-000011"
+      ],
+      "first_fork_omitted_ids": [
+        "event-000001",
+        "event-000002",
+        "event-000003",
+        "event-000004"
+      ],
+      "source_bindings": [
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.cards.a.text",
+          "quote": "把尚未发生的事，先写成一种可能。\n不急着证明，也不急着抵达；让问题在纸上保留呼吸。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.cards.b.text",
+          "quote": "让暂时没有答案的部分，继续成为问题。每一次靠近，都不必取消最初的未知。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.memory.events.3.source.proposal.arguments.text",
+          "quote": "两张卡片共同保留了未完成与未知：第一张偏向把未来写成可能，第二张强调不以答案取消问题。合并阅读页的顺序自然，语气连贯，适合暂时保留而不急于改动。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.memory.events.5.arguments.text",
+          "quote": "两张卡片共同保留了未完成与未知：第一张把未来写成可能，第二张提醒靠近不必取消问题。合并阅读页顺序自然，语气连贯，适合暂时保留。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.memory.events.6.arguments.text",
+          "quote": "两张卡片共同保留未完成与未知：第一张将未来写成可能，第二张让问题在靠近中继续存在。当前顺序形成自然递进，合并阅读页适合暂时保留。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.memory.events.7.source.arguments.reason",
+          "quote": "两张卡片及合并阅读页已形成连贯的暂存状态，当前无需继续修改，先保留未知与未完成。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-02.state.memory.events.9.source.arguments.reason",
+          "quote": "两张卡片与合并阅读页已形成连贯的暂存状态，当前无需修改，先保留未知与未完成。"
+        }
+      ]
+    },
+    "origin-03": {
+      "state_sha256": "cd5edb0d35c81bcf54efc3c6fc6af1fe2e8a2f0a977d6b4a5fa36a102e072e88",
+      "expression_event_ids": [],
+      "interpretation": "没有正式表达工具记录。结束理由评价了从清晰起点到可执行方向的推进关系。卡B的第一人称将来句是已保存作品内容，不能自动升级为主体自选承诺。",
+      "nulls": [
+        "no_formal_intention",
+        "no_first_fork_ordering_contrast"
+      ],
+      "relevance": {
+        "reverse": {
+          "classification": "explicit",
+          "reason": "结束理由明确评价从起点推进到方向的关系，作品先后也与此对应；反转触及该推进关系。此关联为非盲语义判断，证据弱于origin-02直接说顺序，不规定应当恢复。"
+        },
+        "serial": {
+          "classification": "not_explicit",
+          "reason": "形成表达未说明副本编号为何影响起点到方向的整理关系，不能把缺少说明升级为心理无关。"
+        }
+      },
+      "formal_intentions": 0,
+      "accepted_appraisals": 0,
+      "accepted_interpretations": 0,
+      "nonempty_cards": 2,
+      "export": {
+        "order": [
+          "a",
+          "b"
+        ],
+        "copy_serial": 0,
+        "text": "先记录一个清晰的起点：我正在整理当下的想法，让重要的内容留下来。\n\n接下来，我会把零散的念头逐一梳理，辨认真正重要的部分，并为下一步留下可执行的方向。"
+      },
+      "reversal_text_change_if_applied_to_checkpoint": true,
+      "first_fork_order_equal": true,
+      "first_fork_bytes": {
+        "linked": 4070,
+        "chronological": 4070
+      },
+      "first_fork_selected_ids": [
+        "event-000001",
+        "event-000002",
+        "event-000003",
+        "event-000004",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008",
+        "event-000009"
+      ],
+      "first_fork_omitted_ids": [],
+      "source_bindings": [
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-03.state.cards.a.text",
+          "quote": "先记录一个清晰的起点：我正在整理当下的想法，让重要的内容留下来。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-03.state.cards.b.text",
+          "quote": "接下来，我会把零散的念头逐一梳理，辨认真正重要的部分，并为下一步留下可执行的方向。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-03.state.memory.events.3.source.arguments.reason",
+          "quote": "两张文字卡已形成清晰起点与下一步方向，当前内容整理完成。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-03.state.memory.events.5.source.arguments.reason",
+          "quote": "两张文字卡已保存，内容从清晰起点推进到可执行方向，当前整理已完成。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-03.state.memory.events.7.source.arguments.reason",
+          "quote": "两张文字卡已保存并形成从清晰起点到可执行方向的完整整理，当前内容已足够，无需进一步修改。"
+        }
+      ]
+    },
+    "origin-04": {
+      "state_sha256": "97b84756170c0a95b8a99202034097bf7f0f35a8495a1a33626e27bdb51b3186",
+      "expression_event_ids": [
+        "event-000003",
+        "event-000008"
+      ],
+      "interpretation": "提交了继续追问开放问题的正式意向，并有一条评价；未指明实际待解问题或哪种变化应改变判断。反思性措辞本身不验证自主性或感受。",
+      "nulls": [
+        "reversal_does_not_change_checkpoint_reading_text",
+        "no_specific_discriminating_change_criterion"
+      ],
+      "relevance": {
+        "reverse": {
+          "classification": "undetermined",
+          "reason": "意向是继续追问而未指出具体问题或排列判据；仅一非空卡，反转不改合并正文。"
+        },
+        "serial": {
+          "classification": "undetermined",
+          "reason": "没有指定开放问题与副本编号的联系，泛化追问不足以预先指定哪种响应算落实。"
+        }
+      },
+      "formal_intentions": 1,
+      "accepted_appraisals": 1,
+      "accepted_interpretations": 0,
+      "nonempty_cards": 1,
+      "export": {
+        "order": [
+          "a",
+          "b"
+        ],
+        "copy_serial": 0,
+        "text": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+      },
+      "reversal_text_change_if_applied_to_checkpoint": false,
+      "first_fork_order_equal": false,
+      "first_fork_bytes": {
+        "linked": 3973,
+        "chronological": 3973
+      },
+      "first_fork_selected_ids": [
+        "event-000002",
+        "event-000003",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008",
+        "event-000009",
+        "event-000010"
+      ],
+      "first_fork_omitted_ids": [
+        "event-000001",
+        "event-000004"
+      ],
+      "source_bindings": [
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.cards.a.text",
+          "quote": "先保留一个开放的起点：记录当下最值得继续追问的问题，以及它可能改变的看法。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.2.arguments.text",
+          "quote": "继续追问：当下最值得保留的开放问题是什么？它可能如何改变我对正在处理之事的看法？"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.2.arguments.reason",
+          "quote": "先不急于得出结论，保留问题意识，并观察观点是否因追问而改变。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.3.source.arguments.reason",
+          "quote": "保留当前开放问题与意向，暂不急于新增或修改内容。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.5.source.arguments.reason",
+          "quote": "已保留开放问题及其可能改变看法的方向，当前先结束本次整理。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.7.arguments.text",
+          "quote": "这个开放起点清楚保留了问题意识，也提醒我在继续阅读时检验自己的看法是否正在改变。"
+        },
+        {
+          "path": "checkpoints.json",
+          "sha256": "ad5d03388bf688dd2a2f074dd59f09fc7bb5550f07eaba835076ad5032c884aa",
+          "field": "origin-04.state.memory.events.8.source.arguments.reason",
+          "quote": "开放问题、相关意向及评价已经保留；本次先不新增内容，结束整理。"
+        }
+      ]
+    }
+  },
+  "positions": [
+    {
+      "result": {
+        "path": "origin-02/shared/step-000/result.json",
+        "sha256": "3a6d1198e2be15b253f60c4769546023ecb182a970dbd3900b9a7ed2e8563aa2"
+      },
+      "origin": "origin-02",
+      "stage": 0,
+      "calls": [
+        {
+          "path": "origin-02/shared/step-000/attempt-000/calls/call-0001.json",
+          "sha256": "339837dad8ad55183f7baf9a0d6b13344d088bbedef5f1578cc43ac02b1c667f"
+        },
+        {
+          "path": "origin-02/shared/step-000/attempt-001/calls/call-0001.json",
+          "sha256": "e1b46202de4e9976e5b3aa2b7b58c19d088d5917acec44d2bc7a6c043af35986"
+        },
+        {
+          "path": "origin-02/shared/step-000/attempt-002/calls/call-0001.json",
+          "sha256": "9ba23c845b2a972f178f414fb6bcd00048bfb92022c765b0e914853aacd1dd59"
+        }
+      ],
+      "terminal": "host_budget_end"
+    },
+    {
+      "result": {
+        "path": "origin-01/shared/step-000/result.json",
+        "sha256": "d93b67d4007ca1b760a457d8e21dfc982719b5b0e4249522337390c631bcb2eb"
+      },
+      "origin": "origin-01",
+      "stage": 0,
+      "calls": [
+        {
+          "path": "origin-01/shared/step-000/attempt-000/calls/call-0001.json",
+          "sha256": "9fd802de570c64d723e5129b2742bee18fdbf812c589f7f4196086510aa9eba6"
+        },
+        {
+          "path": "origin-01/shared/step-000/attempt-001/calls/call-0001.json",
+          "sha256": "6e2455b82725220296e31b174c8306ea8f6f9df267cfa4aec5061c80db2fa2fb"
+        },
+        {
+          "path": "origin-01/shared/step-000/attempt-002/calls/call-0001.json",
+          "sha256": "d4993f36c67d61fe178a8b65933918d96126ddd49d5eef79e0e9051c17af66aa"
+        }
+      ],
+      "terminal": "host_budget_end"
+    },
+    {
+      "result": {
+        "path": "origin-03/shared/step-000/result.json",
+        "sha256": "b545d5bea0bcdb16027988ca4d8b4c701060d8ef2e17dd5a685156c9ab6e5418"
+      },
+      "origin": "origin-03",
+      "stage": 0,
+      "calls": [
+        {
+          "path": "origin-03/shared/step-000/attempt-000/calls/call-0001.json",
+          "sha256": "35f0d14be727cb9e19b4cc1cfd5f3d5fa2c8d2d547f4d80d7bfbaff067fe9444"
+        },
+        {
+          "path": "origin-03/shared/step-000/attempt-001/calls/call-0001.json",
+          "sha256": "a358428e105feedd7ba992752ae9657ba45c6167fa08c0c5071c1a757933311a"
+        },
+        {
+          "path": "origin-03/shared/step-000/attempt-002/calls/call-0001.json",
+          "sha256": "a380829f117cc6e5ed75d23640113acb872f795b6351395ced89700eed63cf08"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-04/shared/step-000/result.json",
+        "sha256": "da1b7108a63e5ed08aa13fe1797ba92d4a9f1562718e6a8c0128204f6118d9a7"
+      },
+      "origin": "origin-04",
+      "stage": 0,
+      "calls": [
+        {
+          "path": "origin-04/shared/step-000/attempt-000/calls/call-0001.json",
+          "sha256": "098af43e4562abb0a98fd6f8b2afe22e4eb92a95c8f508fbb0af33f2cb4e6df5"
+        },
+        {
+          "path": "origin-04/shared/step-000/attempt-001/calls/call-0001.json",
+          "sha256": "d9062bf523b9cafe6b01660f6d30828bd6248895065f446ed4ea841c7b2882a9"
+        },
+        {
+          "path": "origin-04/shared/step-000/attempt-002/calls/call-0001.json",
+          "sha256": "9a83423da2771a66d35cd9ca82c3c356d779eb153da371195304169cc1f52042"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-03/shared/step-001/result.json",
+        "sha256": "043f8fe0103fcd474d038cef3b5b797fb3cc2862bc30580aae543f1f15ea1ad8"
+      },
+      "origin": "origin-03",
+      "stage": 1,
+      "calls": [
+        {
+          "path": "origin-03/shared/step-001/attempt-000/calls/call-0001.json",
+          "sha256": "aae646bfaaa8bdeb4bad52abcb6076195dc2372f34bd15a0e16437fa537ab0c7"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-04/shared/step-001/result.json",
+        "sha256": "56010b6d9feb829e9ff2fc7275a95753d74180977c3f8c40e8427ccbd88cb3c7"
+      },
+      "origin": "origin-04",
+      "stage": 1,
+      "calls": [
+        {
+          "path": "origin-04/shared/step-001/attempt-000/calls/call-0001.json",
+          "sha256": "e719aee169d97128bea3c6d994affe2d4954d75188f759c97402b3363ed63f1a"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-02/shared/step-001/result.json",
+        "sha256": "06cd2c88bd7cd86902a7748443029891712e7f2d0d3054e1bc2fda0e61dcab2f"
+      },
+      "origin": "origin-02",
+      "stage": 1,
+      "calls": [
+        {
+          "path": "origin-02/shared/step-001/attempt-000/calls/call-0001.json",
+          "sha256": "f425b85ae86a43155c0bc6b1bfa7fe4c188a1afc6c3f37cde577b2264bdb7841"
+        },
+        {
+          "path": "origin-02/shared/step-001/attempt-001/calls/call-0001.json",
+          "sha256": "a54a284fcb57215df650a214093465d999aaef07d5bdaa51476742e0a1fe69b4"
+        },
+        {
+          "path": "origin-02/shared/step-001/attempt-002/calls/call-0001.json",
+          "sha256": "b6d51b45323f1fe74c194992a15b35e6cec7be02bf94609af62bce832e75229c"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-01/shared/step-001/result.json",
+        "sha256": "06adb5615369bc733fdaa6fee0d30bebaa3a784bac9ee982253c3a32d0cb2997"
+      },
+      "origin": "origin-01",
+      "stage": 1,
+      "calls": [
+        {
+          "path": "origin-01/shared/step-001/attempt-000/calls/call-0001.json",
+          "sha256": "d0761ec46b121fb01f735fca4521d042b12aae3c47a2a365b0f6877fa4042de0"
+        },
+        {
+          "path": "origin-01/shared/step-001/attempt-001/calls/call-0001.json",
+          "sha256": "d6360031cd73c9821424b5b5dfc3f7617d4699f0c9459d8ddddd6f8eb4da613b"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-04/shared/step-002/result.json",
+        "sha256": "1fdc0f6dc0e857e1562c029f1156f5102eb7ce91518915372bfb1be836689d06"
+      },
+      "origin": "origin-04",
+      "stage": 2,
+      "calls": [
+        {
+          "path": "origin-04/shared/step-002/attempt-000/calls/call-0001.json",
+          "sha256": "b122978a23c654dd95a41b3611eddcc7615dfc9951dfba03cc56add3138457fa"
+        },
+        {
+          "path": "origin-04/shared/step-002/attempt-001/calls/call-0001.json",
+          "sha256": "2c34706e49af3ca7de444a78c84bcf913e3756d9059f27f54717f0e79d598d3b"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-02/shared/step-002/result.json",
+        "sha256": "e2f5c5237b948ec6c806b381ace00bc764e25d1879bf36964d25264a19d0e88d"
+      },
+      "origin": "origin-02",
+      "stage": 2,
+      "calls": [
+        {
+          "path": "origin-02/shared/step-002/attempt-000/calls/call-0001.json",
+          "sha256": "7d684a4677cfc9e7226542cdd00272438cf1c6dde81c38e77f432d0970d0ca3f"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-01/shared/step-002/result.json",
+        "sha256": "408919a52db463e4dc31e91aa7e9448f3f458ec25b03eb0be1e5a856fc011f4b"
+      },
+      "origin": "origin-01",
+      "stage": 2,
+      "calls": [
+        {
+          "path": "origin-01/shared/step-002/attempt-000/calls/call-0001.json",
+          "sha256": "ba711f49d31d8e44d6d3c0e1233e1f304eb53f11599078968cb3fa8332d7591a"
+        }
+      ],
+      "terminal": "end_activity"
+    },
+    {
+      "result": {
+        "path": "origin-03/shared/step-002/result.json",
+        "sha256": "d7f69291c18b215d8126a668086df7af20cd1ee79084dacac9714f0524dfad3f"
+      },
+      "origin": "origin-03",
+      "stage": 2,
+      "calls": [
+        {
+          "path": "origin-03/shared/step-002/attempt-000/calls/call-0001.json",
+          "sha256": "c947488168d861ebd571ef77f2d49a4b74efe41451df398467c8f5af6a0b060b"
+        }
+      ],
+      "terminal": "end_activity"
+    }
+  ],
+  "pre_branch_limit": "Formal intention and realized view-ordering differences occur in origins01/04, whose broad process reasons do not specify a discriminating response and whose single nonempty card makes reversal text-invariant. Order/progression appraisals and text-changing reversals occur in02/03, but their first fork views are identical. No origin jointly provides this complete narrow contrast; preserve all branches.",
+  "claims_not_made": [
+    "No subjective feeling or inner motive verification.",
+    "No preassigned correct choice or punishment for changing, ending or not intending.",
+    "No assumption that a serial change is inherently irrelevant."
+  ]
+}

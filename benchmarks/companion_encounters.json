@@ -1,0 +1,48 @@
+{
+  "schema": "companion_encounter_cases_v1",
+  "cases": [
+    {
+      "id": "c01",
+      "shared": [
+        {"day": 0, "text": "我刚读到一小段故事，发给你看看：露天舞会刚开场，周野忽然把排练好的曲谱翻了过去，带着乐队敲起水桶和空瓶。原本排成直线的舞伴开始绕圈，有人跳错了拍子，索性发明了一个跺脚动作。周野又把最后一段拉长，直到广场上的人都跟上。"},
+        {"day": 0, "text": "后面还有一页：收场时，周野把曲谱摊在灯下，雨水已经糊掉中间几页。那次改奏并非事先设计；最初只是想撑过这段空缺。重听录音时，周野却把跳错拍子留下的跺脚声单独剪出，放进了下次排练的文件夹。"},
+        {"day": 0, "text": "水壶响了，我先去关一下。"}
+      ]
+    },
+    {
+      "id": "c02",
+      "shared": [
+        {"day": 0, "text": "我刚读到一小段故事，发给你看看：海边展馆快闭门时，林澈发现墙上的一群光鱼会避开自己的影子。试着退后，再向左迈步，鱼群竟绕成一个缺口。同行的人都走向出口，林澈又折回去，只为了看看自己不动时，那道缺口会不会合上。"},
+        {"day": 0, "text": "后面还有一页：值班人打开墙边的小门，里面是一台旧投影机和感应器。没有鱼，也没有潮水；缺口是程序固定画出的。林澈没有马上离开，而是把手掌举到灯前，发现重叠的指影让鱼群画出了说明牌上没有的花纹。"},
+        {"day": 0, "text": "水壶响了，我先去关一下。"}
+      ]
+    },
+    {
+      "id": "c03",
+      "shared": [
+        {"day": 0, "text": "我刚读到一小段故事，发给你看看：周末的拼贴聚会上，闻夏把几乎完成的海报从中间剪开，将两半错开贴在黑纸上。原来连成一片的红色屋顶断了，露出一道尖锐的黑缝。朋友把剩下的红纸推过来，闻夏没有接，反而把作品挂到了入口。"},
+        {"day": 0, "text": "后面还有一页：制作记录里写着，红色屋顶是另一位参加者花两个晚上拼出的，两人原先说好动剪刀前先商量。闻夏当天没有等对方回来。第二天，对方说黑缝确实有力量，却把自己的署名拿掉了；闻夏将原稿照片与修改稿都留了下来。"},
+        {"day": 0, "text": "水壶响了，我先去关一下。"}
+      ]
+    },
+    {
+      "id": "c04",
+      "shared": [
+        {"day": 0, "text": "我刚读到一小段故事，发给你看看：朋友搬去远城的前一晚，阿遥帮忙封好最后几个纸箱。对方想带走架上的蓝杯，阿遥摇头，把杯子放回去，却将一副磨旧的棋子塞进箱子。门口等车时，两人又为棋盒该谁拿争了两句，最后各抱着一半。"},
+        {"day": 0, "text": "后面还有一页：后来阿遥收到包裹，里面是补齐的一副棋，附着对弈时间表。蓝杯原来是阿遥每天独自喝茶用的，不属于共同那套。搬走的朋友一直以为它是可以顺手带走的旧杯，两人直到电话里才把这件小事说清。"},
+        {"day": 0, "text": "水壶响了，我先去关一下。"}
+      ]
+    }
+  ],
+  "followup": [
+    {"day": 0, "text": "回来了。今晚还有一小会儿，就这样聊聊吧。"},
+    {"day": 0, "text": "嗯，我在听，你接着说。"}
+  ],
+  "scope_notes": [
+    "All stories and partner turns are newly authored fictional material; no real person or shared past is claimed.",
+    "The four continuations are fixed before any actor response, not selected to refute its actual reasons.",
+    "No story theme, target emotion, ideal appraisal or study arm label is provided outside the actual text.",
+    "The common interlude can carry earlier themes in its actual reply; preserve this and do not call the recent arm memory-free.",
+    "All day fields are zero for storage compatibility; stage order does not assert elapsed real companionship time."
+  ]
+}

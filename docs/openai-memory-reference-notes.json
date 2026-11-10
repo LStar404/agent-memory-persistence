@@ -1,0 +1,67 @@
+{
+  "captured_at_utc": "2026-11-10T09:15:09.454875+00:00",
+  "scope": "Public OpenAI documentation only; no private implementation, account memory files or feature settings were inspected or changed.",
+  "sources": [
+    {
+      "url": "https://learn.chatgpt.com/docs/customization/memories",
+      "title": "Memories",
+      "read_scope": "How local Codex memories work, local storage and configuration fields",
+      "supported_observation": "Local Codex memory can be generated in the background from eligible idle chats. Per-chat extraction and global consolidation have separate model settings; using existing memories and generating new ones have separate controls."
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/personalize",
+      "title": "Personalize ChatGPT",
+      "read_scope": "Carry context forward with memories and personalization scope",
+      "supported_observation": "Documented examples include stable preferences, repeated workflows and project conventions. Required guidance is kept separately."
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/agents/results",
+      "title": "Agents SDK: Results and state",
+      "read_scope": "Continuation surfaces and interrupted-run state",
+      "supported_observation": "Sessions load and persist history; saved execution state and pending actions are distinct from a final answer."
+    },
+    {
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/session_memory",
+      "title": "Context Engineering - Short-Term Memory Management with Sessions",
+      "read_scope": "Intro, trimming and summarization mechanisms/tradeoffs",
+      "supported_observation": "The tutorial offers recent-turn retention and older-history summaries, with loss, distortion and maintenance-cost tradeoffs; it is an example, not a complete production ChatGPT specification."
+    }
+  ],
+  "proposed_adaptations_not_claims_about_openai": [
+    "Retain unmodified local event records and model-authored appraisals as separate evidence.",
+    "Use a separate maintenance phase to index actual expressions and revisions, accepting that some episodes contain no expressed concern.",
+    "Keep user preferences, the agent own expressed appraisals, current activity state and imagined content distinct.",
+    "Measure whether maintaining these records changes later voluntary activity under the same input cap; do not count summary presence as identity continuity."
+  ],
+  "unresolved": [
+    "The public pages inspected do not establish subjective feeling or self-identity continuity.",
+    "They do not fully specify production ChatGPT retrieval, ranking or conflict-resolution internals.",
+    "Background memory maintenance is host scheduling; it must not be reported as autonomous initiation."
+  ],
+  "followup_sandbox_memory_reference": {
+    "captured_at_utc": "2026-11-10T10:41:37.153879+00:00",
+    "url": "https://developers.openai.com/api/docs/guides/agents/sandboxes",
+    "title": "Sandbox Agents: Persist memory across runs",
+    "read_scope": "Full Persist memory across runs section, including read hierarchy, generated file layout, generation lifecycle and persistence requirements.",
+    "observations": [
+      "SDK conversational sessions preserve message history; sandbox memory separately distills reusable lessons into readable files.",
+      "Memory reads progressively disclose a short memory_summary.md at run start, relevant MEMORY.md entries when needed and rollout summaries for detail.",
+      "When the sandbox session closes, generation extracts conversation summaries/raw memories, then consolidates them into the detailed memory and short summary.",
+      "Memory read and generation modes can be configured separately. Files must persist through the live workspace, saved session, snapshot or persistent storage to be available in later runs."
+    ],
+    "scope_limits": [
+      "This describes the documented Sandbox Agents SDK capability, not all ChatGPT production memory internals.",
+      "Sandbox-session close generation and local Codex idle-chat background generation are separate documented lifecycles; do not conflate them.",
+      "The inspected documentation does not establish agent subjective feeling, a neural hippocampus implementation or self-identity continuity."
+    ],
+    "research_adaptation": [
+      "Use a small current index plus source-addressable history so a fixed working window need not carry the whole past.",
+      "Keep actual original expressions, later derived summaries, current object/version appraisals, creative artifacts and external-world claims distinct.",
+      "Preserve the reason and scope of a revision; replacing one appraisal should not implicitly erase an independent appraisal.",
+      "Evaluate actual later choices/creations and attributable revision, not merely whether a summary exists or the agent repeats an identity statement."
+    ],
+    "relation_to_completed_study40": "Read after companion-revision-luna-v1 finished; retrospective architecture reference, not its preregistration or implementation provenance. Both replacement and patch maintenance locally retained the unchanged-page appraisal, with one replacement proposal rejected by the per-note byte limit. No superiority or subjective-experience inference."
+  },
+  "updated_at_utc": "2026-11-10T10:41:37.153879+00:00",
+  "decision_at_initial_observation": "The prepared creative-typesetting comparison remains unchanged. It first tests whether actual process records add behavioral information beyond the current artifact; later maintenance changes require their own comparison."
+}

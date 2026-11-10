@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-11-08",
+  "implementation": {
+    "execution_engine": "LangGraph 1.2.19",
+    "checkpoint_backend": "langgraph-checkpoint-sqlite 3.1.3",
+    "upstream_reference_commit": "ec72ddf3c28fed766f1041e12e5c3f499a490754",
+    "note": "The reference commit is a source inspection snapshot, not a claim that the installed release was built from this commit. Custom modules are original implementations of the documented patterns.",
+    "command_backend": "scripts/deepseek_bridge.py (DeepSeek chat completions; provider receipt required)"
+  },
+  "sources": [
+    {
+      "name": "LangGraph quickstart",
+      "url": "https://docs.langchain.com/oss/python/langgraph/quickstart",
+      "used_for": "Actual StateGraph execution, conditional loop edges and independent state nodes"
+    },
+    {
+      "name": "LangGraph fault tolerance",
+      "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+      "used_for": "Checkpoint recovery is not arbitrary external exactly-once delivery"
+    },
+    {
+      "name": "OpenHands loop",
+      "url": "https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/openhands/sdk/conversation/impl/local_conversation.py",
+      "used_for": "Independent completion checks, bounded execution, accounting beyond the answer call"
+    },
+    {
+      "name": "OpenHands stuck detector",
+      "url": "https://github.com/OpenHands/software-agent-sdk/blob/e1896aaf78878cc6e0bc1ab134981d51387ed2d6/openhands-sdk/openhands/sdk/conversation/stuck_detector.py",
+      "used_for": "Compare substantive event content while ignoring IDs and metrics; the loop's progress_key implements this distinction"
+    },
+    {
+      "name": "Reflexion",
+      "url": "https://github.com/noahshinn/reflexion/blob/218cf0ef1df84b05ce379dd4a8e47f17766733a0/programming_runs/reflexion.py",
+      "used_for": "Concrete external failure feedback followed by bounded repair, rather than unconditional reflection"
+    },
+    {
+      "name": "Letta memory worktree",
+      "url": "https://github.com/letta-ai/letta-code/blob/e6d6cc27ef1111da80e919dc1cef179613894b66/src/agent/memory-worktree.ts",
+      "used_for": "Separate proposed memory updates from committed state and retain revision provenance"
+    },
+    {
+      "name": "AstrBot tool loop",
+      "url": "https://github.com/AstrBotDevs/AstrBot/blob/f926af99ec5f8bd85b64413f8bfad55da76ef73b/astrbot/core/agent/runners/tool_loop_agent_runner.py",
+      "used_for": "Reference for a later chat-platform integration; no AstrBot code is copied into this project"
+    },
+    {
+      "name": "DPCM",
+      "url": "https://aclanthology.org/2026.findings-emnlp.1918/",
+      "used_for": "Memory version chains and the limits of passive QA evidence"
+    },
+    {
+      "name": "When Evidence Changes",
+      "url": "https://arxiv.org/html/2610.03902v1",
+      "used_for": "Strong source-filtered rereading baseline and full-pipeline cost accounting"
+    },
+    {
+      "name": "Forgetting Without Restarting",
+      "url": "https://arxiv.org/html/2609.04875v1",
+      "used_for": "Distinguish behavioral influence from string deletion; do not claim novelty for downstream revocation"
+    },
+    {
+      "name": "Codex noninteractive execution",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "used_for": "Fresh structured CLI trials and reported usage, with tool-event contamination checks"
+    },
+    {
+      "name": "Qiuyue-Digital-Life (reference architecture, MIT)",
+      "url": "https://github.com/dixiatielu/Qiuyue-Digital-Life",
+      "commit": "37ad6254e544231911bf04c9455630d0e6e71897",
+      "inspected_at": "2026-11-08",
+      "used_for": "Two ported mechanisms: a successful terminal action ends the run instead of spending a call to read its receipt (src/brain.ts:104, ADR-0002:21), and unresolved actions are injected as continuing state rather than left to retrieval (ADR-0006, src/brain.ts:349). Read-only reference; no source copied; the Python implementation is independent."
+    }
+  ]
+}
