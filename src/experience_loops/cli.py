@@ -265,6 +265,10 @@ def main(argv=None, *, saved_plan_only=False):
                            help="continue real shared cards with notes, optional recall and visible-original references")
     companion.add_argument("--carry-from", type=Path,
                            help="replay actual next-turn needs with or without retaining genuinely recalled prior evidence")
+    companion.add_argument("--card-fields-from", type=Path,
+                           help="compare whole card exchanges and source-linked fields from a saved grounding run")
+    companion.add_argument("--card-fields-preview", action="store_true",
+                           help="prepare the card comparison inputs without calling a model")
     companion.add_argument("--revisit-from", type=Path,
                            help="branch a shared natural opening into opinion-only and new-text feedback")
     companion.add_argument("--refresh-from", type=Path,
@@ -311,7 +315,7 @@ def main(argv=None, *, saved_plan_only=False):
         if not runs.is_relative_to(workspace) or output == runs or not output.is_relative_to(runs):
             parser.error("Use an experiment output directory inside the workspace runs directory")
         for name in ("preference_recall_from", "archive_choice_from", "continuity_chain_from", "staged_chain_from", "resume_chain_from", "feedback_views_from", "practice_revision_from",
-                     "workflow_coupling_from", "coupling_rollout_from", "attribution_from", "phase_replay_from", "transfer_from", "consolidation_from", "initiative_from", "reopening_from", "grounding_from", "carry_from", "revisit_from", "refresh_from", "initiation_from", "reentry_from", "space_from", "attention_from"):
+                     "workflow_coupling_from", "coupling_rollout_from", "attribution_from", "phase_replay_from", "transfer_from", "consolidation_from", "initiative_from", "reopening_from", "grounding_from", "carry_from", "card_fields_from", "revisit_from", "refresh_from", "initiation_from", "reentry_from", "space_from", "attention_from"):
             if (source := getattr(args, name, None)) is not None:
                 source = source.resolve()
                 if source == runs or not source.is_relative_to(runs):
@@ -468,8 +472,16 @@ def main(argv=None, *, saved_plan_only=False):
     elif args.command == "companion":
         if sum((args.attribution_from is not None, args.phase_replay_from is not None, args.stance,
                 args.transfer_from is not None, args.consolidation_from is not None, args.initiative_from is not None,
-                args.reopening_from is not None, args.grounding_from is not None, args.carry_from is not None, args.revisit_from is not None, args.refresh_from is not None, args.initiation_from is not None, args.reentry_from is not None, args.space_from is not None, args.attention_from is not None, args.encounter, args.typesetting, args.revision_from is not None, args.intention_activity)) > 1:
+                args.reopening_from is not None, args.grounding_from is not None, args.carry_from is not None,
+                args.card_fields_from is not None, args.revisit_from is not None, args.refresh_from is not None,
+                args.initiation_from is not None, args.reentry_from is not None, args.space_from is not None,
+                args.attention_from is not None, args.encounter, args.typesetting, args.revision_from is not None,
+                args.intention_activity)) > 1:
             parser.error("Choose one companion study")
+        if args.card_fields_preview and args.card_fields_from is None:
+            parser.error("--card-fields-preview needs --card-fields-from")
+        if args.card_fields_from is not None and not (args.chatgpt_plan or args.card_fields_preview):
+            parser.error("The live card fields comparison requires the ChatGPT plan transport")
         if args.consolidation_from is not None and not args.chatgpt_plan:
             parser.error("The paired submission-contract study requires the ChatGPT plan transport")
         if args.initiative_from is not None and not args.chatgpt_plan:
@@ -502,8 +514,13 @@ def main(argv=None, *, saved_plan_only=False):
             parser.error("The intention activity study requires the ChatGPT plan transport")
         if args.intention_activity and args.context_bytes != 4096:
             parser.error("The intention activity study uses the fixed 4096-byte working input")
-        factory = _luna_factory(args, parser, saved_plan_only=saved_plan_only)
-        if args.intention_activity:
+        factory = None if args.card_fields_preview else _luna_factory(args, parser, saved_plan_only=saved_plan_only)
+        if args.card_fields_from is not None:
+            from .companion_card_fields import evaluate_card_fields
+            provider = None if factory is None else lambda: factory().with_submission_contract("final_decision_v1")
+            report = evaluate_card_fields(provider, args.output, source_dir=args.card_fields_from,
+                                          seed=args.seed, context_bytes=args.context_bytes)
+        elif args.intention_activity:
             from .companion_intention_activity import evaluate_intention_activity
             report = evaluate_intention_activity(lambda: factory().with_submission_contract("final_decision_v1"), args.output,
                                                  seed=args.seed, context_bytes=args.context_bytes)

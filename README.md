@@ -105,6 +105,21 @@ flowchart LR
 </details>
 
 <details>
+<summary>短卡记忆对照和离线预览</summary>
+
+续写一张旧卡时，原短句、选材说明和后来提出的副题可能被混在一起。这个对照从同一份旧记录准备两种输入，一种展示完整的共创和首轮续写对话，另一种按字段展示逐字摘录。每个字段保留原事件编号与说话者。格式不清的回复保留原话，原先缺答的位置仍留空。
+
+有完整、可核验的 grounding 运行时，可以先生成两组输入和字节统计。预览无需模型授权。下载的档案需先[解包](DELIVERY.md)，来源核验会用到它所依赖的历史运行。
+
+```powershell
+.\.venv\Scripts\python.exe -m experience_loops.cli companion --card-fields-from runs/companion-grounding-luna-v1 --card-fields-preview --seed 13942 --output runs/card-fields-preview
+```
+
+两组各有四个位置，默认共用 4096 字节上限。只在恢复真实模型实验后，才使用 `run_lifespan_plan.py companion --card-fields-from` 并指定新的空输出目录。每个位置最多调用一次 Luna，思考强度为 `low`。预览能验证字段和预算，模型是否更容易选中原短句还需真实对照。
+
+</details>
+
+<details>
 <summary>真实模型与历史实验命令（研究目前暂停）</summary>
 
 以下入口留给后续接手与复现。真实模型调用会消耗对应账户的额度；本轮研究已经暂停。
