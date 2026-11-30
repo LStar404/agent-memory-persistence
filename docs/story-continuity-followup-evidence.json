@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-01",
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "working_input_bytes": 4096,
+  "studies": [
+    {
+      "run": "companion-card-fields-luna-v1",
+      "verified_calls": 8,
+      "call_status": {
+        "succeeded": 8
+      },
+      "local_audit_sha256": "7604f17e216991f20021f841bba3ee192a846402234e7e3b75e3f08adb36489c",
+      "public_call_trace": "runs/companion-card-fields-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-formation-luna-v1",
+      "verified_calls": 27,
+      "call_status": {
+        "succeeded": 27
+      },
+      "local_audit_sha256": "b305e80a279118f4e107fc791fe0df06fbb15039c8ce5dfb1e07762443d57d2c",
+      "public_call_trace": "runs/companion-story-formation-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-recall-luna-v1",
+      "verified_calls": 66,
+      "call_status": {
+        "succeeded": 64,
+        "failed": 2
+      },
+      "local_audit_sha256": "fcefd4d82aaa8838be65e79239e6dd73e086afebc12ce203f41eec04d38ced1a",
+      "public_call_trace": "runs/companion-story-recall-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-agency-luna-v1",
+      "verified_calls": 70,
+      "call_status": {
+        "succeeded": 68,
+        "failed": 2
+      },
+      "local_audit_sha256": "dffda307d52386f747635e5c401a6b41f9c36df92f8140d633dc9c0081a552ba",
+      "public_call_trace": "runs/companion-story-agency-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-bookmark-formation-luna-v1",
+      "verified_calls": 22,
+      "call_status": {
+        "succeeded": 22
+      },
+      "local_audit_sha256": "90f797379d7c4004425d9f93f493a12e781c62a1231c17aa0b391b3204f17212",
+      "public_call_trace": "runs/companion-story-bookmark-formation-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-bookmark-page-luna-v1",
+      "verified_calls": 36,
+      "call_status": {
+        "succeeded": 36
+      },
+      "local_audit_sha256": "ffdaa75c4873609ae3129cc7d67469ee91e1f692297300ab5426b1f654b90ab4",
+      "public_call_trace": "runs/companion-story-bookmark-page-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-return-condition-luna-v1",
+      "verified_calls": 9,
+      "call_status": {
+        "succeeded": 9
+      },
+      "local_audit_sha256": "dbc2bdf1ebd64edafbdd23e9ab3693f067f177b23a2b1ff2163345c3b1c7b03c",
+      "public_call_trace": "runs/companion-story-return-condition-luna-v1/public-calls.json"
+    }
+  ],
+  "verified_calls": 238,
+  "archive": {
+    "path": "archives/story-continuity-20261201.zip",
+    "bytes": 228095,
+    "sha256": "e51f694d27d1716f4b96543a2094ba3a35ee283321fecbadcc43bbbf3359f08b",
+    "members": 66,
+    "member_manifest_sha256": "7b6d8e653e5823f613bcc860350b6471f00ebf1a6bec165ec81ee1fe85b127d7"
+  },
+  "stop_observation": {
+    "short_remaining_percent": 10,
+    "weekly_remaining_percent": 86,
+    "last_study": "companion-story-return-condition-luna-v1"
+  },
+  "public_scope": "Synthetic inputs, actions, selected exact source and derived validation reports. Provider receipt identifiers and private run configuration are excluded."
+}
