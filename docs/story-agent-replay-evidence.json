@@ -1,0 +1,88 @@
+{
+  "schema": "story_agent_replay_public_v1",
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "base_publication_commit": "9af5473002274533b166528926caaf1fdcd3e352",
+  "paper": "docs/story-agent-replay.md",
+  "archive": "archives/story-agent-replay-20261201.zip",
+  "archive_bytes": 266764,
+  "archive_sha256": "78a052242201c4b8183285fec67593830d41caa0727eb38e15e4944a9026d63c",
+  "archive_git_blob": "faa02f13c59d0179a4ec8cbaff4424b179b131f0",
+  "dispatched_calls": 173,
+  "verified_calls": 170,
+  "studies": [
+    {
+      "run": "companion-story-scheduled-bookmarks-luna-v1",
+      "dispatched_calls": 31,
+      "verified_calls": 30,
+      "unknown_calls": 1,
+      "max_input_bytes": 4087,
+      "local_audit_sha256": "4288987c0467c8d114682cdceeb306a35a6d72596cde992ba69f7df723ac1e2c",
+      "public_calls": "runs/companion-story-scheduled-bookmarks-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-condition-reentry-luna-v1",
+      "dispatched_calls": 7,
+      "verified_calls": 7,
+      "unknown_calls": 0,
+      "max_input_bytes": 3823,
+      "local_audit_sha256": "1cbc01734fc395ac0f2cc079ceedb9b7eaebdf01f19b57402fee804f48b8b077",
+      "public_calls": "runs/companion-story-condition-reentry-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-changed-scene-luna-v1",
+      "dispatched_calls": 25,
+      "verified_calls": 25,
+      "unknown_calls": 0,
+      "max_input_bytes": 4034,
+      "local_audit_sha256": "63bfc515fea891281a48c19a6a2aa121e9c75a1da381bd2f682a0197d5da3d3a",
+      "public_calls": "runs/companion-story-changed-scene-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-intention-transfer-luna-v1",
+      "dispatched_calls": 31,
+      "verified_calls": 31,
+      "unknown_calls": 0,
+      "max_input_bytes": 4095,
+      "local_audit_sha256": "f6b02ad68d3b1c58797e42854f71f72efb99719ee6052390d38ea7a2256e1cfe",
+      "public_calls": "runs/companion-story-intention-transfer-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-archive-shelf-luna-v1",
+      "dispatched_calls": 36,
+      "verified_calls": 36,
+      "unknown_calls": 0,
+      "max_input_bytes": 4055,
+      "local_audit_sha256": "188a1c8ad1fcab9a0407fd4584141542d5745b61d1f2718065a621f4d0d3fd0e",
+      "public_calls": "runs/companion-story-archive-shelf-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-episode-replay-luna-v1",
+      "dispatched_calls": 32,
+      "verified_calls": 32,
+      "unknown_calls": 0,
+      "max_input_bytes": 4070,
+      "local_audit_sha256": "9670126409bae8f6258d5e76e7def910249ecc7a70f342423163560b71b0f6df",
+      "public_calls": "runs/companion-story-episode-replay-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-authored-work-replay-luna-v1",
+      "dispatched_calls": 4,
+      "verified_calls": 4,
+      "unknown_calls": 0,
+      "max_input_bytes": 3642,
+      "local_audit_sha256": "503d71e09132587629d21ef03a844be4df4e069215813ead8dba4cf52ba29ae2",
+      "public_calls": "runs/companion-story-authored-work-replay-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-concurrent-continuation-luna-v1",
+      "dispatched_calls": 7,
+      "verified_calls": 5,
+      "unknown_calls": 2,
+      "max_input_bytes": 3806,
+      "local_audit_sha256": "ff30996b756d42b8d3473c078da023b9deb0a9e215c9880c493be39b55435cdc",
+      "public_calls": "runs/companion-story-concurrent-continuation-luna-v1/public-calls.json"
+    }
+  ],
+  "archive_members": 61
+}
