@@ -1,0 +1,92 @@
+{
+  "schema": "story_intention_continuity_release_v1",
+  "base_publication": "a8733e3f4ace0aefb93b2ee27d441ad3dd601585",
+  "paper": "docs/story-intention-continuity.md",
+  "archive": "archives/story-intention-continuity-20261202.zip",
+  "archive_sha256": "af176b23421637ba52d894d999b932f78453c85bb3b5593cb31a548abfc62ddb",
+  "archive_entries": 125,
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "application_input_limit_bytes": 4096,
+  "dispatched": 135,
+  "verified": 119,
+  "studies": [
+    {
+      "run": "companion-story-distinct-episodes-luna-v1",
+      "archived_call_rows": 24,
+      "dispatched": 24,
+      "verified": 24,
+      "reused": 0,
+      "measured_input_max": 3869,
+      "includes_submission_instructions": false,
+      "local_audit_sha256": "31e8210187c70dc3116f112afc6f27f51784e846ebd8e3fec17aeb9fae341588",
+      "trace": "runs/companion-story-distinct-episodes-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-archive-closing-luna-v1",
+      "archived_call_rows": 22,
+      "dispatched": 22,
+      "verified": 22,
+      "reused": 0,
+      "measured_input_max": 2881,
+      "includes_submission_instructions": false,
+      "local_audit_sha256": "8a39be2649153d875566905af967de3a72160db3f890ecfb35ea7f7955f064f1",
+      "trace": "runs/companion-story-archive-closing-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-visit-reasons-luna-v1",
+      "archived_call_rows": 26,
+      "dispatched": 26,
+      "verified": 26,
+      "reused": 0,
+      "measured_input_max": 3083,
+      "includes_submission_instructions": false,
+      "local_audit_sha256": "53c69bd6b80721202f0478adf6548d83c840788bbc6c8384b2bb919ef8317bcd",
+      "trace": "runs/companion-story-visit-reasons-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-judgment-repeat-luna-v1",
+      "archived_call_rows": 12,
+      "dispatched": 12,
+      "verified": 12,
+      "reused": 0,
+      "measured_input_max": 3410,
+      "includes_submission_instructions": false,
+      "local_audit_sha256": "fb8b38b8891e46e63e2f2cc938ef2c859c3961da121542dcc59813d099c3bd33",
+      "trace": "runs/companion-story-judgment-repeat-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-intention-reconsideration-luna-v1",
+      "archived_call_rows": 14,
+      "dispatched": 14,
+      "verified": 7,
+      "reused": 0,
+      "measured_input_max": 3633,
+      "includes_submission_instructions": true,
+      "local_audit_sha256": "3db4ff8081149dae9c794f9ad75946765acc23b4a494dfa17777323c29a0c622",
+      "trace": "runs/companion-story-intention-reconsideration-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-intention-reconsideration-recovered-v1",
+      "archived_call_rows": 24,
+      "dispatched": 17,
+      "verified": 15,
+      "reused": 7,
+      "measured_input_max": 3633,
+      "includes_submission_instructions": true,
+      "local_audit_sha256": "ca4243815e87eb8837f493889a33459122d7541afec70211f5805eef669f125a",
+      "trace": "runs/companion-story-intention-reconsideration-recovered-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-intention-display-luna-v1",
+      "archived_call_rows": 20,
+      "dispatched": 20,
+      "verified": 13,
+      "reused": 0,
+      "measured_input_max": 2769,
+      "includes_submission_instructions": true,
+      "local_audit_sha256": "2cefc8956b657f8ecfdc2f44e405a6598c4e5b5ad69975dab7decfce8f48b982",
+      "trace": "runs/companion-story-intention-display-luna-v1/public-calls.json"
+    }
+  ]
+}
