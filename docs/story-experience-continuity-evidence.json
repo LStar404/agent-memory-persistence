@@ -1,0 +1,70 @@
+{
+  "schema": "story_experience_continuity_public_v1",
+  "base_commit": "cc3296edd551a1dac627754d7bc13bdef11ecc36",
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "application_input_limit_bytes": 4096,
+  "paper": "docs/story-experience-continuity.md",
+  "archive": "archives/story-experience-continuity-20261201.zip",
+  "archive_bytes": 212439,
+  "archive_sha256": "bd8342520496622fd060cb7f67ad9ee4d4308f9826f242565ac705c2e6e2cbf9",
+  "archive_git_blob": "ea5d16de9966ad5a7c139c0c9efd88dfe312bfef",
+  "archive_members": 54,
+  "dispatched_calls": 122,
+  "verified_calls": 120,
+  "studies": [
+    {
+      "run": "companion-story-memory-meaning-luna-v1",
+      "calls": 50,
+      "verified": 50,
+      "unverified": 0,
+      "max_input_bytes": 3601,
+      "local_audit_sha256": "37604b13be2bc453be86165f1779bbe0902d664a14292adb94012742b85529fd",
+      "public_calls": "runs/companion-story-memory-meaning-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-memory-postvisit-luna-v1",
+      "calls": 12,
+      "verified": 12,
+      "unverified": 0,
+      "max_input_bytes": 3831,
+      "local_audit_sha256": "cfbb71c0b60719a60105f159a798087373d826e2aa9a1d9aff8c537637d26a56",
+      "public_calls": "runs/companion-story-memory-postvisit-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-return-clarity-luna-v1",
+      "calls": 24,
+      "verified": 23,
+      "unverified": 1,
+      "max_input_bytes": 3965,
+      "local_audit_sha256": "fd9f0ce56a0997b0e808345bb7b0a6fde249ab0f633988498cc839b9c471ae3f",
+      "public_calls": "runs/companion-story-return-clarity-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-reference-clarity-luna-v1",
+      "calls": 19,
+      "verified": 18,
+      "unverified": 1,
+      "max_input_bytes": 4046,
+      "local_audit_sha256": "ae5537b9594e7efe855a3da7a669c429f6e2799608a559eb0cad089aeb15ac7a",
+      "public_calls": "runs/companion-story-reference-clarity-luna-v1/public-calls.json"
+    },
+    {
+      "run": "companion-story-bookmark-target-luna-v1",
+      "calls": 17,
+      "verified": 17,
+      "unverified": 0,
+      "max_input_bytes": 3463,
+      "local_audit_sha256": "be6978cf61e557d0f902a8af24da6db881eb80238ceddd99625edcfe0645b701",
+      "public_calls": "runs/companion-story-bookmark-target-luna-v1/public-calls.json"
+    }
+  ],
+  "last_execution": {
+    "status": "audited",
+    "run": "companion-story-bookmark-target-luna-v1",
+    "dispatched_calls": 17,
+    "verified_calls": 17,
+    "voluntary_recalls": 0,
+    "semantic_review_sha256": "446e8f8f32eac324cf01f211b32ce585b0162c082249e8dc46ae7fd2b801b496"
+  }
+}
