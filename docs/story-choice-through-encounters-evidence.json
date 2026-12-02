@@ -1,0 +1,103 @@
+{
+  "schema": "story_choice_through_encounters_release_v1",
+  "previous_publication": "2a8f921fd832097c881117c6ce27a20e1893ebb1",
+  "paper": "docs/story-choice-through-encounters.md",
+  "archive": "archives/story-choice-through-encounters-20261202.zip",
+  "archive_sha256": "869c3c5b4ed26a86b6d35e3ba6df703b93a137d383cc8a152f8541cae64b7f97",
+  "archive_entries": 100,
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "application_input_limit_bytes": 4096,
+  "attempts": 209,
+  "verified": 206,
+  "studies": [
+    {
+      "run": "companion-story-cross-medium-reunion-luna-v1",
+      "calls": 14,
+      "verified": 14,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2787,
+      "trace": "runs/companion-story-cross-medium-reunion-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-cross-medium-reunion-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-cross-medium-reunion-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-cross-medium-reunion-study.md"
+    },
+    {
+      "run": "companion-story-arrival-clause-luna-v1",
+      "calls": 36,
+      "verified": 36,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2707,
+      "trace": "runs/companion-story-arrival-clause-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-arrival-clause-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-arrival-clause-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-arrival-clause-study.md"
+    },
+    {
+      "run": "companion-story-open-rooms-luna-v1",
+      "calls": 55,
+      "verified": 54,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2485,
+      "trace": "runs/companion-story-open-rooms-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-open-rooms-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-open-rooms-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-open-rooms-study.md"
+    },
+    {
+      "run": "companion-story-card-after-interlude-luna-v1",
+      "calls": 29,
+      "verified": 27,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2928,
+      "trace": "runs/companion-story-card-after-interlude-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-card-after-interlude-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-card-after-interlude-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-card-after-interlude-study.md"
+    },
+    {
+      "run": "companion-story-visitor-before-answer-luna-v1",
+      "calls": 27,
+      "verified": 27,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3093,
+      "trace": "runs/companion-story-visitor-before-answer-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-visitor-before-answer-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-visitor-before-answer-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-visitor-before-answer-study.md"
+    },
+    {
+      "run": "companion-story-user-authored-utterance-opening-luna-v1",
+      "calls": 15,
+      "verified": 15,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2742,
+      "trace": "runs/companion-story-user-authored-utterance-opening-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-user-authored-utterance-opening-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-user-authored-utterance-opening-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-user-authored-utterance-study.md"
+    },
+    {
+      "run": "companion-story-user-authored-utterance-continuation-luna-v1",
+      "calls": 27,
+      "verified": 27,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3403,
+      "trace": "runs/companion-story-user-authored-utterance-continuation-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-user-authored-utterance-continuation-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-user-authored-utterance-continuation-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-user-authored-utterance-study.md"
+    },
+    {
+      "run": "companion-story-card-access-luna-v1",
+      "calls": 6,
+      "verified": 6,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2740,
+      "trace": "runs/companion-story-card-access-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-card-access-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-card-access-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-card-access-study.md"
+    }
+  ]
+}
