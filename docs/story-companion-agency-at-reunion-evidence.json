@@ -1,0 +1,158 @@
+{
+  "schema": "story_companion_agency_at_reunion_release_v1",
+  "previous_publication": "64dfe47363cbd4b59a6e83966f7fd01f16c877e6",
+  "paper": "docs/story-companion-agency-at-reunion.md",
+  "archive": "archives/story-companion-agency-at-reunion-20261202.zip",
+  "archive_sha256": "cdbe2734902b5dee79ae23c95f4015654b37bb80536474020df5bab0d4e6fed6",
+  "archive_entries": 151,
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "application_input_limit_bytes": 4096,
+  "attempts": 280,
+  "verified": 266,
+  "studies": [
+    {
+      "run": "companion-story-self-cue-withdrawal-luna-v1",
+      "calls": 16,
+      "verified": 16,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 2976,
+      "trace": "runs/companion-story-self-cue-withdrawal-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-self-cue-withdrawal-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-self-cue-withdrawal-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-self-cue-withdrawal-study.md"
+    },
+    {
+      "run": "companion-story-crossed-own-cues-recovered-v1",
+      "calls": 37,
+      "verified": 36,
+      "recovered_original_attempts": 19,
+      "max_complete_input_bytes": 3149,
+      "trace": "runs/companion-story-crossed-own-cues-recovered-v1/public-calls.json",
+      "audit": "runs/companion-story-crossed-own-cues-recovered-v1/independent-audit.json",
+      "review": "runs/companion-story-crossed-own-cues-recovered-v1/semantic-review.json",
+      "frozen_design": "docs/story-crossed-own-cues-study.md"
+    },
+    {
+      "run": "companion-story-selective-own-recall-luna-v1",
+      "calls": 35,
+      "verified": 35,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3412,
+      "trace": "runs/companion-story-selective-own-recall-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-selective-own-recall-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-selective-own-recall-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-selective-own-recall-study.md"
+    },
+    {
+      "run": "companion-story-own-reminder-timing-luna-v1",
+      "calls": 15,
+      "verified": 15,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3836,
+      "trace": "runs/companion-story-own-reminder-timing-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-own-reminder-timing-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-own-reminder-timing-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-own-reminder-timing-study.md"
+    },
+    {
+      "run": "companion-story-reminder-source-luna-v1",
+      "calls": 17,
+      "verified": 17,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 4081,
+      "trace": "runs/companion-story-reminder-source-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-reminder-source-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-reminder-source-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-reminder-source-study.md"
+    },
+    {
+      "run": "companion-story-choice-after-recall-luna-v1",
+      "calls": 22,
+      "verified": 22,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3880,
+      "trace": "runs/companion-story-choice-after-recall-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-choice-after-recall-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-choice-after-recall-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-choice-after-recall-study.md"
+    },
+    {
+      "run": "companion-story-custody-reunion-luna-v1",
+      "calls": 19,
+      "verified": 19,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3478,
+      "trace": "runs/companion-story-custody-reunion-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-custody-reunion-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-custody-reunion-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-custody-reunion-study.md"
+    },
+    {
+      "run": "companion-story-custody-affordances-luna-v1",
+      "calls": 25,
+      "verified": 25,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3622,
+      "trace": "runs/companion-story-custody-affordances-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-custody-affordances-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-custody-affordances-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-custody-affordances-study.md"
+    },
+    {
+      "run": "companion-story-shared-visitor-return-luna-v1",
+      "calls": 32,
+      "verified": 25,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3225,
+      "trace": "runs/companion-story-shared-visitor-return-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-shared-visitor-return-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-shared-visitor-return-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-shared-visitor-return-study.md"
+    },
+    {
+      "run": "companion-story-guest-authored-note-luna-v1",
+      "calls": 4,
+      "verified": 4,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 4043,
+      "trace": "runs/companion-story-guest-authored-note-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-guest-authored-note-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-guest-authored-note-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-guest-authored-note-study.md"
+    },
+    {
+      "run": "companion-story-guest-note-window-luna-v1",
+      "calls": 12,
+      "verified": 12,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 4089,
+      "trace": "runs/companion-story-guest-note-window-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-guest-note-window-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-guest-note-window-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-guest-note-window-study.md"
+    },
+    {
+      "run": "companion-story-unfinished-offer-luna-v1",
+      "calls": 30,
+      "verified": 24,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3505,
+      "trace": "runs/companion-story-unfinished-offer-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-unfinished-offer-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-unfinished-offer-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-unfinished-offer-study.md"
+    },
+    {
+      "run": "companion-story-handoff-receipt-luna-v1",
+      "calls": 16,
+      "verified": 16,
+      "recovered_original_attempts": 0,
+      "max_complete_input_bytes": 3612,
+      "trace": "runs/companion-story-handoff-receipt-luna-v1/public-calls.json",
+      "audit": "runs/companion-story-handoff-receipt-luna-v1/independent-audit.json",
+      "review": "runs/companion-story-handoff-receipt-luna-v1/semantic-review.json",
+      "frozen_design": "docs/story-handoff-receipt-study.md"
+    }
+  ]
+}
