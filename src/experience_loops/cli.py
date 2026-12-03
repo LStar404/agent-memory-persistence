@@ -1,4 +1,4 @@
-"""Local demonstrations and explicitly selected model evaluation."""
+﻿"""Local demonstrations and explicitly selected model evaluation."""
 
 from __future__ import annotations
 
@@ -143,10 +143,12 @@ def main(argv=None, *, saved_plan_only=False):
                           help="context budget for the memory section")
     evaluate.add_argument("--prompt-style", choices=("full", "compact"), default="full")
     evaluate.add_argument("--strategies", nargs="+",
-                          choices=("retrieval", "reread", "dependency", "state"),
+                          choices=("retrieval", "reread", "dependency", "state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"),
                           default=None, help="defaults to all four memory conditions")
     evaluate.add_argument("--distractors", type=int, default=0,
                           help="irrelevant archive records added to every case")
+    evaluate.add_argument("--cases-file", type=Path, default=None,
+                          help="alternative case file (default: benchmarks/cases.json)")
     lifecycle = sub.add_parser("longitudinal", help="Run the same-store experience, correction and recurrence pilot")
     lifecycle.add_argument("--output", type=Path, required=True)
     lifecycle.add_argument("--codex", default="codex")
@@ -156,7 +158,7 @@ def main(argv=None, *, saved_plan_only=False):
                            help="explicitly reproduce an archived pre-Luna model run")
     lifecycle.add_argument("--timeout", type=float, default=120)
     lifecycle.add_argument("--strategies", nargs="+",
-                           choices=("retrieval", "reread", "dependency", "state"),
+                           choices=("retrieval", "reread", "dependency", "state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"),
                            default=None, help="defaults to reread and dependency")
     lifecycle.add_argument("--compare-state-citations", action="store_true",
                            help="compare linked derived citations with mandatory source recall")
@@ -695,7 +697,8 @@ def main(argv=None, *, saved_plan_only=False):
             report = run_evaluation(factory, args.output, case_limit=args.cases, repeats=args.repeats,
                                     strategies=tuple(args.strategies) if args.strategies else STRATEGIES,
                                     max_context_chars=args.context_chars,
-                                    distractors=args.distractors, prompt_style=args.prompt_style)
+                                    distractors=args.distractors, prompt_style=args.prompt_style,
+                                    cases_path=args.cases_file)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

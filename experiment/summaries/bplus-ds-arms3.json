@@ -1,0 +1,161 @@
+{
+  "evidence_level": "llm_pilot",
+  "provenance_calls": {
+    "llm": 86
+  },
+  "comparative_validity": {
+    "status": "valid",
+    "run_counts": {
+      "valid": 72
+    },
+    "scope": "Memory-condition isolation only. Passing does not establish absence of other harness defects, semantic validity or statistical efficacy.",
+    "denominator_policy": "All attempted runs, including failed, invalid and unverified runs, remain in the descriptive scores. Clean memory isolation is necessary but not sufficient for a strategy-effect interpretation."
+  },
+  "sample_unit": "case_family",
+  "independent_family_claim": false,
+  "analysis": "Descriptive exploratory pilot only; family templates share design assumptions. No statistical significance or generalization claim.",
+  "strategies": {
+    "retrieval": {
+      "attempted_cases": 24,
+      "completed_cases": 24,
+      "correct_cases": 24,
+      "case_accuracy": 1.0,
+      "family_count": 1,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 24
+      },
+      "first_attempt_accepted": 16,
+      "runs_with_citation_repair": 8,
+      "usage": {
+        "model_calls": 34,
+        "reported_calls": 34,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 96488,
+        "reported_output_tokens_subtotal": 9285,
+        "total_input_tokens": 96488,
+        "total_output_tokens": 9285,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 24
+      }
+    },
+    "reread": {
+      "attempted_cases": 24,
+      "completed_cases": 24,
+      "correct_cases": 24,
+      "case_accuracy": 1.0,
+      "family_count": 1,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 24
+      },
+      "first_attempt_accepted": 20,
+      "runs_with_citation_repair": 4,
+      "usage": {
+        "model_calls": 28,
+        "reported_calls": 28,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 72385,
+        "reported_output_tokens_subtotal": 7032,
+        "total_input_tokens": 72385,
+        "total_output_tokens": 7032,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 24
+      }
+    },
+    "dependency": {
+      "attempted_cases": 24,
+      "completed_cases": 24,
+      "correct_cases": 24,
+      "case_accuracy": 1.0,
+      "family_count": 1,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 24
+      },
+      "first_attempt_accepted": 24,
+      "runs_with_citation_repair": 0,
+      "usage": {
+        "model_calls": 24,
+        "reported_calls": 24,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 67612,
+        "reported_output_tokens_subtotal": 6645,
+        "total_input_tokens": 67612,
+        "total_output_tokens": 6645,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 24
+      }
+    }
+  },
+  "usage": {
+    "model_calls": 86,
+    "reported_calls": 86,
+    "scripted_calls": 0,
+    "partially_reported_calls": 0,
+    "unknown_usage_calls": 0,
+    "reported_input_tokens_subtotal": 236485,
+    "reported_output_tokens_subtotal": 22962,
+    "total_input_tokens": 236485,
+    "total_output_tokens": 22962,
+    "billing_cost": null,
+    "billing_cost_status": "not_measured",
+    "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+  },
+  "limitations": [
+    "Support edges, evidence acceptance and retractions are benchmark supplied; natural-language dependency extraction is not tested.",
+    "Every strategy starts from the same archive, but selected contexts differ. Retrieval is lexical plus recency, not a claim of state-of-the-art retrieval.",
+    "Delay means intervening stored events; delayed_stale combines delay and resurfacing.",
+    "No benchmark gold is sent to the model or completion verifier. Incorrect actions and failed runs remain in the denominator.",
+    "Unknown usage is not zero; monetary cost and the human annotation effort are not measured.",
+    "mechanism_only also covers insufficient model provenance and cannot support real-LLM efficacy claims."
+  ],
+  "case_count": 12,
+  "run_count": 72,
+  "output_directory": "experiment/runs/bplus-ds-arms3",
+  "family_coverage": {
+    "delayed_recurrence": {
+      "selected_variants": 12,
+      "available_variants": 12
+    }
+  }
+}

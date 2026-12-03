@@ -1,0 +1,270 @@
+{
+  "evidence_level": "llm_pilot",
+  "provenance_calls": {
+    "llm": 447
+  },
+  "comparative_validity": {
+    "status": "valid",
+    "run_counts": {
+      "valid": 384
+    },
+    "scope": "Memory-condition isolation only. Passing does not establish absence of other harness defects, semantic validity or statistical efficacy.",
+    "denominator_policy": "All attempted runs, including failed, invalid and unverified runs, remain in the descriptive scores. Clean memory isolation is necessary but not sufficient for a strategy-effect interpretation."
+  },
+  "sample_unit": "case_family",
+  "independent_family_claim": false,
+  "analysis": "Descriptive exploratory pilot only; family templates share design assumptions. No statistical significance or generalization claim.",
+  "strategies": {
+    "retrieval": {
+      "attempted_cases": 96,
+      "completed_cases": 96,
+      "correct_cases": 96,
+      "case_accuracy": 1.0,
+      "family_count": 4,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "denial_calibration": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "independent_support": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "verified_revision": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 96
+      },
+      "first_attempt_accepted": 88,
+      "runs_with_citation_repair": 8,
+      "usage": {
+        "model_calls": 105,
+        "reported_calls": 105,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 121876,
+        "reported_output_tokens_subtotal": 22821,
+        "total_input_tokens": 121876,
+        "total_output_tokens": 22821,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 96
+      }
+    },
+    "reread": {
+      "attempted_cases": 96,
+      "completed_cases": 96,
+      "correct_cases": 96,
+      "case_accuracy": 1.0,
+      "family_count": 4,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "denial_calibration": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "independent_support": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "verified_revision": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 96
+      },
+      "first_attempt_accepted": 84,
+      "runs_with_citation_repair": 12,
+      "usage": {
+        "model_calls": 108,
+        "reported_calls": 108,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 110015,
+        "reported_output_tokens_subtotal": 22653,
+        "total_input_tokens": 110015,
+        "total_output_tokens": 22653,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 96
+      }
+    },
+    "dependency": {
+      "attempted_cases": 96,
+      "completed_cases": 96,
+      "correct_cases": 96,
+      "case_accuracy": 1.0,
+      "family_count": 4,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "denial_calibration": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "independent_support": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        },
+        "verified_revision": {
+          "variants": 24,
+          "correct": 24,
+          "accuracy": 1.0
+        }
+      },
+      "family_macro_accuracy": 1.0,
+      "terminal_statuses": {
+        "completed": 96
+      },
+      "first_attempt_accepted": 91,
+      "runs_with_citation_repair": 5,
+      "usage": {
+        "model_calls": 101,
+        "reported_calls": 101,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 120937,
+        "reported_output_tokens_subtotal": 24112,
+        "total_input_tokens": 120937,
+        "total_output_tokens": 24112,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 96
+      }
+    },
+    "state": {
+      "attempted_cases": 96,
+      "completed_cases": 96,
+      "correct_cases": 58,
+      "case_accuracy": 0.6041666666666666,
+      "family_count": 4,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 24,
+          "correct": 7,
+          "accuracy": 0.2916666666666667
+        },
+        "denial_calibration": {
+          "variants": 24,
+          "correct": 19,
+          "accuracy": 0.7916666666666666
+        },
+        "independent_support": {
+          "variants": 24,
+          "correct": 15,
+          "accuracy": 0.625
+        },
+        "verified_revision": {
+          "variants": 24,
+          "correct": 17,
+          "accuracy": 0.7083333333333334
+        }
+      },
+      "family_macro_accuracy": 0.6041666666666666,
+      "terminal_statuses": {
+        "completed": 96
+      },
+      "first_attempt_accepted": 96,
+      "runs_with_citation_repair": 0,
+      "usage": {
+        "model_calls": 133,
+        "reported_calls": 133,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 0,
+        "reported_input_tokens_subtotal": 111804,
+        "reported_output_tokens_subtotal": 73701,
+        "total_input_tokens": 111804,
+        "total_output_tokens": 73701,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 96
+      }
+    }
+  },
+  "usage": {
+    "model_calls": 447,
+    "reported_calls": 447,
+    "scripted_calls": 0,
+    "partially_reported_calls": 0,
+    "unknown_usage_calls": 0,
+    "reported_input_tokens_subtotal": 464632,
+    "reported_output_tokens_subtotal": 143287,
+    "total_input_tokens": 464632,
+    "total_output_tokens": 143287,
+    "billing_cost": null,
+    "billing_cost_status": "not_measured",
+    "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+  },
+  "limitations": [
+    "Support edges, evidence acceptance and retractions are benchmark supplied; natural-language dependency extraction is not tested.",
+    "Every strategy starts from the same archive, but selected contexts differ. Retrieval is lexical plus recency, not a claim of state-of-the-art retrieval.",
+    "Delay means intervening stored events; delayed_stale combines delay and resurfacing.",
+    "No benchmark gold is sent to the model or completion verifier. Incorrect actions and failed runs remain in the denominator.",
+    "Unknown usage is not zero; monetary cost and the human annotation effort are not measured.",
+    "mechanism_only also covers insufficient model provenance and cannot support real-LLM efficacy claims."
+  ],
+  "case_count": 16,
+  "run_count": 384,
+  "output_directory": "experiment/runs/phaseA-r6-deepseek",
+  "family_coverage": {
+    "delayed_recurrence": {
+      "selected_variants": 4,
+      "available_variants": 4
+    },
+    "denial_calibration": {
+      "selected_variants": 4,
+      "available_variants": 4
+    },
+    "independent_support": {
+      "selected_variants": 4,
+      "available_variants": 4
+    },
+    "verified_revision": {
+      "selected_variants": 4,
+      "available_variants": 4
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "evidence_level": "mechanism_only",
+  "provenance_calls": {
+    "llm": 134,
+    "unverified": 4
+  },
+  "comparative_validity": {
+    "status": "valid",
+    "run_counts": {
+      "valid": 96
+    },
+    "scope": "Memory-condition isolation only. Passing does not establish absence of other harness defects, semantic validity or statistical efficacy.",
+    "denominator_policy": "All attempted runs, including failed, invalid and unverified runs, remain in the descriptive scores. Clean memory isolation is necessary but not sufficient for a strategy-effect interpretation."
+  },
+  "sample_unit": "case_family",
+  "independent_family_claim": false,
+  "analysis": "Descriptive exploratory pilot only; family templates share design assumptions. No statistical significance or generalization claim.",
+  "strategies": {
+    "state": {
+      "attempted_cases": 48,
+      "completed_cases": 46,
+      "correct_cases": 4,
+      "case_accuracy": 0.08333333333333333,
+      "family_count": 1,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 48,
+          "correct": 4,
+          "accuracy": 0.08333333333333333
+        }
+      },
+      "family_macro_accuracy": 0.08333333333333333,
+      "terminal_statuses": {
+        "completed": 46,
+        "model_failed": 2
+      },
+      "first_attempt_accepted": 48,
+      "runs_with_citation_repair": 0,
+      "usage": {
+        "model_calls": 58,
+        "reported_calls": 56,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 2,
+        "reported_input_tokens_subtotal": 48209,
+        "reported_output_tokens_subtotal": 35812,
+        "total_input_tokens": null,
+        "total_output_tokens": null,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 48
+      }
+    },
+    "state_plus": {
+      "attempted_cases": 48,
+      "completed_cases": 44,
+      "correct_cases": 3,
+      "case_accuracy": 0.0625,
+      "family_count": 1,
+      "families": {
+        "delayed_recurrence": {
+          "variants": 48,
+          "correct": 3,
+          "accuracy": 0.0625
+        }
+      },
+      "family_macro_accuracy": 0.0625,
+      "terminal_statuses": {
+        "completed": 44,
+        "verification_failed": 2,
+        "model_failed": 2
+      },
+      "first_attempt_accepted": 27,
+      "runs_with_citation_repair": 21,
+      "usage": {
+        "model_calls": 80,
+        "reported_calls": 78,
+        "scripted_calls": 0,
+        "partially_reported_calls": 0,
+        "unknown_usage_calls": 2,
+        "reported_input_tokens_subtotal": 70440,
+        "reported_output_tokens_subtotal": 65065,
+        "total_input_tokens": null,
+        "total_output_tokens": null,
+        "billing_cost": null,
+        "billing_cost_status": "not_measured",
+        "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+      },
+      "comparative_validity": {
+        "valid": 48
+      }
+    }
+  },
+  "usage": {
+    "model_calls": 138,
+    "reported_calls": 134,
+    "scripted_calls": 0,
+    "partially_reported_calls": 0,
+    "unknown_usage_calls": 4,
+    "reported_input_tokens_subtotal": 118649,
+    "reported_output_tokens_subtotal": 100877,
+    "total_input_tokens": null,
+    "total_output_tokens": null,
+    "billing_cost": null,
+    "billing_cost_status": "not_measured",
+    "note": "Reported subtotals exclude unknown and scripted usage; null totals are not zero cost."
+  },
+  "limitations": [
+    "Support edges, evidence acceptance and retractions are benchmark supplied; natural-language dependency extraction is not tested.",
+    "Every strategy starts from the same archive, but selected contexts differ. Retrieval is lexical plus recency, not a claim of state-of-the-art retrieval.",
+    "Delay means intervening stored events; delayed_stale combines delay and resurfacing.",
+    "No benchmark gold is sent to the model or completion verifier. Incorrect actions and failed runs remain in the denominator.",
+    "Unknown usage is not zero; monetary cost and the human annotation effort are not measured.",
+    "mechanism_only also covers insufficient model provenance and cannot support real-LLM efficacy claims."
+  ],
+  "case_count": 12,
+  "run_count": 96,
+  "output_directory": "experiment/runs/bplus-ds-state",
+  "family_coverage": {
+    "delayed_recurrence": {
+      "selected_variants": 12,
+      "available_variants": 12
+    }
+  }
+}
