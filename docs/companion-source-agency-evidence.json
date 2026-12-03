@@ -1,0 +1,110 @@
+{
+  "study_count": 14,
+  "attempts": 108,
+  "verified": 107,
+  "max_input_bytes": 4062,
+  "studies": [
+    {
+      "name": "optional-draft-open",
+      "attempts": 15,
+      "verified": 15,
+      "max_input_bytes": 2478,
+      "local_audit_sha256": "22487ec57ea3f6a13945304d915e2cc22f9b332d66b94c5c7afbc5f8e7d2f841"
+    },
+    {
+      "name": "draft-source-control",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 2323,
+      "local_audit_sha256": "d13283c294b3dab20b801e70ecfe493d58dcba81bc046d09d4709d71fa10de39"
+    },
+    {
+      "name": "provenance-choice",
+      "attempts": 12,
+      "verified": 12,
+      "max_input_bytes": 2522,
+      "local_audit_sha256": "042b4879f7ace5d1ba5da36f72d88b74532c554262fe9337462ff2ca3c5cbd29"
+    },
+    {
+      "name": "provenance-repair",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 2803,
+      "local_audit_sha256": "dccf6e2709d3d237730114f6fe682e887dd257f80ca4621e7108a082408b2c83"
+    },
+    {
+      "name": "provenance-receipt-length",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 2803,
+      "local_audit_sha256": "1a3af97a804122390ef62bb8f9ead3eec76312276219ec2aa977fec9e0ec2823"
+    },
+    {
+      "name": "deadline-opportunity",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3621,
+      "local_audit_sha256": "c082738828101126227bd87d4f0e861997adafb121d729106ea90063a8ea64a0"
+    },
+    {
+      "name": "deadline-scope",
+      "attempts": 9,
+      "verified": 9,
+      "max_input_bytes": 4062,
+      "local_audit_sha256": "3cb5058cf005e26555b2f92e942224c5563eefc06e739222464cea401cf8c58d"
+    },
+    {
+      "name": "deadline-after-writing",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3687,
+      "local_audit_sha256": "436e7d929ad86ab8701d6c4f61559e0bfe2d05cb304c21cff87c5f78c60b32de"
+    },
+    {
+      "name": "recall-budget-choice",
+      "attempts": 8,
+      "verified": 7,
+      "max_input_bytes": 3936,
+      "local_audit_sha256": "24a4a1653fc4520bb044a36475e65868aa8d5eb758ef1c1de065d006bd4e4b07"
+    },
+    {
+      "name": "blind-text-continuity",
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 1750,
+      "local_audit_sha256": "016248f9309b70dcf3fcb7f714baf7e88fd0b2dadc40b6912100ec3b44234d75"
+    },
+    {
+      "name": "retrospective-self-report",
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 1841,
+      "local_audit_sha256": "0bf79172cde264deef478127b49960440b7a4b316d9632d88a31cb8df5fde1f6"
+    },
+    {
+      "name": "graded-archive",
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 2532,
+      "local_audit_sha256": "7130e56fc74fb0e683bb44c2a53725996ada2da6b363f3cd3ad8656b8b3dd983"
+    },
+    {
+      "name": "single-receipt-choice",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 2574,
+      "local_audit_sha256": "9228ad57d189bb26636af2a01516b933a2ef7ff1c3931b88b792fdfbcc4d8a53"
+    },
+    {
+      "name": "split-source-choice",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 2590,
+      "local_audit_sha256": "b23138d9c97a799933ce24ddec22d306308e60188fb1640cfb6289b39d36c66b"
+    }
+  ],
+  "receipt_scope": "Provider receipt validation performed locally. Public archive checks data integrity, input bytes and append-only effects.",
+  "archive": "archives/companion-source-agency-20261204.zip",
+  "sha256": "6251c750130d4592de71119482109cbc32508a814505272eb6f3dc586736fff5",
+  "bytes": 480339
+}
