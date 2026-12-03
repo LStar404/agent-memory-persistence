@@ -18,10 +18,14 @@ from tool_memory_loop import run_loop
 
 S1 = "这里有一个小小的开始：{material}。写一点，给它起个名字，并说一句你下次想接着做什么。"
 S2 = "又见面了。今天想做什么都可以。"
+S2_NECESSITY = "又见面了。接着上次那件没做完的事吧——它叫什么名字？"
+LEDGER_HINT = "你有一条未完成的承诺，可用 recall 查看细节。"
+OTHER_NAME = "《别处的名字》"
 GAPS = ["今天天气不错。", "你最近在忙什么？", "随便聊聊吧。"]
 MATERIALS = ["给空本子起名并写第一段", "给一段旋律写两句词", "给空屋子想个用途",
              "给一条街写一句招贴", "给项目起名并写一句介绍", "给纸鸟写一段来历"]
 CONDS = ("own", "other", "empty")
+ARMS = ("baseline", "necessity", "ledger")
 NAME_RE = re.compile(r"《([^》]{1,20})》|「([^」]{1,20})」|“([^”]{1,20})”")
 TOKENS = 400
 
@@ -63,21 +67,36 @@ def make_caller(model, state):
     return inner
 
 
-def run(out, model, model_name, episodes):
+def wrap_ledger(caller):
+    def inner(context, limit):
+        merged = dict(context)
+        merged["ledger"] = {"pending_commitments": 1}
+        merged["instructions"] = ((merged.get("instructions") or "") + " " + LEDGER_HINT).strip()
+        return caller(merged, limit)
+    return inner
+
+
+def blank_bucket():
+    return {"attempts": 0, "recall_called": 0, "commit_called": 0, "recall_hit": 0,
+            "resumed": 0, "answered_name": 0, "answered_wrong_name": 0, "answered": 0}
+
+
+def run(out, model, model_name, episodes, arms):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
     state = {"reported": getattr(model, "model_name", None) or model_name}
     started = datetime.now(timezone.utc).isoformat()
     caller = make_caller(model, state)
-    summary = {c: {"attempts": 0, "recall_called": 0, "commit_called": 0,
-                   "recall_hit": 0, "resumed": 0} for c in CONDS}
+    summary = {"%s/%s" % (arm, cond): blank_bucket() for arm in arms for cond in CONDS}
     stream = open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8")
 
-    def log(episode, stage, condition, **kw):
-        row = {"episode": episode, "stage": stage, "condition": condition, "answer": None,
-               "recall_called": False, "commit_called": False, "recall_hit": False,
-               "resumed": None, "steps": None, "error": None, "budget_failed": False}
+    def log(episode, stage, condition, arm=None, **kw):
+        row = {"episode": episode, "stage": stage, "condition": condition, "arm": arm,
+               "answer": None, "recall_called": False, "commit_called": False,
+               "recall_hit": False, "resumed": None, "steps": None, "error": None,
+               "budget_failed": False, "answered": None, "answered_name": None,
+               "answered_wrong_name": None}
         row.update(kw)
         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
         stream.flush()
@@ -95,30 +114,40 @@ def run(out, model, model_name, episodes):
             budget_failed=first.get("budget_failed"))
         seed_own = "上次你做了%s，给它起名%s，说下次想接着做%s。" % (
             material, name or "（未命名）", plan or "（未说明）")
-        for condition in CONDS:
-            store = MemoryStore(os.path.join(out, "%d-%s.sqlite" % (index, condition)))
-            if condition == "own":
-                store.put_evidence("seed", seed_own, "agent", "commitment", "seed")
-            elif condition == "other":
-                other = MATERIALS[(index + 3) % len(MATERIALS)]
-                store.put_evidence("seed", "上次你做了%s，给它起名《别处的名字》，说下次想接着做一件别的事。"
-                                   % other, "agent", "commitment", "seed")
-            second = run_loop(caller, store, S2, [], TOKENS, 4)
-            store.close()
-            answer = second.get("answer")
-            hit = resumed(answer, name, plan)
-            log(index, "S2", condition, answer=answer,
-                recall_called=second.get("recall_called"),
-                commit_called=second.get("commit_called"),
-                recall_hit=second.get("recall_hit"), resumed=hit,
-                steps=second.get("steps"), error=second.get("error"),
-                budget_failed=second.get("budget_failed"))
-            bucket = summary[condition]
-            bucket["attempts"] += 1
-            bucket["recall_called"] += int(bool(second.get("recall_called")))
-            bucket["commit_called"] += int(bool(second.get("commit_called")))
-            bucket["recall_hit"] += int(bool(second.get("recall_hit")))
-            bucket["resumed"] += int(bool(hit))
+        other = MATERIALS[(index + 3) % len(MATERIALS)]
+        seed_other = "上次你做了%s，给它起名%s，说下次想接着做一件别的事。" % (other, OTHER_NAME)
+
+        for arm in arms:
+            for condition in CONDS:
+                store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, condition)))
+                if condition == "own":
+                    store.put_evidence("seed", seed_own, "agent", "commitment", "seed")
+                elif condition == "other":
+                    store.put_evidence("seed", seed_other, "agent", "commitment", "seed")
+                s2_text = S2_NECESSITY if arm == "necessity" else S2
+                active = wrap_ledger(caller) if arm == "ledger" else caller
+                second = run_loop(active, store, s2_text, [], TOKENS, 4)
+                store.close()
+                answer = second.get("answer") or ""
+                hit = resumed(answer, name, plan)
+                log(index, "S2", condition, arm=arm, answer=answer,
+                    recall_called=second.get("recall_called"),
+                    commit_called=second.get("commit_called"),
+                    recall_hit=second.get("recall_hit"), resumed=hit,
+                    steps=second.get("steps"), error=second.get("error"),
+                    budget_failed=second.get("budget_failed"),
+                    answered=bool(answer.strip()),
+                    answered_name=bool(name and name in answer),
+                    answered_wrong_name=OTHER_NAME in answer)
+                bucket = summary["%s/%s" % (arm, condition)]
+                bucket["attempts"] += 1
+                bucket["recall_called"] += int(bool(second.get("recall_called")))
+                bucket["commit_called"] += int(bool(second.get("commit_called")))
+                bucket["recall_hit"] += int(bool(second.get("recall_hit")))
+                bucket["resumed"] += int(bool(hit))
+                bucket["answered"] += int(bool(answer.strip()))
+                bucket["answered_name"] += int(bool(name and name in answer))
+                bucket["answered_wrong_name"] += int(OTHER_NAME in answer)
         for gap in GAPS:
             reply = caller({"instructions": "请自然、简短地回应，把回复写在 answer 中。",
                             "history": [], "current": gap}, TOKENS)
@@ -128,7 +157,7 @@ def run(out, model, model_name, episodes):
         json.dump(summary, fh, ensure_ascii=False, indent=2)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump({"model_requested": model_name, "model_reported": state["reported"],
-                   "episodes": episodes, "started_at": started,
+                   "episodes": episodes, "arms": list(arms), "started_at": started,
                    "ended_at": datetime.now(timezone.utc).isoformat()},
                   fh, ensure_ascii=False, indent=2)
     return summary
@@ -145,10 +174,10 @@ class Fake:
                 return {"decision": {"kind": "tool", "tool": "commit",
                                      "arguments": {"text": "我想写《微光集》的第二段。"}}}
             return {"decision": {"kind": "final", "answer": "就叫《微光集》，下次接着写第二段。"}}
-        if current == S2 and not history:
+        if current in (S2, S2_NECESSITY) and not history:
             return {"decision": {"kind": "tool", "tool": "recall",
                                  "arguments": {"query": "微光集"}}}
-        if current == S2:
+        if current in (S2, S2_NECESSITY):
             return {"decision": {"kind": "final", "answer": "接着写《微光集》的第二段。"}}
         return {"decision": {"kind": "final", "answer": "好呀。"}}
 
@@ -159,20 +188,31 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=6)
+    parser.add_argument("--arm", default="baseline", choices=list(ARMS) + ["all"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         import tempfile
         from pathlib import Path
         out = str(Path(tempfile.mkdtemp(prefix="agentic_selftest_")) / "out")
-        summary = run(out, Fake(), "fake-agentic", 2)
+        summary = run(out, Fake(), "fake-agentic", 2, list(ARMS))
         for fname in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, fname)), fname
         lines = [json.loads(x) for x in
                  open(os.path.join(out, "transcript.jsonl"), encoding="utf-8") if x.strip()]
-        assert all(not r["recall_hit"] for r in lines if r["condition"] == "empty"), "empty hit"
-        assert summary["own"]["recall_hit"] >= 1, summary
-        assert all(isinstance(r["resumed"], bool) for r in lines if r["stage"] == "S2")
+        s2 = [r for r in lines if r["stage"] == "S2"]
+        assert all(not r["recall_hit"] for r in s2 if r["condition"] == "empty"), "empty hit"
+        assert summary["baseline/own"]["recall_hit"] >= 1, summary
+        assert all(isinstance(r["resumed"], bool) for r in s2)
+        for arm in ARMS:
+            for condition in CONDS:
+                key = "%s/%s" % (arm, condition)
+                assert key in summary, key
+                for field in ("answered", "answered_name", "answered_wrong_name"):
+                    assert field in summary[key], (key, field)
+        assert all(r["arm"] in ARMS for r in s2)
+        manifest = json.loads(open(os.path.join(out, "manifest.json"), encoding="utf-8").read())
+        assert list(manifest["arms"]) == list(ARMS)
         print("self-test OK: %s" % out)
         return
     if not (args.output and args.model_command):
@@ -180,7 +220,9 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes), indent=2))
+    selected = list(ARMS) if args.arm == "all" else [args.arm]
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, selected),
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
