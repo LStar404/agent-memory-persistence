@@ -9,7 +9,7 @@
 - 起点 02 和 03 虽然有关于顺序或推进关系的评价，但没有提交正式意向，且首轮两种记忆视图的输入完全同序。
 - 后来 04 写出的新卡片也不能倒推成事前就已存在的判据。
 
-因此，我们既不替这两条宽泛原则量身定制“好通过的考题”，也不把 02/03 的普通评价事后追认为意向。原记录照常存档，但不作为下一轮的实验种子（依据见[事前观察](../runs/companion-intention-activity-luna-v1/checkpoint-observation.json)与[全量语义复核](../runs/companion-intention-activity-luna-v1/semantic-intention-review.json)）。
+因此，我们既不替这两条宽泛原则量身定制“好通过的考题”，也不把 02/03 的普通评价事后追认为意向。原记录照常存档，但不作为下一轮的实验种子（依据见[事前观察](../../runs/companion-intention-activity-luna-v1/checkpoint-observation.json)与[全量语义复核](../../runs/companion-intention-activity-luna-v1/semantic-intention-review.json)）。
 
 **下一步只推进一件事**：搭建一个可游览、可改写、可反复返回的**共同故事本环境**，先观察真实经历能否自然孕育出“具体在意”和“自选、可撤回的意向”，以及这种意向能否影响下一次投入。先确认环境能产出可判定的经历链，再去比记忆组织方式的优劣。
 

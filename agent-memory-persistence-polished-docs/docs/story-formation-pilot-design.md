@@ -12,7 +12,7 @@
 
 ## 2. 冻结的场景材料
 
-所有场景冻结在 [companion_story_world.json](../benchmarks/companion_story_world.json)（schema：`companion_story_world_v1`）：
+所有场景冻结在 [companion_story_world.json](../../archives/part-0001.zip)（包内 `benchmarks/companion_story_world.json`）（schema：`companion_story_world_v1`）：
 
 | 场景入口 | 初始可获得的见闻 | 已冻结、本轮不可见的两项后续 |
 | --- | --- | --- |

@@ -34,7 +34,7 @@
 - **丹尼特（Dennett）**：关于“叙事重心”的讨论，启发我们将自我说明作为可修订的解释层独立存放，而不是盲信流畅的自传叙述（[原文](https://static1.1.sqspcdn.com/static/f/351433/27441120/1486260150127/Dennett%2BSelf%2Bas%2BCenter%2Bof%2BGravity.pdf)）。
 - **互补学习系统理论（CLS）**：区分快速记录具体事件与慢速整合结构知识，为我们分离“原始经历档案”与“渐进修订的概括”提供了功能类比——但本实现不修改底层模型权重，不复制生物脑区，也未实现交错训练（[McClelland, McNaughton & O’Reilly, 1995 原文摘要](https://www.cnbc.cmu.edu/~plaut/IntroPDP/papers/McClellandMcNaughtonOReilly95PR.comp-learn-sys.pdf)）。
 
-文献只负责启发问题拆解，实际结论全部交由实现与实验证据说话（已读范围见[哲学来源记录](philosophical-architecture-reference-notes.json)与[记忆理论来源记录](memory-theory-reference-notes.json)）。
+文献只负责启发问题拆解，实际结论全部交由实现与实验证据说话（已读范围见[哲学来源记录](../../docs/philosophical-architecture-reference-notes.json)与[记忆理论来源记录](../../docs/memory-theory-reference-notes.json)）。
 
 ## 3. 系统架构：过去可追溯，当前立场可修订
 
@@ -68,7 +68,7 @@
 
 ## 5. 局部实验结果
 
-下表精选了几类代表性结果（各轮任务与干预不同，不合并总分或做显著性推断；完整明细见[研究证据索引](research-evidence-index.json)）：
+下表精选了几类代表性结果（各轮任务与干预不同，不合并总分或做显著性推断；完整明细见[研究证据索引](../../docs/research-evidence-index.json)）：
 
 | 研究问题 | 实际观察 | 可支持的有限结论 |
 | --- | --- | --- |
@@ -78,9 +78,9 @@
 | 局部评价能否修订并延续活动？ | 第 40 轮 8 次改版维护中 7 次成功安装；未改动对象的评价得以保留，后续产出了真实作品 | 局部修订与后续创作机制可运行；但当前材料充分可见，旧记忆的独立作用尚未剥离 |
 | 自选意向能否连接后续选择？ | 第 41 轮 4 个起点中有 2 个明确提交意向；后续出现 1 次与旧意向相容的真实新增写作 | 观察到了正式意向与相容行动，但尚无完整的“相关变化 + 排序差异”因果对照 |
 
-- **动作依据对照明细**：调用数覆盖 4 种纠错场景 × 2 次重复 × 3 个阶段；`linked` 漏提交的阶段虽然仍保持着前一阶段的正确状态，但不能算作本阶段完成（见[真实调用与提交审计](../runs/state-action-evidence-flash/comparison-audit.json)、[故意误用机制对照](../runs/action-evidence-controlled/summary.json)）。
-- **第 41 轮明细**：共完成 36 个位置、53 次可核实调用。提交意向的 2 个起点原则较为宽泛（“先观察再行动”“保留开放问题”），且当时只有 1 张非空卡，反转卡序不改正文；另 2 个起点虽有顺序评价且反转会改正文，但没有正式意向且首轮两视图完全同序。因此没有任何一个起点同时具备“事前具体理由 + 相关文本变化 + 排序差异”。此外，本轮未观察到意向的修订、暂停或放下（见[事前观察](../runs/companion-intention-activity-luna-v1/checkpoint-observation.json)、[全量语义复核](../runs/companion-intention-activity-luna-v1/semantic-intention-review.json)）。另有 4 次提案因格式被拒；后续新增的有限格式适配在真实前态下离线重放显示可被接受（其中 1 次会立即改变正文），但仅说明接口兼容性的反事实，不改写原始实验记录（见[离线重放](../runs/intention-interface-preflight-v1/offline-replay.json)）。
-- **早期静态基准误判更正**：早期“384 次运行全部通过”的记录完整保留。旧审计曾将其中 96 次 `state` 运行判为“条件污染”；经逐条核对确认，全部 216 条告警标签均来自模型主动调用 `recall` 读取的有效原文，默认视图并未偷塞原文，因此正式撤回该污染误判（但满分仍不足以证明四策略完全等效，见[逐条召回核对](../runs/historical-state-validity-review-v1/root-direct-check.json)）。
+- **动作依据对照明细**：调用数覆盖 4 种纠错场景 × 2 次重复 × 3 个阶段；`linked` 漏提交的阶段虽然仍保持着前一阶段的正确状态，但不能算作本阶段完成（见[真实调用与提交审计](../../runs/state-action-evidence-flash/comparison-audit.json)、[故意误用机制对照](../../runs/action-evidence-controlled/summary.json)）。
+- **第 41 轮明细**：共完成 36 个位置、53 次可核实调用。提交意向的 2 个起点原则较为宽泛（“先观察再行动”“保留开放问题”），且当时只有 1 张非空卡，反转卡序不改正文；另 2 个起点虽有顺序评价且反转会改正文，但没有正式意向且首轮两视图完全同序。因此没有任何一个起点同时具备“事前具体理由 + 相关文本变化 + 排序差异”。此外，本轮未观察到意向的修订、暂停或放下（见[事前观察](../../runs/companion-intention-activity-luna-v1/checkpoint-observation.json)、[全量语义复核](../../runs/companion-intention-activity-luna-v1/semantic-intention-review.json)）。另有 4 次提案因格式被拒；后续新增的有限格式适配在真实前态下离线重放显示可被接受（其中 1 次会立即改变正文），但仅说明接口兼容性的反事实，不改写原始实验记录（见[离线重放](../../runs/intention-interface-preflight-v1/offline-replay.json)）。
+- **早期静态基准误判更正**：早期“384 次运行全部通过”的记录完整保留。旧审计曾将其中 96 次 `state` 运行判为“条件污染”；经逐条核对确认，全部 216 条告警标签均来自模型主动调用 `recall` 读取的有效原文，默认视图并未偷塞原文，因此正式撤回该污染误判（但满分仍不足以证明四策略完全等效，见[逐条召回核对](../../runs/historical-state-validity-review-v1/root-direct-check.json)）。
 
 ## 6. 主要教训与局限
 
@@ -98,8 +98,8 @@
 
 ## 8. 资料公开与复核说明
 
-所有原始运行、失败记录与修订解释均分层归档，总入口见 [README](../README.md)、[实验协议](lifespan-protocol.md)与[研究证据索引](research-evidence-index.json)。
+所有原始运行、失败记录与修订解释均分层归档，总入口见 [README](../README.md)、[实验协议](../../docs/lifespan-protocol.md)与[研究证据索引](../../docs/research-evidence-index.json)。
 
 公开附件按明确清单筛选，包含早期三组实验的调用、上下文、回执、评分与源码快照，不包含所有重复日志和原始数据库；因此可据附件复核本文统计，但历史 `state` 更正脚本的 `--verify` 模式需依赖本地完整的 3,820 个原始文件目录。含本机路径的公开副本已完成脱敏替换并保留独立校验清单，绝不将副本冒充原始字节；凭据与个人配置不包含在公开附件中。
 
-此外，整理归档期间曾发生一次误写旧汇总文件的意外，相关[事故与恢复记录](../runs/publication-assembly-preflight-v1/write-target-incident.json)已公开留档——该文件已恢复至事故前精确哈希，真实模型调用日志与实验结果未受任何改写。
+此外，整理归档期间曾发生一次误写旧汇总文件的意外，相关[事故与恢复记录](../../runs/publication-assembly-preflight-v1/write-target-incident.json)已公开留档——该文件已恢复至事故前精确哈希，真实模型调用日志与实验结果未受任何改写。

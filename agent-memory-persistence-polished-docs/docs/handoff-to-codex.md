@@ -1,8 +1,8 @@
 # 交接文档（给 Codex）：经历驱动的记忆修正研究（2026-11-09）
 
-> **2026-11-10 更新说明**：本文保留交接当时的研究快照。早期静态基准（384 次运行）中曾有 96 次 `state` 运行被旧审计判为“无效”；经[逐条核对](../runs/historical-state-validity-review-v1/root-direct-check.json)确认，触发告警的记录均来自模型主动召回的有效原文，旧判定器未区分“主动召回”与“默认展示”，因此已正式撤回“state 污染”误判（但满分本身仍不足以证明四策略完全等效）。
+> **2026-11-10 更新说明**：本文保留交接当时的研究快照。早期静态基准（384 次运行）中曾有 96 次 `state` 运行被旧审计判为“无效”；经[逐条核对](../../runs/historical-state-validity-review-v1/root-direct-check.json)确认，触发告警的记录均来自模型主动召回的有效原文，旧判定器未区分“主动召回”与“默认展示”，因此已正式撤回“state 污染”误判（但满分本身仍不足以证明四策略完全等效）。
 >
-> 此外，项目主目标现已明确转向代理自身的感受、情感与长期陪伴，最新进展见[寿命与陪伴协议](lifespan-protocol.md)，勘误与失败明细见[证据索引](research-evidence-index.json)。文中当时记录的测试数量与“文献空白”措辞不代表当前结论或学术首创证明。
+> 此外，项目主目标现已明确转向代理自身的感受、情感与长期陪伴，最新进展见[寿命与陪伴协议](../../docs/lifespan-protocol.md)，勘误与失败明细见[证据索引](../../docs/research-evidence-index.json)。文中当时记录的测试数量与“文献空白”措辞不代表当前结论或学术首创证明。
 
 本文写给在 Codex 中接手本课题的开发者或代理，目标是在 10 分钟内讲清四件事：**目前有哪些代码与实验、已经测出了什么、踩过哪些被推翻的坑，以及下一步该做什么。**
 
@@ -66,7 +66,7 @@
 | `linked`（直接引用有效派生结论） | 6/6 | 6 | 0 | 0/4 | 4/4 |
 | `source`（必须召回原文） | 6/6 | 14 | 8 | 0/4 | 4/4 |
 
-`linked` 总消耗 6,936 token，`source` 消耗 19,895 token（明细见[最终对照](../runs/state-citations-flash-v2/summary.json)；早期调试轮见[诊断轮](../runs/state-citations-flash/summary.json)与[桥接诊断](../runs/state-citations-pilot/summary.json)，三轮独立报告）。
+`linked` 总消耗 6,936 token，`source` 消耗 19,895 token（明细见最终对照（记录路径 `runs/state-citations-flash-v2/summary.json`）；早期调试轮见诊断轮（记录路径 `runs/state-citations-flash/summary.json`）与桥接诊断（记录路径 `runs/state-citations-pilot/summary.json`），三轮独立报告）。
 
 - **4 种纠错场景扩展对照**（2 种撤销泄密归责、2 种撤销迟交归责，各跑 2 遍）：
 
@@ -75,11 +75,11 @@
 | `linked` | 24/24 | 33 | 0/16 | 0/16 | 16/16 |
 | `source` | 24/24 | 57 | 0/16 | 0/16 | 16/16 |
 
-总 token 分别为 41,887 vs 86,092（见[运行结果](../runs/state-cross-action-flash/summary.json)与[配对审计](../runs/state-cross-action-flash/comparison-audit.json)）。但受控强制测试发现：如果故意只拿“支持交付核验”的证据去维持“访问限制”，原有结构校验会被绕过。全套 184 项测试通过。
+总 token 分别为 41,887 vs 86,092（见运行结果（记录路径 `runs/state-cross-action-flash/summary.json`）与配对审计（记录路径 `runs/state-cross-action-flash/comparison-audit.json`））。但受控强制测试发现：如果故意只拿“支持交付核验”的证据去维持“访问限制”，原有结构校验会被绕过。全套 184 项测试通过。
 
 - **新增逐项证据校验（`--check-action-evidence`）**：提交前逐字段核对每个取值（`true` 和 `false` 均需对应证据支撑），通用“仍需审查”标签不能直接给具体动作背书，缺任一项即整份退回。
-  - **真实模型复跑（48 阶段）**：两组均未误提已撤销行动，也未触发新校验退回；`linked` 正确提交 23/24（调用 33→35，唯一未提交是因为反复引用未召回的 `E06` 被旧规则拦住，上一阶段正确策略继续生效），`source` 24/24（调用 57→59）。见[真实模型复跑](../runs/state-action-evidence-flash/summary.json)与[核对记录](../runs/state-action-evidence-flash/comparison-audit.json)。
-  - **受控脚本重放（32 个故意错误提议）**：一半借用另一项行动的证据，一半引用纠错却填反取值。加校验后，每组 16 个错误提交全部在落地前被拦下，重试后 16/16 正确撤销旧行动并保留独立行动（脚本调用 `linked` 24→40，`source` 48→64）。见[受控重放](../runs/action-evidence-controlled/summary.json)，201 项测试通过。
+  - **真实模型复跑（48 阶段）**：两组均未误提已撤销行动，也未触发新校验退回；`linked` 正确提交 23/24（调用 33→35，唯一未提交是因为反复引用未召回的 `E06` 被旧规则拦住，上一阶段正确策略继续生效），`source` 24/24（调用 57→59）。见[真实模型复跑](../../archives/part-0030.zip)（包内 `runs/state-action-evidence-flash/summary.json`）与[核对记录](../../runs/state-action-evidence-flash/comparison-audit.json)。
+  - **受控脚本重放（32 个故意错误提议）**：一半借用另一项行动的证据，一半引用纠错却填反取值。加校验后，每组 16 个错误提交全部在落地前被拦下，重试后 16/16 正确撤销旧行动并保留独立行动（脚本调用 `linked` 24→40，`source` 48→64）。见[受控重放](../../runs/action-evidence-controlled/summary.json)，201 项测试通过。
 
 **后续待办优先级**：
 1. 连续经历每格目前仅 4 次，需扩大样本以确认置信区间；

@@ -1,9 +1,9 @@
 # 早期研究实测与失败记录（2026-11-08，含参考架构移植）
 
 > **后续勘误与范围说明（2026-11-10）**：本文完整保留早期实验记录与当时的分析，请勿直接将其等同于当前全部结论。
-> - 主静态基准曾有 96 次 `state` 运行被旧审计标为“无效”，经[逐条核对](../runs/historical-state-validity-review-v1/root-direct-check.json)确认，全部 216 条告警均来自模型主动召回的有效原文，旧判定器未区分“主动召回”与“默认展示”，因此已正式撤回“state 污染”误判（但原始 384 次全对仍不足以单独证明四策略等效或统计效力）。
-> - 小样本中曾被误判为噪声的检索引用失效，在扩展场景后稳定复现，后文已记录修正。具体有效性、失败版本与限制以[研究证据索引](research-evidence-index.json)为准。
-> - 项目主线现已转向代理自身的评价、情感与长期陪伴，早期行动任务得分不代表这些能力或主观体验；后续进展见[寿命与陪伴研究协议](lifespan-protocol.md)。
+> - 主静态基准曾有 96 次 `state` 运行被旧审计标为“无效”，经[逐条核对](../../runs/historical-state-validity-review-v1/root-direct-check.json)确认，全部 216 条告警均来自模型主动召回的有效原文，旧判定器未区分“主动召回”与“默认展示”，因此已正式撤回“state 污染”误判（但原始 384 次全对仍不足以单独证明四策略等效或统计效力）。
+> - 小样本中曾被误判为噪声的检索引用失效，在扩展场景后稳定复现，后文已记录修正。具体有效性、失败版本与限制以[研究证据索引](../../docs/research-evidence-index.json)为准。
+> - 项目主线现已转向代理自身的评价、情感与长期陪伴，早期行动任务得分不代表这些能力或主观体验；后续进展见[寿命与陪伴研究协议](../../docs/lifespan-protocol.md)。
 
 这份文档记录早期 8 轮实测的真实数据、踩坑过程、修复效果与未解问题，全部基于已落盘的实验目录与源码快照，可直接复现。
 
@@ -170,4 +170,4 @@ python -m venv .venv
     --cases 5 --distractors 24 --budgets 2000 4000 8000 16000
 ```
 
-所有输出目录必须为空，每次运行自动保存 `manifest.json`、逐次调用、动作回执与评分。对应数据目录：`runs/pilot-20261104-a`、`runs/pilot-20261104-v2`、`runs/longitudinal-20261104-v4/v6`、`runs/pilot-20261104-v6`、`runs/longitudinal-20261108-v7`、`runs/pilot-20261108-v7`、`runs/pilot-20261108-r6`、`runs/budget-20261108-d/e`、`runs/pilot-20261108-b4000`、`runs/pilot-20261108-b3000{b,c,d,e,f,cpt}`、`runs/pilot-20261108-b2000{,b,cpt}`、`runs/pilot-20261108-full16`、`runs/pilot-20261108-focus16`、`runs/pilot-20261108-full16r6`、`runs/pilot-20261108-state3000{full,cpt}`、`runs/longitudinal-20261108-state{2..9}`。接口契约见 [implementation-contract.md](implementation-contract.md)，来源版本见 [sources.json](sources.json)。
+所有输出目录必须为空，每次运行自动保存 `manifest.json`、逐次调用、动作回执与评分。对应数据目录：`runs/pilot-20261104-a`、`runs/pilot-20261104-v2`、`runs/longitudinal-20261104-v4/v6`、`runs/pilot-20261104-v6`、`runs/longitudinal-20261108-v7`、`runs/pilot-20261108-v7`、`runs/pilot-20261108-r6`、`runs/budget-20261108-d/e`、`runs/pilot-20261108-b4000`、`runs/pilot-20261108-b3000{b,c,d,e,f,cpt}`、`runs/pilot-20261108-b2000{,b,cpt}`、`runs/pilot-20261108-full16`、`runs/pilot-20261108-focus16`、`runs/pilot-20261108-full16r6`、`runs/pilot-20261108-state3000{full,cpt}`、`runs/longitudinal-20261108-state{2..9}`。接口契约见 [implementation-contract.md](implementation-contract.md)，来源版本见 [sources.json](../../docs/sources.json)。

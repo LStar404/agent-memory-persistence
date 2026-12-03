@@ -10,7 +10,7 @@
 
 这就是 Experience Loops 想慢慢探索的事。底模保持固定，工作窗口也有上限；我们尝试让经历留下来，让新的理解有机会生长。
 
-[📖 研究论文](docs/research-paper.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [🧪 研究协议](docs/lifespan-protocol.md) · [📦 资料解包](DELIVERY.md)
+[📖 最新论文](docs/story-writing-continuity-across-encounters.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [📦 证据与复核](DELIVERY.md)
 
 ## 🐾 我们想留住什么
 
@@ -41,23 +41,23 @@
 ## 🌱 已经摸到的一点线索
 
 - **纠错可以只改掉受影响的部分。** 在构造的误用用例里，逐项检查“这条依据支持哪项行动”，能拦住失效旧策略，同时保留另一项仍有依据的行动。
-- **带来源的结论，有时能少读几遍原文。** 一组历史对照里，linked 的调用较少；不过它也有一个纠错阶段没有完成新提交，成本和完成情况需要一起看。
-- **评价和意向可以留下痕迹。** 已观察到局部评价修订、明确提出的意向和后续创作；后续选择是否独立受到旧记忆影响，目前还没有隔离清楚。
+- **带来源的结论，有时能少读几遍原文。** 一组早期对照里，`linked` 用了 35 次调用，`source` 用了 59 次。前者有一个纠错阶段没有完成新提交，因此调用数要和完成情况一起看。
+- **回执能改变这一次怎么写。** 看到合写请求被拒的回执后，有些分支转去续自己的稿。到下一次相遇，回执收起，错误的合写请求又出现了。稿件和真实写入的句子都可以查回来源。
 
-这仍是一份研究原型。主观感情、人格连续性和真实长程陪伴能力都还没有得到证明。小样本里的发现、失败与空结果，一起放在[论文](docs/research-paper.md)和[证据索引](docs/research-evidence-index.json)里；论文尚未经同行评审。
+这仍是一份研究原型。主观感情、人格连续性和真实长程陪伴能力尚待验证。最新一轮的发现、失败与未触发分支见[阶段论文](docs/story-writing-continuity-across-encounters.md)。早期工作任务另有[证据索引](docs/research-evidence-index.json)。报告尚未经同行评审。
 
 ## 📚 先逛哪一页
 
 | 如果你想…… | 可以从这里开始 |
 | --- | --- |
 | 看我们想让记忆成为什么 | [哲学架构](docs/philosophical-agent-architecture.md) |
-| 看现在到底发现了什么 | [研究论文](docs/research-paper.md) · [实测与失败记录](docs/research-findings.md) |
-| 看实验怎样比较、怎样判分 | [研究协议](docs/lifespan-protocol.md) · [证据索引](docs/research-evidence-index.json) |
+| 看现在到底发现了什么 | [近期陪伴实验](docs/story-writing-continuity-across-encounters.md) · [早期实测与失败记录](docs/research-findings.md) |
+| 看实验怎么对照、怎样核验行动 | [近期实验方法](docs/story-writing-continuity-across-encounters.md#问题和方法) · [早期研究协议](docs/lifespan-protocol.md) |
 | 看代码怎么接起来 | [实现约定](docs/implementation-contract.md) · [接入说明](docs/integration.md) |
-| 接手继续研究 | [交接文档](docs/handoff-to-codex.md) · [下一步设计](docs/next-self-continuity-design.md) |
+| 接手继续研究 | [当前进展与早期交接](docs/handoff-to-codex.md) |
 | 下载并核对实验资料 | [解包与校验说明](DELIVERY.md) |
 
-论文、代码和主要报告可以直接浏览，选定实验资料放在压缩档案里。需要复核或跑完整检查时，先按解包说明重建目录；附件是研究资料选集，原始记录与脱敏副本各有自己的校验值。
+论文、代码和主要报告可以直接浏览。想复查最新实验，可以按[复核说明](DELIVERY.md)单独校验该期证据包。早期发布副本的解包步骤也在同一页。
 
 ## 🛠️ 在本地试一小圈
 
@@ -120,7 +120,7 @@ flowchart LR
 </details>
 
 <details>
-<summary>真实模型与历史实验命令（研究目前暂停）</summary>
+<summary>真实模型与历史实验命令</summary>
 
 以下入口留给后续接手与复现。真实模型调用会消耗对应账户的额度；本轮研究已经暂停。
 
@@ -197,11 +197,11 @@ flowchart LR
 
 </details>
 
-## 🌙 目前先在这里歇一会儿
+## 🌙 最近一次研究归档
 
-**2026 年 11 月 10 日，研究已按约定暂停并完成归档。** 剩余额度到 10% 后，没有再启动新一轮真实模型实验；研究记录止于第 41 轮。[归档版本](https://github.com/LStar404/agent-memory-persistence/commit/33ea7dd26f443d0ad3af963fcf7d695787190812)保留了当时的论文、代码与选定实验资料。
+**2026 年 12 月 3 日。** 《旧稿还在，邀请已经变了》记录了共同写作、从拒绝中调整，以及下一次相遇时选择怎样变化。这一期的论文、证据索引和复核包都已逐字节核对。[本期归档](https://github.com/LStar404/agent-memory-persistence/commit/1c9473162a81442cc7d595d01a9792ce39360927)
 
-下一页的[故事形成环境](docs/story-formation-pilot-design.md)已经准备了材料、实现和机制测试，真实模型阶段尚未运行。它还在等下一次出发。
+早期工作实验的论文、代码与选定资料仍可从[2026 年 11 月 10 日归档](https://github.com/LStar404/agent-memory-persistence/commit/33ea7dd26f443d0ad3af963fcf7d695787190812)回查。
 
 ## 🤍 给秋月姐姐和一路上的参考
 

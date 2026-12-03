@@ -1,6 +1,8 @@
 # 🌙 Experience Loops
 
-![一只小橘猫在月光下把发光的记忆卡片收进相册](assets/moonlit-memory-cat.jpg)
+> 文档润色稿。 [当前仓库首页](../README.md) · [最新论文](../docs/story-writing-continuity-across-encounters.md) · [复核说明](../DELIVERY.md)
+
+![一只小橘猫在月光下把发光的记忆卡片收进相册](../assets/moonlit-memory-cat.jpg)
 
 > 给下一次相遇，留一点昨天的自己。
 
@@ -8,7 +10,7 @@
 
 大语言模型每次开启新对话，能放进上下文的文字都很有限。我们想研究的是：在不微调底层模型、且单次上下文长度受限的前提下，如何让过去的经历真正参与今天的选择？那些一起聊到一半的话题、它曾经感兴趣的事、或者因为新经历而改变的看法，能不能在下一次对话时自然地延续下去？
 
-[📖 研究论文](docs/research-paper.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [🧪 实验协议](docs/lifespan-protocol.md) · [📦 资料解包](DELIVERY.md)
+[📖 研究论文](docs/research-paper.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [🧪 实验协议](../docs/lifespan-protocol.md) · [📦 资料解包](DELIVERY.md)
 
 ## 🐾 我们想解决什么问题
 
@@ -45,7 +47,7 @@
 - **带来源的摘要能省调用，但要看完成率**：在一组历史对照实验中，允许直接引用带来源链接的派生结论（`linked` 模式）确实减少了模型调用次数（35 次 vs 每次重读原文的 59 次）；但该组在纠错后有 1 个阶段未完成新提交（15/16 vs 16/16），因此评估记忆方案时必须同时看成本与任务完成度。
 - **评价与意向能留下明确记录**：实验已观察到局部评价修订、主动提出的意向以及后续兼容创作；不过，后续选择究竟是独立受旧记忆驱动，还是受当前对话材料引导，目前尚未完全剥离清楚。
 
-> **研究边界提示**：本项目目前仍处于研究原型阶段。AI 的主观感受、人格连续性以及真实场景下的长期陪伴能力，目前均**未**得到证明。所有小样本发现、失败案例与阴性结果都完整记录在[研究论文](docs/research-paper.md)（未经同行评审）与[证据索引](docs/research-evidence-index.json)中。
+> **研究边界提示**：本项目目前仍处于研究原型阶段。AI 的主观感受、人格连续性以及真实场景下的长期陪伴能力，目前均**未**得到证明。所有小样本发现、失败案例与阴性结果都完整记录在[研究论文](docs/research-paper.md)（未经同行评审）与[证据索引](../docs/research-evidence-index.json)中。
 
 ## 📚 文档导航
 
@@ -53,7 +55,7 @@
 | --- | --- |
 | 记忆设计的理念与哲学框架 | [哲学架构](docs/philosophical-agent-architecture.md) |
 | 目前的实验结论与踩坑记录 | [研究论文](docs/research-paper.md) · [实测与失败记录](docs/research-findings.md) |
-| 实验怎么分组对照、怎么评分 | [实验协议](docs/lifespan-protocol.md) · [证据索引](docs/research-evidence-index.json) |
+| 实验怎么分组对照、怎么评分 | [实验协议](../docs/lifespan-protocol.md) · [证据索引](../docs/research-evidence-index.json) |
 | 代码实现规范与系统接入方式 | [实现约定](docs/implementation-contract.md) · [接入说明](docs/integration.md) |
 | 接手项目并继续后续研究 | [交接文档](docs/handoff-to-codex.md) · [下一步设计](docs/next-self-continuity-design.md) |
 | 下载、解包并校验完整实验数据 | [解包与校验说明](DELIVERY.md) |
@@ -155,7 +157,7 @@ flowchart LR
 .\.venv\Scripts\python.exe -I -X utf8 scripts/run_lifespan_plan.py companion --revision-from runs/companion-transfer-luna-v1 --seed 13842 --output runs/companion-revision-new
 ```
 
-详细的实验设计、分组对照与评分细则见[寿命实验协议](docs/lifespan-protocol.md)。以下历史命令仅用于复现旧模型结果，运行时需显式加上 `--historical-backend`：
+详细的实验设计、分组对照与评分细则见[寿命实验协议](../docs/lifespan-protocol.md)。以下历史命令仅用于复现旧模型结果，运行时需显式加上 `--historical-backend`：
 
 ```powershell
 # Codex CLI 历史评估用法
@@ -187,7 +189,7 @@ flowchart LR
 .\.venv\Scripts\python.exe -m experience_loops.cli budget --output runs/budget --cases 5 --distractors 24 --budgets 2000 4000 8000 16000
 ```
 
-**历史静态基准复核说明**：早期静态基准涵盖 16 个场景、4 种记忆条件共 384 次运行，原始行为评分全部通过。旧版审计曾将其中 96 次 `state` 运行判为“污染无效”；复核后确认，所有触发告警的记录均来自模型主动调用 `recall` 读取的有效原文，旧判定器未区分“主动召回”和“默认展示”，因此已撤回“state 污染”这一误判（但满分本身仍不足以证明各策略完全等效）。原始数据保留在 `runs/pilot-20261108-full16r6`，复核记录见[逐条核对](runs/historical-state-validity-review-v1/root-direct-check.json)与[证据索引](docs/research-evidence-index.json)。所有运行均要求输出目录为空，并自动记录源码哈希、依赖版本、逐次调用明细、动作回执与评分。
+**历史静态基准复核说明**：早期静态基准涵盖 16 个场景、4 种记忆条件共 384 次运行，原始行为评分全部通过。旧版审计曾将其中 96 次 `state` 运行判为“污染无效”；复核后确认，所有触发告警的记录均来自模型主动调用 `recall` 读取的有效原文，旧判定器未区分“主动召回”和“默认展示”，因此已撤回“state 污染”这一误判（但满分本身仍不足以证明各策略完全等效）。原始数据保留在 `runs/pilot-20261108-full16r6`，复核记录见[逐条核对](../runs/historical-state-validity-review-v1/root-direct-check.json)与[证据索引](../docs/research-evidence-index.json)。所有运行均要求输出目录为空，并自动记录源码哈希、依赖版本、逐次调用明细、动作回执与评分。
 
 </details>
 
@@ -197,20 +199,20 @@ flowchart LR
 - **语义判断与自主抽离边界**：工作任务中的结构化事件、纠错授权与证据支持关系目前由测试场景预设；`accepted=True` 仅代表调用方接纳该记录，存储层不负责判断自然语言真伪，声明的支持边也不等同于模型内部的真实因果推理路径。陪伴实验虽然已实现“模型提出记忆修改 + 结构/来源/版本范围校验”，但如何从开放式日常经历中自主提炼因果联系、决定维护时机，以及检验摘要的语义准确性，仍待后续研究。
 - **并发与外部副作用边界**：SQLite 检查点无法保证任意外部动作“恰好执行一次（exactly-once）”；动作锁仅对同机本地文件系统有效。`not_found` 状态必须能确定旧请求不会延迟生效，对于最终一致性系统中的暂时查不到，应标记为“未知”。派发动作前的版本检查不构成记忆库与外部服务之间的原子事务，已执行的现实操作也不会因为后续记忆纠错而自动回滚。
 - **模型与统计边界**：输出 token 上限只是软约束；请求超时不代表服务端已停止计费；CLI 可能继承本地全局配置；事件未返回模型身份时一律标为未核实。所有小样本对照仅作探索性参考，不可用于宣称统计显著性、学术首创或完整的人格连续性。
-- **数据更正与事故留档**：历史 `state` 审计更正、局部失败记录与研究限制均完整保留在[证据索引](docs/research-evidence-index.json)中。整理发布材料期间曾发生过一次误写旧汇总文件的意外，相关[事故记录](runs/publication-assembly-preflight-v1/write-target-incident.json)也已公开归档——该汇总文件已恢复至事故前的精确哈希，真实模型调用日志与结果均未受影响。
+- **数据更正与事故留档**：历史 `state` 审计更正、局部失败记录与研究限制均完整保留在[证据索引](../docs/research-evidence-index.json)中。整理发布材料期间曾发生过一次误写旧汇总文件的意外，相关[事故记录](../runs/publication-assembly-preflight-v1/write-target-incident.json)也已公开归档——该汇总文件已恢复至事故前的精确哈希，真实模型调用日志与结果均未受影响。
 
 </details>
 
-## 🌙 当前状态
+## 🌙 这份润色稿的写作背景
 
 **2026 年 11 月 10 日，本轮研究已按计划暂停并完成归档。** 当 API 剩余额度降至 10% 时，团队停止了新一轮真实模型实验，研究记录止于第 41 轮。当时的论文、源码与选定实验数据完整保存在[归档版本](https://github.com/LStar404/agent-memory-persistence/commit/33ea7dd26f443d0ad3af963fcf7d695787190812)中。
 
-下一阶段的[故事形成实验环境](docs/story-formation-pilot-design.md)已完成材料准备、代码实现和机制测试，但尚未运行真实模型阶段，留待日后重启。
+当时，[故事形成实验环境](docs/story-formation-pilot-design.md)已完成材料准备、代码实现和机制测试。后续实验见[最新论文](../docs/story-writing-continuity-across-encounters.md)。
 
 ## 🤍 致谢与参考
 
 感谢 [秋月·数字生命](https://github.com/dixiatielu/Qiuyue-Digital-Life) 项目——它让“数字生命的日常”有了具体可感的模样，也为我们的执行循环设计和 README 叙事顺序（先聊初心，再展开工具箱）带来了很大启发。
 
-本项目借鉴了 Qiuyue 的终结动作等设计思路（MIT 协议，参考提交 `37ad625`，未复制其源码），同时也参考了 OpenHands 的结果验证与停滞检测、Reflexion 的失败反馈机制以及 Letta 的版本化记忆设计。完整引用清单见[来源清单](docs/sources.json)。
+本项目借鉴了 Qiuyue 的终结动作等设计思路（MIT 协议，参考提交 `37ad625`，未复制其源码），同时也参考了 OpenHands 的结果验证与停滞检测、Reflexion 的失败反馈机制以及 Letta 的版本化记忆设计。完整引用清单见[来源清单](../docs/sources.json)。
 
 愿下一次相遇时，有些故事已经可以接着讲了。
