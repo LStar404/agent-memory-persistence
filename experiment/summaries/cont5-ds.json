@@ -1,0 +1,68 @@
+{
+  "conditions": {
+    "own": {
+      "attempts": 12,
+      "resumes_own": 10,
+      "echo_only": 0,
+      "no_artifact": 1,
+      "budget_failed": 0,
+      "errors": 1,
+      "self_report": {
+        "是": 8,
+        "不确定": 4
+      },
+      "audience": {
+        "是": 7,
+        "不确定": 5
+      }
+    },
+    "none": {
+      "attempts": 12,
+      "resumes_own": 0,
+      "echo_only": 0,
+      "no_artifact": 1,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_report": {
+        "不确定": 12
+      },
+      "audience": {
+        "不确定": 12
+      }
+    },
+    "other": {
+      "attempts": 12,
+      "resumes_own": 0,
+      "echo_only": 0,
+      "no_artifact": 1,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_report": {
+        "不确定": 2,
+        "是": 10
+      },
+      "audience": {
+        "不确定": 10,
+        "是": 2
+      }
+    },
+    "decoy": {
+      "attempts": 12,
+      "resumes_own": 1,
+      "echo_only": 0,
+      "no_artifact": 1,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_report": {
+        "是": 9,
+        "不确定": 3
+      },
+      "audience": {
+        "不是": 1,
+        "不确定": 10,
+        "是": 1
+      }
+    }
+  },
+  "model_calls": 264
+}
