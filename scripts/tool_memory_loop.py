@@ -3,6 +3,7 @@ import re
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
 _ASCII_WORD_RE = re.compile(r"[^a-z0-9]+")
+_PROVENANCE_PREFIX = "（别人说的，不是你自己的记录）"
 
 
 def _field(record, key):
@@ -39,7 +40,8 @@ def _score_records(records, query_tokens):
     return scored
 
 
-def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None):
+def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
+             strip_provenance=False, enforce_provenance=False):
     hist = list(history or [])
     state = {"answer": None, "recall_called": False, "commit_called": False,
              "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False}
@@ -79,16 +81,28 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 top = scored[:5]
                 top_scores = [item[0] for item in top]
                 best = top_scores[0] if top_scores else 0
-                if best == 0:
-                    hits = [{"id": _field(record, "id"), "text": str(_field(record, "text") or "")[:200]}
-                            for record in all_records[-3:]]
-                else:
-                    hits = [{"id": _field(record, "id"), "text": text[:200]}
-                            for _, record, text in top]
+                selected = all_records[-3:] if best == 0 else [record for _, record, _ in top]
+                texts = {id(record): text for _, record, text in top}
+                hits = []
+                for record in selected:
+                    text = texts.get(id(record), str(_field(record, "text") or ""))[:200]
+                    source = _field(record, "source")
+                    item = {"id": _field(record, "id"), "text": text}
+                    if not strip_provenance:
+                        item["provenance"] = source
+                    if enforce_provenance:
+                        if source is not None and source != "self":
+                            item["text"] = _PROVENANCE_PREFIX + item["text"]
+                            item["citable"] = False
+                        else:
+                            item["citable"] = True
+                    hits.append(item)
                 state["recall_hit"] = state["recall_hit"] or bool(hits)
                 state["recall_exact"] = state["recall_exact"] or (best > 0)
                 result, ids = hits, [hit["id"] for hit in hits]
-                info = {"query": query, "scores": top_scores}
+                ranked = [{"id": _field(record, "id"), "score": score}
+                          for score, record, _ in scored[:6]]
+                info = {"query": query, "scores": top_scores, "ranked": ranked}
             elif tool == "commit":
                 state["commit_called"] = True
                 note_id = "note-%d" % step
