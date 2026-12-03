@@ -1,13 +1,13 @@
 {
   "paper": "docs/story-folio-draft-intention-and-action.md",
   "archive": "archives/story-folio-draft-intention-20261203.zip",
-  "archive_sha256": "c4a39bd5421d54c03ea764606f6e5af9bb03a6d50eec8fbcab3189c87c583746",
+  "archive_sha256": "13f90bd40d433f5416283361e6e036947d3088e97d39ffb9fcb4bb404aeed0a7",
   "archive_members": 39,
   "planned_branches": 12,
   "attempts": 14,
   "verified_decisions": 7,
   "missing_branches": 5,
-  "complete_three_arm_pairs": 1,
+  "complete_three_arm_pairs": 0,
   "max_input_bytes": 2076,
   "archive_replay_passed": true
 }
