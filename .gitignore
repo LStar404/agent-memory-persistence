@@ -1,0 +1,5 @@
+﻿pytest-of-*
+.venv/
+__pycache__/
+*.pyc
+

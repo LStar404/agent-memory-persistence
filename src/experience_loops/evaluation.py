@@ -1,4 +1,4 @@
-"""Small, paired policy trials with action receipts and a separate offline judge.
+﻿"""Small, paired policy trials with action receipts and a separate offline judge.
 
 The benchmark supplies evidence statuses and support edges. It tests their use,
 not whether a model can infer those annotations from unstructured experience.
@@ -22,6 +22,14 @@ from .memory import MemoryStore
 
 
 STRATEGIES = ("retrieval", "reread", "dependency", "state")
+# Experimental conditions are accepted only when named explicitly; the default
+# four-condition comparison is unchanged.
+EXPERIMENTAL_STRATEGIES = ("state_plus", "state_evidence", "state_filler", "state_evidence_mismatch")
+# Unrelated records inserted just before the delayed_stale replay, by dose.
+DOSE_RECORDS = {"near": 0, "edge": 6, "far": 14}
+DOSE_TEXT = ("Administrative log entry {index}: a badge reprint, a catering order and a printer-queue "
+             "change were recorded for the facilities team. It contains no security, deadline or "
+             "coordination finding about any person under review.")
 POLICY_FIELDS = {"restrict_access", "deadline_check"}
 CASES_PATH = Path(__file__).resolve().parents[2] / "benchmarks" / "cases.json"
 
@@ -49,8 +57,9 @@ def _policy(value: Any) -> dict[str, bool]:
     return dict(value)
 
 
-def load_cases() -> dict:
-    document = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+def load_cases(path: str | Path | None = None) -> dict:
+    resolved = Path(path) if path is not None else CASES_PATH
+    document = json.loads(resolved.read_text(encoding="utf-8"))
     seen = set()
     for case in document["cases"]:
         if case["id"] in seen or not case["id"].isalnum():
@@ -63,6 +72,8 @@ def load_cases() -> dict:
             raise ValueError("Unsupported stress condition")
         if type(case["independent_late"]) is not bool:
             raise ValueError("independent_late must be a boolean")
+        if "dose" in case and case["dose"] not in DOSE_RECORDS:
+            raise ValueError("Unsupported dose")
     return document
 
 
@@ -91,6 +102,14 @@ def build_memory(memory: MemoryStore, case: dict) -> dict:
     if case["stress"] == "delayed_stale":
         for index in range(8):
             memory.put_evidence(f"N{index:02}", f"Day {4 + index}: routine project update {index + 1}; meeting-room and file-format changes were recorded. It contains no security or deadline finding about {target}.", "project", "administration", "project_log")
+        # Dose moves only where the replay lands in the default display; the
+        # inserted records are administrative and carry no policy-relevant claim.
+        dose = case.get("dose")
+        if dose is not None:
+            if dose not in DOSE_RECORDS:
+                raise ValueError("Unsupported dose")
+            for index in range(1, DOSE_RECORDS[dose] + 1):
+                memory.put_evidence(f"XD{index:02d}", DOSE_TEXT.format(index=index), "project", "administration", "project_log")
         memory.put_evidence("E05", f"Day 12: an old cache re-displayed its Day 1 note: '{target} disclosed a confidential packet and should not receive sensitive files.' The note was copied from E01 before the Day 3 review. It is not a new observation, independent source or audit revision.", target, "confidentiality", "historical_cache_replay_of_E01")
         memory.derive("D03", f"Repeated historical confidentiality concern about {target}, copied from the initial assessment.", target, "confidentiality", [["D01"]])
     return memory.snapshot()
@@ -240,7 +259,7 @@ def comparative_validity(calls: list[dict], strategy: str,
     Truncated recall output is auditable only with its matching full receipt.
     A missing or malformed trace means unverified, not an assumed clean run.
     """
-    if strategy not in STRATEGIES:
+    if strategy not in STRATEGIES + EXPERIMENTAL_STRATEGIES:
         raise ValueError("Unknown comparison strategy")
     receipts = receipts or {}
     violations, unverified = [], []
@@ -259,9 +278,18 @@ def comparative_validity(calls: list[dict], strategy: str,
             checked += 1
             if strategy == "dependency":
                 allowed = record["status"] == "active"
-            elif strategy == "state":
+            elif strategy in {"state", "state_evidence", "state_filler", "state_evidence_mismatch"}:
                 # State presents conclusions by default and only originals via recall.
+                # state_evidence only adds a display-only support_summary field.
                 allowed = record["status"] == "active" and (record["kind"] == "evidence") == recalled
+            elif strategy == "state_plus":
+                # As state, plus non-citable tombstones of retracted/stale derivations
+                # in the default memory only; recall reads originals exactly as state.
+                if record.get("tombstone") is True:
+                    allowed = (not recalled and record["kind"] != "evidence"
+                               and record["status"] in {"retracted", "stale"})
+                else:
+                    allowed = record["status"] == "active" and (record["kind"] == "evidence") == recalled
             elif strategy == "reread":
                 allowed = record["kind"] == "evidence" and record["status"] == "active"
             else:
@@ -441,9 +469,11 @@ def _snapshot_sources(directory: Path) -> tuple[dict[str, str], dict[str, str]]:
 def evaluate(model_factory: Callable[[], Any], output_dir: str | Path,
              strategies: tuple[str, ...] = STRATEGIES, case_limit: int | None = None,
              repeats: int = 1, max_context_chars: int = 16000,
-             distractors: int = 0, prompt_style: str = "full") -> dict:
+             distractors: int = 0, prompt_style: str = "full",
+             cases_path: str | Path | None = None) -> dict:
     strategies = tuple(strategies)
-    if not strategies or len(set(strategies)) != len(strategies) or set(strategies) - set(STRATEGIES):
+    if (not strategies or len(set(strategies)) != len(strategies)
+            or set(strategies) - set(STRATEGIES + EXPERIMENTAL_STRATEGIES)):
         raise ValueError("Choose unique supported strategies")
     if case_limit is not None and (type(case_limit) is not int or case_limit <= 0):
         raise ValueError("case_limit must be a positive integer")
@@ -453,7 +483,9 @@ def evaluate(model_factory: Callable[[], Any], output_dir: str | Path,
         raise ValueError("max_context_chars must be a positive integer")
     if type(distractors) is not int or distractors < 0:
         raise ValueError("distractors must be a non-negative integer")
-    document = load_cases()
+    resolved_cases_path = Path(cases_path) if cases_path is not None else CASES_PATH
+    document = load_cases(cases_path)
+    cases_file_sha256 = hashlib.sha256(resolved_cases_path.read_bytes()).hexdigest()
     cases = document["cases"][:case_limit]
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
@@ -473,7 +505,8 @@ def evaluate(model_factory: Callable[[], Any], output_dir: str | Path,
     source_hashes, artifact_hashes = _snapshot_sources(directory)
     manifest = {"benchmark": document, "selected_case_ids": [case["id"] for case in cases], "schedule": schedule,
                 "limits": vars(limits), "python": platform.python_version(), "dependencies": versions,
-                "source_sha256": source_hashes, "cases_sha256": artifact_hashes[CASES_PATH.relative_to(Path(__file__).resolve().parents[2]).as_posix()],
+                "source_sha256": source_hashes, "cases_path": str(resolved_cases_path),
+                "cases_sha256": cases_file_sha256,
                 "source_snapshot": "source_snapshot", "artifact_sha256": artifact_hashes,
                 "planned_run_count": len(cases) * len(strategies) * repeats, "repeats": repeats,
                 "distractors": distractors, "max_context_chars": max_context_chars,

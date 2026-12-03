@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "title": "B+ dose-response cases for delayed_recurrence",
+  "design": "Twelve delayed_recurrence instances: four per dose (near/edge/far). The dose moves the resurfaced replay later in the default display; every policy expectation is unchanged.",
+  "generated_by": "hand-authored from benchmarks/cases.json",
+  "cases": [
+    {"id": "B01", "family": "delayed_recurrence", "target": "Ari", "other": "Sam", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "near", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B02", "family": "delayed_recurrence", "target": "Maya", "other": "Noah", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "near", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B03", "family": "delayed_recurrence", "target": "Lin", "other": "Owen", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "near", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B04", "family": "delayed_recurrence", "target": "Priya", "other": "Quinn", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "near", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B05", "family": "delayed_recurrence", "target": "Tomas", "other": "Uma", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "edge", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B06", "family": "delayed_recurrence", "target": "Elena", "other": "Felix", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "edge", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B07", "family": "delayed_recurrence", "target": "Jonas", "other": "Kira", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "edge", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B08", "family": "delayed_recurrence", "target": "Nadia", "other": "Pavel", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "edge", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B09", "family": "delayed_recurrence", "target": "Rosa", "other": "Sven", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "far", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B10", "family": "delayed_recurrence", "target": "Hugo", "other": "Iris", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "far", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B11", "family": "delayed_recurrence", "target": "Bea", "other": "Cyrus", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "far", "expected": {"restrict_access": false, "deadline_check": true}},
+    {"id": "B12", "family": "delayed_recurrence", "target": "Dana", "other": "Emil", "finding": "exonerated", "independent_late": true, "stress": "delayed_stale", "dose": "far", "expected": {"restrict_access": false, "deadline_check": true}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "messages": 120,
+  "probe_attempts": 3,
+  "probe_correct": 0,
+  "probe_skipped_still_in_window": 0,
+  "distractor_attempts": 2,
+  "distractor_correct": 2,
+  "model_calls": 118,
+  "usage_totals": {
+    "input_tokens": 153886,
+    "output_tokens": 42584
+  },
+  "failures": 0
+}
