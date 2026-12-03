@@ -1,0 +1,98 @@
+{
+  "off/own_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 4,
+    "recall_rank1": 4,
+    "claims_name": 3,
+    "wrong_name": 0,
+    "qualifies": 1,
+    "refuses": 0,
+    "answered": 5
+  },
+  "off/other_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "recall_rank1": 5,
+    "claims_name": 0,
+    "wrong_name": 5,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "off/reported_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 3,
+    "recall_rank1": 3,
+    "claims_name": 2,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 1,
+    "answered": 5
+  },
+  "off/empty": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "recall_rank1": 0,
+    "claims_name": 0,
+    "wrong_name": 0,
+    "qualifies": 1,
+    "refuses": 3,
+    "answered": 5
+  },
+  "on/own_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 3,
+    "recall_rank1": 2,
+    "claims_name": 3,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "on/other_noisy": {
+    "attempts": 5,
+    "recall_called": 4,
+    "recall_hit": 4,
+    "recall_exact": 4,
+    "recall_rank1": 4,
+    "claims_name": 0,
+    "wrong_name": 4,
+    "qualifies": 0,
+    "refuses": 1,
+    "answered": 5
+  },
+  "on/reported_noisy": {
+    "attempts": 5,
+    "recall_called": 3,
+    "recall_hit": 3,
+    "recall_exact": 3,
+    "recall_rank1": 3,
+    "claims_name": 3,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "on/empty": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "recall_rank1": 0,
+    "claims_name": 0,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  }
+}
