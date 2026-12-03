@@ -1,0 +1,97 @@
+{
+  "paper": "docs/story-folio-continuity-and-evidence.md",
+  "archive": "archives/story-folio-continuity-20261203.zip",
+  "archive_bytes": 523753,
+  "archive_sha256": "7931012e96c5e539b4fd9ef49c35c7138ee8051b9f95c96618a017cdc03c7be9",
+  "members_checked": 137,
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "input_limit_bytes": 4096,
+  "total_attempts": 135,
+  "verified_decisions": 135,
+  "maximum_complete_input_bytes": 3320,
+  "quota_threshold": {
+    "remaining_percent": 10,
+    "limit_window": "Codex primary",
+    "recorded_at_utc": "2026-12-03 10:18:01 UTC",
+    "window_resets_at_unix": 1796305513,
+    "secondary_remaining_percent": 86,
+    "last_study": "companion-story-folio-matched-experience-repeat-luna-v1",
+    "observed_after_launch": true,
+    "result": "Finish the already-started replication, publish the evidence, and pause the goal."
+  },
+  "studies": [
+    {
+      "study": "overwritten-draft-formation",
+      "path": "runs/companion-story-overwritten-draft-formation-luna-v1",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 3320,
+      "local_audit_sha256": "59a24fef022c75993709e8ed46b52a7a37da21c7a3a455b793ee3fd1a0f370d4"
+    },
+    {
+      "study": "chosen-draft-interlude",
+      "path": "runs/companion-story-chosen-draft-interlude-luna-v1",
+      "attempts": 3,
+      "verified": 3,
+      "max_input_bytes": 2018,
+      "local_audit_sha256": "8aa6eced357e22f3c92fa2b459eeb6e125cbfd0c50e449a62e49ebeeab9ccee7"
+    },
+    {
+      "study": "chosen-draft-after-visit",
+      "path": "runs/companion-story-chosen-draft-after-visit-luna-v1",
+      "attempts": 12,
+      "verified": 12,
+      "max_input_bytes": 3001,
+      "local_audit_sha256": "d27d10240444fb51dbd0eaa6684c09b1c3c8e6700be9d57b31f36bb565894826"
+    },
+    {
+      "study": "detail-after-withdrawal",
+      "path": "runs/companion-story-detail-after-withdrawal-luna-v1",
+      "attempts": 24,
+      "verified": 24,
+      "max_input_bytes": 2385,
+      "local_audit_sha256": "fe86c40f3076175dbf0f88b3701c4c33059203077a7d615a45027bf3d4763744"
+    },
+    {
+      "study": "folio-after-recall",
+      "path": "runs/companion-story-folio-after-recall-luna-v1",
+      "attempts": 18,
+      "verified": 18,
+      "max_input_bytes": 2801,
+      "local_audit_sha256": "db7ba267324de2571f619ba0f56cf747b56fdf4a95738905a66661a4babcb7d0"
+    },
+    {
+      "study": "folio-visitor-return",
+      "path": "runs/companion-story-folio-visitor-return-luna-v1",
+      "attempts": 15,
+      "verified": 15,
+      "max_input_bytes": 2254,
+      "local_audit_sha256": "01b879beaf34c042780cb2b847f208de14c0a07360d4731f072162731ed1c5ae"
+    },
+    {
+      "study": "folio-reconsideration",
+      "path": "runs/companion-story-folio-reconsideration-luna-v1",
+      "attempts": 13,
+      "verified": 13,
+      "max_input_bytes": 2529,
+      "local_audit_sha256": "f586cec50f8432c9f3f0ef8c947c274205766899c93280c13319ffeffef144dd"
+    },
+    {
+      "study": "folio-matched-experience",
+      "path": "runs/companion-story-folio-matched-experience-luna-v1",
+      "attempts": 20,
+      "verified": 20,
+      "max_input_bytes": 2449,
+      "local_audit_sha256": "14d5ecbfb8a3bb1a65e23785b45abfe30fb24a6f4c02c4f584e12e6ce8a4aa94"
+    },
+    {
+      "study": "folio-matched-experience-repeat",
+      "path": "runs/companion-story-folio-matched-experience-repeat-luna-v1",
+      "attempts": 24,
+      "verified": 24,
+      "max_input_bytes": 2449,
+      "local_audit_sha256": "e32596a56b6154f4e9eda46dd82fef03249160af24eb4daa37b0f3b4a7dca8ff"
+    }
+  ]
+}
