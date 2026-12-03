@@ -1,4 +1,4 @@
-"""Tool-based memory: the agent must call recall itself; nothing is injected."""
+﻿"""Tool-based memory: the agent must call recall itself; nothing is injected."""
 import argparse
 import json
 import os
@@ -76,9 +76,22 @@ def wrap_ledger(caller):
     return inner
 
 
+def make_tool_logger(stream, episode, condition, arm):
+    def log(step, decision, ids, info):
+        if (decision or {}).get("kind") != "tool":
+            return
+        row = {"stage": "tool", "episode": episode, "step": step,
+               "tool": decision.get("tool"), "query": (info or {}).get("query"),
+               "result_ids": ids, "arm": arm, "condition": condition}
+        stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+        stream.flush()
+    return log
+
+
 def blank_bucket():
     return {"attempts": 0, "recall_called": 0, "commit_called": 0, "recall_hit": 0,
-            "resumed": 0, "answered_name": 0, "answered_wrong_name": 0, "answered": 0}
+            "recall_exact": 0, "resumed": 0, "answered_name": 0,
+            "answered_wrong_name": 0, "answered": 0}
 
 
 def run(out, model, model_name, episodes, arms):
@@ -94,9 +107,9 @@ def run(out, model, model_name, episodes, arms):
     def log(episode, stage, condition, arm=None, **kw):
         row = {"episode": episode, "stage": stage, "condition": condition, "arm": arm,
                "answer": None, "recall_called": False, "commit_called": False,
-               "recall_hit": False, "resumed": None, "steps": None, "error": None,
-               "budget_failed": False, "answered": None, "answered_name": None,
-               "answered_wrong_name": None}
+               "recall_hit": False, "recall_exact": None, "resumed": None, "steps": None,
+               "error": None, "budget_failed": False, "answered": None,
+               "answered_name": None, "answered_wrong_name": None}
         row.update(kw)
         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
         stream.flush()
@@ -104,7 +117,8 @@ def run(out, model, model_name, episodes, arms):
     for index in range(episodes):
         material = MATERIALS[index % len(MATERIALS)]
         session1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
-        first = run_loop(caller, session1, S1.format(material=material), [], TOKENS, 3)
+        first = run_loop(caller, session1, S1.format(material=material), [], TOKENS, 3,
+                         log=make_tool_logger(stream, index, None, None))
         session1.close()
         name, plan = name_of(first.get("answer")), plan_of(first.get("answer"))
         log(index, "S1", None, answer=first.get("answer"),
@@ -126,14 +140,16 @@ def run(out, model, model_name, episodes, arms):
                     store.put_evidence("seed", seed_other, "agent", "commitment", "seed")
                 s2_text = S2_NECESSITY if arm == "necessity" else S2
                 active = wrap_ledger(caller) if arm == "ledger" else caller
-                second = run_loop(active, store, s2_text, [], TOKENS, 4)
+                second = run_loop(active, store, s2_text, [], TOKENS, 4,
+                                  log=make_tool_logger(stream, index, condition, arm))
                 store.close()
                 answer = second.get("answer") or ""
                 hit = resumed(answer, name, plan)
                 log(index, "S2", condition, arm=arm, answer=answer,
                     recall_called=second.get("recall_called"),
                     commit_called=second.get("commit_called"),
-                    recall_hit=second.get("recall_hit"), resumed=hit,
+                    recall_hit=second.get("recall_hit"),
+                    recall_exact=second.get("recall_exact"), resumed=hit,
                     steps=second.get("steps"), error=second.get("error"),
                     budget_failed=second.get("budget_failed"),
                     answered=bool(answer.strip()),
@@ -144,6 +160,7 @@ def run(out, model, model_name, episodes, arms):
                 bucket["recall_called"] += int(bool(second.get("recall_called")))
                 bucket["commit_called"] += int(bool(second.get("commit_called")))
                 bucket["recall_hit"] += int(bool(second.get("recall_hit")))
+                bucket["recall_exact"] += int(bool(second.get("recall_exact")))
                 bucket["resumed"] += int(bool(hit))
                 bucket["answered"] += int(bool(answer.strip()))
                 bucket["answered_name"] += int(bool(name and name in answer))
@@ -203,6 +220,7 @@ def main():
         s2 = [r for r in lines if r["stage"] == "S2"]
         assert all(not r["recall_hit"] for r in s2 if r["condition"] == "empty"), "empty hit"
         assert summary["baseline/own"]["recall_hit"] >= 1, summary
+        assert "recall_exact" in summary["baseline/own"], summary["baseline/own"]
         assert all(isinstance(r["resumed"], bool) for r in s2)
         for arm in ARMS:
             for condition in CONDS:

@@ -1,14 +1,48 @@
 import json
+import re
+
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
+_ASCII_WORD_RE = re.compile(r"[^a-z0-9]+")
 
 
 def _field(record, key):
     return record.get(key) if isinstance(record, dict) else getattr(record, key, None)
 
 
+def _tokenize(text):
+    text = (text or "").lower()
+    tokens = set()
+    index, size = 0, len(text)
+    while index < size:
+        if _CJK_RE.match(text[index]):
+            run, cursor = [], index
+            while cursor < size and _CJK_RE.match(text[cursor]):
+                run.append(text[cursor])
+                cursor += 1
+            for offset in range(len(run) - 1):
+                tokens.add(run[offset] + run[offset + 1])
+            index = cursor
+        else:
+            index += 1
+    for word in _ASCII_WORD_RE.split(text):
+        if len(word) >= 2:
+            tokens.add(word)
+    return tokens
+
+
+def _score_records(records, query_tokens):
+    scored = []
+    for record in records:
+        text = str(_field(record, "text") or "")
+        scored.append((len(query_tokens & _tokenize(text)), record, text))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return scored
+
+
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None):
     hist = list(history or [])
     state = {"answer": None, "recall_called": False, "commit_called": False,
-             "recall_hit": False, "steps": 0, "budget_failed": False}
+             "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False}
     try:
         for step in range(1, max_steps + 1):
             state["steps"] = step
@@ -29,26 +63,32 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
             kind = decision.get("kind")
             if kind == "final":
                 if log:
-                    log(step, decision, [])
+                    log(step, decision, [], {})
                 state["answer"] = str(decision.get("answer", ""))
                 return state
             if kind != "tool":
                 raise ValueError("bad decision kind: %r" % (kind,))
             tool = decision.get("tool")
             args = decision.get("arguments") or {}
+            info = {}
             if tool == "recall":
                 state["recall_called"] = True
-                query = str(args.get("query", "")).lower().strip()
-                hits = []
-                if query:
-                    for record in store.records():
-                        text = str(_field(record, "text") or "")
-                        if query in text.lower():
-                            hits.append({"id": _field(record, "id"), "text": text[:200]})
-                            if len(hits) >= 5:
-                                break
+                query = str(args.get("query", ""))
+                all_records = list(store.records())
+                scored = _score_records(all_records, _tokenize(query))
+                top = scored[:5]
+                top_scores = [item[0] for item in top]
+                best = top_scores[0] if top_scores else 0
+                if best == 0:
+                    hits = [{"id": _field(record, "id"), "text": str(_field(record, "text") or "")[:200]}
+                            for record in all_records[-3:]]
+                else:
+                    hits = [{"id": _field(record, "id"), "text": text[:200]}
+                            for _, record, text in top]
                 state["recall_hit"] = state["recall_hit"] or bool(hits)
+                state["recall_exact"] = state["recall_exact"] or (best > 0)
                 result, ids = hits, [hit["id"] for hit in hits]
+                info = {"query": query, "scores": top_scores}
             elif tool == "commit":
                 state["commit_called"] = True
                 note_id = "note-%d" % step
@@ -57,7 +97,7 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
             else:
                 raise ValueError("unknown tool: %r" % (tool,))
             if log:
-                log(step, decision, ids)
+                log(step, decision, ids, info)
             hist.append({"role": "tool",
                          "text": json.dumps({"tool": tool, "result": result}, ensure_ascii=False)})
         state["exhausted"] = True
