@@ -1,9 +1,11 @@
-import json
+﻿import json
 import re
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
 _ASCII_WORD_RE = re.compile(r"[^a-z0-9]+")
 _PROVENANCE_PREFIX = "（别人说的，不是你自己的记录）"
+_TAG_PREFIX = "[来源: %s] "
+PROVENANCE_STYLES = ("sentence", "tag")
 
 
 def _field(record, key):
@@ -40,8 +42,16 @@ def _score_records(records, query_tokens):
     return scored
 
 
+def _provenance_prefix(source, style):
+    if style == "tag":
+        return _TAG_PREFIX % (source if source is not None else "unknown")
+    return _PROVENANCE_PREFIX
+
+
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
-             strip_provenance=False, enforce_provenance=False):
+             strip_provenance=False, enforce_provenance=False, provenance_style="sentence"):
+    if provenance_style not in PROVENANCE_STYLES:
+        raise ValueError("bad provenance_style: %r" % (provenance_style,))
     hist = list(history or [])
     state = {"answer": None, "recall_called": False, "commit_called": False,
              "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False}
@@ -92,10 +102,8 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                         item["provenance"] = source
                     if enforce_provenance:
                         if source is not None and source != "self":
-                            item["text"] = _PROVENANCE_PREFIX + item["text"]
-                            item["citable"] = False
-                        else:
-                            item["citable"] = True
+                            item["text"] = _provenance_prefix(source, provenance_style) + item["text"]
+                        item["citable"] = (source is None or source == "self")
                     hits.append(item)
                 state["recall_hit"] = state["recall_hit"] or bool(hits)
                 state["recall_exact"] = state["recall_exact"] or (best > 0)
