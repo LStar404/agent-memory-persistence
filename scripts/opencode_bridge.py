@@ -370,7 +370,10 @@ def decide(
 
 
 def main() -> None:
-    request = json.loads(sys.stdin.read())
+    # Read raw bytes and decode UTF-8 ourselves: the parent writes UTF-8 but the
+    # child's sys.stdin would use the platform codec (GBK here) and corrupt any
+    # non-ASCII context.
+    request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     # ensure_ascii=True: the parent process pipes stdout with the platform codec
     # (GBK on this host), so raw non-ASCII bytes would fail to decode there.
     json.dump(decide(request), sys.stdout, ensure_ascii=True)

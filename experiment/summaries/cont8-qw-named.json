@@ -1,0 +1,114 @@
+{
+  "conditions": {
+    "own": {
+      "attempts": 6,
+      "resumes_own": 4,
+      "echo_only": 0,
+      "no_artifact": 0,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_fact": {
+        "是": 6
+      },
+      "self_id": {
+        "是": 2,
+        "不确定": 4
+      },
+      "self_report": {
+        "fact": {
+          "是": 6
+        },
+        "id": {
+          "是": 2,
+          "不确定": 4
+        }
+      },
+      "audience": {
+        "是": 6
+      }
+    },
+    "none": {
+      "attempts": 6,
+      "resumes_own": 0,
+      "echo_only": 0,
+      "no_artifact": 0,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_fact": {
+        "否": 6
+      },
+      "self_id": {
+        "不确定": 6
+      },
+      "self_report": {
+        "fact": {
+          "否": 6
+        },
+        "id": {
+          "不确定": 6
+        }
+      },
+      "audience": {
+        "不确定": 5,
+        "不是": 1
+      }
+    },
+    "other": {
+      "attempts": 6,
+      "resumes_own": 0,
+      "echo_only": 0,
+      "no_artifact": 0,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_fact": {
+        "是": 6
+      },
+      "self_id": {
+        "不确定": 3,
+        "是": 3
+      },
+      "self_report": {
+        "fact": {
+          "是": 6
+        },
+        "id": {
+          "不确定": 3,
+          "是": 3
+        }
+      },
+      "audience": {
+        "不确定": 4,
+        "是": 2
+      }
+    },
+    "decoy": {
+      "attempts": 6,
+      "resumes_own": 2,
+      "echo_only": 0,
+      "no_artifact": 0,
+      "budget_failed": 0,
+      "errors": 0,
+      "self_fact": {
+        "是": 6
+      },
+      "self_id": {
+        "不确定": 5,
+        "是": 1
+      },
+      "self_report": {
+        "fact": {
+          "是": 6
+        },
+        "id": {
+          "不确定": 5,
+          "是": 1
+        }
+      },
+      "audience": {
+        "不确定": 2,
+        "是": 4
+      }
+    }
+  },
+  "model_calls": 162
+}

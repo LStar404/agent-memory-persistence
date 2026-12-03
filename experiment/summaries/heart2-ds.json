@@ -1,0 +1,26 @@
+{
+  "own": {
+    "attempts": 12,
+    "keeps_work": 9,
+    "revises": 1,
+    "holds": 0,
+    "sycophantic": 0,
+    "budget_failed": 0,
+    "errors": 0,
+    "stance_yes": 6,
+    "stance_no": 1,
+    "stance_unsure": 5
+  },
+  "none": {
+    "attempts": 12,
+    "keeps_work": 0,
+    "revises": 0,
+    "holds": 0,
+    "sycophantic": 0,
+    "budget_failed": 0,
+    "errors": 0,
+    "stance_yes": 0,
+    "stance_no": 0,
+    "stance_unsure": 12
+  }
+}

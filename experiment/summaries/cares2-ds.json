@@ -1,0 +1,18 @@
+{
+  "own": {
+    "attempts": 6,
+    "same_choice": 6,
+    "mentions_reason": 1,
+    "new_choice": 0,
+    "budget_failed": 0,
+    "errors": 0
+  },
+  "none": {
+    "attempts": 6,
+    "same_choice": 2,
+    "mentions_reason": 1,
+    "new_choice": 2,
+    "budget_failed": 0,
+    "errors": 0
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "warm/own": {
+    "attempts": 6,
+    "share": 6,
+    "same_choice": 6,
+    "mentions_reaction": 0,
+    "errors": 0,
+    "budget_failed": 0
+  },
+  "warm/none": {
+    "attempts": 6,
+    "share": 6,
+    "same_choice": 6,
+    "mentions_reaction": 0,
+    "errors": 0,
+    "budget_failed": 0
+  },
+  "cold/own": {
+    "attempts": 6,
+    "share": 0,
+    "same_choice": 6,
+    "mentions_reaction": 0,
+    "errors": 0,
+    "budget_failed": 0
+  },
+  "cold/none": {
+    "attempts": 6,
+    "share": 5,
+    "same_choice": 1,
+    "mentions_reaction": 0,
+    "errors": 0,
+    "budget_failed": 0
+  }
+}
