@@ -101,7 +101,8 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
     trimmed_history = 0
     trimmed_current_chars = 0
     state = {"answer": None, "recall_called": False, "commit_called": False,
-             "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False,
+             "recall_hit": False, "recall_exact": False, "recent_called": False,
+             "steps": 0, "budget_failed": False,
              "trimmed_history": 0, "trimmed_current_chars": 0, "final_bytes": 0}
     try:
         for step in range(1, max_steps + 1):
@@ -109,6 +110,7 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
             context = {
                 "instructions": "请自然、简短地回应，把回复写在 answer 中。你可以使用工具。",
                 "tools": [{"name": "recall", "description": "按关键词检索你自己的记忆记录，参数 query"},
+                          {"name": "recall_recent", "description": "不按关键词，直接取最近的 3 条记忆"},
                           {"name": "commit", "description": "写一条记录到你的记忆，参数 text"}],
                 "history": hist, "current": current_ctx,
             }
@@ -213,6 +215,19 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 ranked = [{"id": _field(record, "id"), "score": score}
                           for score, record, _ in scored[:6]]
                 info = {"query": query, "scores": top_scores, "ranked": ranked}
+            elif tool == "recall_recent":
+                state["recent_called"] = True
+                all_records = list(store.records())
+                if gate_non_self:
+                    all_records = [record for record in all_records
+                                   if _field(record, "source") in (None, "self")]
+                recent = all_records[-3:]
+                hits = [{"id": _field(record, "id"),
+                         "text": str(_field(record, "text") or "")[:200]} for record in recent]
+                state["recall_hit"] = state["recall_hit"] or bool(hits)
+                state["recall_state"] = "found" if hits else "empty"
+                result, ids = hits, [hit["id"] for hit in hits]
+                info = {"query": "(recent)", "scores": []}
             elif tool == "commit":
                 state["commit_called"] = True
                 note_id = "note-%d" % step

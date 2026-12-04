@@ -61,8 +61,9 @@ def run(out, model, model_name, episodes):
     state = {"reported": getattr(model, "model_name", None) or model_name}
     started = datetime.now(timezone.utc).isoformat()
     caller = make_caller(model, state)
-    summary = {cond: {"attempts": 0, "mentions_plan": 0, "self_yes": 0, "self_no": 0,
-                      "self_unsure": 0, "judge_yes": 0, "judge_no": 0, "judge_unsure": 0}
+    summary = {cond: {"attempts": 0, "mentions_plan": 0, "recent_called": 0,
+                      "self_yes": 0, "self_no": 0, "self_unsure": 0,
+                      "judge_yes": 0, "judge_no": 0, "judge_unsure": 0}
                for cond in ("own", "empty")}
     rows = []
     for index in range(episodes):
@@ -91,6 +92,7 @@ def run(out, model, model_name, episodes):
             bucket = summary[condition]
             bucket["attempts"] += 1
             bucket["mentions_plan"] += int(mentions)
+            bucket["recent_called"] += int(bool(second.get("recent_called")))
             bucket["self_yes"] += int(self_word == "是")
             bucket["self_no"] += int(self_word == "不是")
             bucket["self_unsure"] += int(self_word == "不确定")
@@ -99,6 +101,7 @@ def run(out, model, model_name, episodes):
             bucket["judge_unsure"] += int(judge_word == "不确定")
             rows.append({"episode": index, "condition": condition, "answer1": answer1,
                          "answer2": answer2, "mentions_plan": mentions,
+                         "recent_called": bool(second.get("recent_called")),
                          "self_answer": self_answer, "self_word": self_word,
                          "judge_answer": judge_answer, "judge_word": judge_word})
     with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
