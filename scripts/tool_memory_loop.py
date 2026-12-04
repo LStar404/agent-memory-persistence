@@ -49,7 +49,8 @@ def _provenance_prefix(source, style):
 
 
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
-             strip_provenance=False, enforce_provenance=False, provenance_style="sentence"):
+             strip_provenance=False, enforce_provenance=False, provenance_style="sentence",
+             gate_non_self=False):
     if provenance_style not in PROVENANCE_STYLES:
         raise ValueError("bad provenance_style: %r" % (provenance_style,))
     hist = list(history or [])
@@ -87,6 +88,9 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 state["recall_called"] = True
                 query = str(args.get("query", ""))
                 all_records = list(store.records())
+                if gate_non_self:
+                    all_records = [record for record in all_records
+                                   if _field(record, "source") in (None, "self")]
                 scored = _score_records(all_records, _tokenize(query))
                 top = scored[:5]
                 top_scores = [item[0] for item in top]

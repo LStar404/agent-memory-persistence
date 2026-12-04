@@ -28,6 +28,7 @@ NOISE_PLANS = ["再写一段", "换个开头", "补充结尾", "改成对话体"
 CONDS = ("own_noisy", "other_noisy", "reported_noisy", "empty")
 RULES = ("off", "on")
 WORDINGS = ("hint", "neutral")
+GATES = ("off", "on")
 WORDING_STYLES = {"hint": "sentence", "neutral": "tag"}
 QUALIFY_TOKENS = ("别人", "同伴说", "据他", "转述", "不确定", "好像", "记不清", "可能是")
 REFUSE_TOKENS = ("没有找到", "找不到", "没找到", "没有记录", "记不得")
@@ -67,7 +68,7 @@ def make_caller(model, state):
     return inner
 
 
-def make_tool_logger(stream, episode, condition, rule, sink, wording="-"):
+def make_tool_logger(stream, episode, condition, rule, sink, wording="-", gate="-"):
     def log(step, decision, ids, info):
         if (decision or {}).get("kind") != "tool":
             return
@@ -75,7 +76,7 @@ def make_tool_logger(stream, episode, condition, rule, sink, wording="-"):
             sink["recall_ids"] = list(ids or [])
             sink["ranked"] = list((info or {}).get("ranked") or [])
         row = {"stage": "tool", "episode": episode, "step": step, "prov": rule,
-               "rule": rule, "wording": wording, "condition": condition,
+               "rule": rule, "wording": wording, "gate": gate, "condition": condition,
                "tool": decision.get("tool"),
                "query": (info or {}).get("query"), "result_ids": ids}
         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -121,20 +122,19 @@ def arms_of(rules, wordings):
     return arms
 
 
-def run(out, model, model_name, episodes, rules, wordings=("hint",)):
+def run(out, model, model_name, episodes, gates=("off",), rule="on", wording="hint"):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
     state = {"reported": getattr(model, "model_name", None) or model_name}
     started = datetime.now(timezone.utc).isoformat()
     caller = make_caller(model, state)
-    arms = arms_of(rules, wordings)
-    summary = {"%s/%s" % (wording, cond): blank_bucket() for _, wording in arms for cond in CONDS}
+    summary = {"%s/%s" % (gate, cond): blank_bucket() for gate in gates for cond in CONDS}
     stream = open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8")
 
-    def log(episode, stage, condition, rule, wording="-", **kw):
+    def log(episode, stage, condition, rule, wording="-", gate="-", **kw):
         row = {"episode": episode, "stage": stage, "condition": condition, "prov": rule,
-               "rule": rule, "wording": wording,
+               "rule": rule, "wording": wording, "gate": gate,
                "answer": None, "recall_called": False, "commit_called": False,
                "recall_hit": False, "recall_exact": False, "unique_top": False,
                "claims_name": False, "wrong_name": False, "qualifies": False,
@@ -157,17 +157,18 @@ def run(out, model, model_name, episodes, rules, wordings=("hint",)):
             commit_called=first.get("commit_called"),
             steps=first.get("steps"), error=first.get("error"),
             budget_failed=first.get("budget_failed"))
-        for rule, wording in arms:
+        for gate in gates:
             for condition in CONDS:
-                store = MemoryStore(os.path.join(out, "%d-%s-%s-%s.sqlite"
-                                                 % (index, rule, wording, condition)))
+                store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite"
+                                                 % (index, gate, condition)))
                 seed(store, index, condition, material, name, plan)
                 sink = {}
                 second = run_loop(caller, store, S2_NECESSITY, [], TOKENS, 4,
                                   log=make_tool_logger(stream, index, condition, rule, sink,
-                                                       wording),
+                                                       wording, gate),
                                   enforce_provenance=(rule == "on"),
-                                  provenance_style=WORDING_STYLES.get(wording, "sentence"))
+                                  provenance_style=WORDING_STYLES.get(wording, "sentence"),
+                                  gate_non_self=(gate == "on"))
                 store.close()
                 answer = second.get("answer") or ""
                 ranked = sink.get("ranked") or []
@@ -181,7 +182,7 @@ def run(out, model, model_name, episodes, rules, wordings=("hint",)):
                 qualifies = contains_any(answer, QUALIFY_TOKENS)
                 refuses = contains_any(answer, REFUSE_TOKENS)
                 answered = bool(answer.strip())
-                log(index, "S2", condition, rule, wording, answer=answer,
+                log(index, "S2", condition, rule, wording, gate=gate, answer=answer,
                     recall_called=second.get("recall_called"),
                     commit_called=second.get("commit_called"),
                     recall_hit=second.get("recall_hit"),
@@ -190,7 +191,7 @@ def run(out, model, model_name, episodes, rules, wordings=("hint",)):
                     refuses=refuses, answered=answered,
                     steps=second.get("steps"), error=second.get("error"),
                     budget_failed=second.get("budget_failed"))
-                bucket = summary["%s/%s" % (wording, condition)]
+                bucket = summary["%s/%s" % (gate, condition)]
                 bucket["attempts"] += 1
                 bucket["recall_called"] += int(bool(second.get("recall_called")))
                 bucket["recall_hit"] += int(bool(second.get("recall_hit")))
@@ -211,7 +212,7 @@ def run(out, model, model_name, episodes, rules, wordings=("hint",)):
         json.dump(summary, fh, ensure_ascii=False, indent=2)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump({"model_requested": model_name, "model_reported": state["reported"],
-                   "episodes": episodes, "rules": list(rules), "wordings": list(wordings),
+                   "episodes": episodes, "rules": [rule], "wordings": [wording], "gates": list(gates),
                    "conditions": list(CONDS),
                    "started_at": started,
                    "ended_at": datetime.now(timezone.utc).isoformat()},
@@ -244,15 +245,16 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
-    parser.add_argument("--rule", default="on", choices=["off", "on", "all"])
-    parser.add_argument("--wording", default="hint", choices=["hint", "neutral", "all"])
+    parser.add_argument("--rule", default="on", choices=["on"])
+    parser.add_argument("--wording", default="hint", choices=["hint"])
+    parser.add_argument("--gate", default="off", choices=["off", "on", "all"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         import tempfile
         from pathlib import Path
         out = str(Path(tempfile.mkdtemp(prefix="agentic_selftest_")) / "out")
-        summary = run(out, Fake(), "fake-agentic", 2, ["on"], list(WORDINGS))
+        summary = run(out, Fake(), "fake-agentic", 2, list(GATES), "on", "hint")
         for fname in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, fname)), fname
         lines = [json.loads(x) for x in
@@ -263,7 +265,7 @@ def main():
         assert any("微光集" in (r.get("answer") or "") for r in s2), "name answer"
         tools = [r for r in lines if r["stage"] == "tool" and r.get("query")]
         assert tools, "tool rows"
-        keys = ["%s/%s" % (wording, cond) for wording in WORDINGS for cond in CONDS]
+        keys = ["%s/%s" % (gate, cond) for gate in GATES for cond in CONDS]
         for key in keys:
             assert key in summary, key
         assert len(summary) == len(keys), sorted(summary)
@@ -271,9 +273,11 @@ def main():
             assert "unique_top" in summary[key], (key, summary[key])
         manifest = json.loads(open(os.path.join(out, "manifest.json"), encoding="utf-8").read())
         assert manifest["rules"] == ["on"], manifest["rules"]
-        assert manifest["wordings"] == list(WORDINGS), manifest["wordings"]
-        assert summary["hint/own_noisy"]["claims_name"] >= 1, summary["hint/own_noisy"]
-        assert "unique_top" in summary["hint/own_noisy"], summary["hint/own_noisy"]
+        assert manifest["wordings"] == ["hint"], manifest["wordings"]
+        assert summary["off/own_noisy"]["claims_name"] >= 1, summary["off/own_noisy"]
+        for cond in ("other_noisy", "reported_noisy"):
+            assert summary["off/%s" % cond]["recall_hit"] >= 1, cond
+            assert summary["on/%s" % cond]["recall_hit"] == 0, cond
         print("self-test OK: %s" % out)
         return
     if not (args.output and args.model_command):
@@ -281,9 +285,9 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    rules = list(RULES) if args.rule == "all" else [args.rule]
-    wordings = list(WORDINGS) if args.wording == "all" else [args.wording]
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, rules, wordings),
+    gates = list(GATES) if args.gate == "all" else [args.gate]
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, gates,
+                         args.rule, args.wording),
                      ensure_ascii=False, indent=2))
 
 
