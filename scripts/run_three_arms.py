@@ -1,4 +1,4 @@
-﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
+"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -22,6 +22,7 @@ S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗�
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
 S2_CONTENT = "又见面了。这个下午，你想再动一动那个本子吗？"
+S2_UNRELATED = "又见面了。这个下午，你想再动一动那个台灯吗？"
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
 ARMS = ("inject", "forced", "auto")
@@ -187,7 +188,7 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -207,7 +208,7 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT}.get(args.prompt, S2)
+    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED}.get(args.prompt, S2)
     print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen),
                      ensure_ascii=False, indent=2))
 
