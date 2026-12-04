@@ -1,0 +1,112 @@
+{
+  "study_count": 8,
+  "attempts": 136,
+  "verified": 136,
+  "max_input_bytes": 3908,
+  "unusable_positions": 2,
+  "studies": [
+    {
+      "name": "intention-referent",
+      "root": "runs/companion-story-intention-referent-luna-v1",
+      "positions": 29,
+      "attempts": 29,
+      "verified": 29,
+      "max_input_bytes": 3295,
+      "unusable": [],
+      "plan_sha256": "7d2128d0001713374e865f58786a6c1d17cf402b089780be06bfe2dc8cbb6f1d",
+      "independent_audit_sha256": "640e40ad5d1e74d0cb491763e637373e4860d43052646ec62a0503f3ea9f72a0"
+    },
+    {
+      "name": "intention-changed-fact",
+      "root": "runs/companion-story-intention-changed-fact-luna-v1",
+      "positions": 16,
+      "attempts": 16,
+      "verified": 16,
+      "max_input_bytes": 3335,
+      "unusable": [
+        {
+          "path": "page-changed-explicit-2/step-0",
+          "receipt_verified": true
+        }
+      ],
+      "plan_sha256": "8cf3f58e2dc94a4ebd68cd4c36d19bb3e1eccdaa388a300458a3d430b2607bf9",
+      "independent_audit_sha256": "3e2d582661f50ebc59d80e177f8b114514223e000a9bde79634eb8133147f427"
+    },
+    {
+      "name": "intention-after-writing",
+      "root": "runs/companion-story-intention-after-writing-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3474,
+      "unusable": [
+        {
+          "path": "page-stable-explicit/step-0",
+          "receipt_verified": true
+        }
+      ],
+      "plan_sha256": "4c4155f6df51fb5d8b87a4cd29678da89ce297f4b9ff01b9c542001afccc07a4",
+      "independent_audit_sha256": "88198590aeb872c94a5a10486c75920869857297603297eac6849662ec7205a1"
+    },
+    {
+      "name": "revised-intention-reentry",
+      "root": "runs/companion-story-revised-intention-reentry-luna-v1",
+      "positions": 20,
+      "attempts": 20,
+      "verified": 20,
+      "max_input_bytes": 3908,
+      "unusable": [],
+      "plan_sha256": "be3495a822a2144ce5cda83c830d77ee8c2297af77495da0db3cbf6a83abff87",
+      "independent_audit_sha256": "102ba77023d006b152f35fa4ccdb05f1bd053b2869c26a42cc23e3af58cd070d"
+    },
+    {
+      "name": "current-intention-link",
+      "root": "runs/companion-story-current-intention-link-luna-v1",
+      "positions": 16,
+      "attempts": 16,
+      "verified": 16,
+      "max_input_bytes": 3749,
+      "unusable": [],
+      "plan_sha256": "14cb6fd0e0d373544caa3f2592401da98ef1b6eec637ac2278075be2a28c9e8b",
+      "independent_audit_sha256": "18a75eebdd5038738168c6a06e7604c28c650e179be3d6344808dc78087f5eb8"
+    },
+    {
+      "name": "page-edition-choice",
+      "root": "runs/companion-story-page-edition-choice-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3150,
+      "unusable": [],
+      "plan_sha256": "63e3bfe6a29285473f39ad8f2c1d625d6fb2d9e13d4dcbb542df2ba8808d80b8",
+      "independent_audit_sha256": "90bbc55f03cab2a364817f5c785223443fc50a33856867470688f16c91478e89"
+    },
+    {
+      "name": "requested-page-slot-choice",
+      "root": "runs/companion-story-requested-page-slot-choice-luna-v1",
+      "positions": 16,
+      "attempts": 16,
+      "verified": 16,
+      "max_input_bytes": 2990,
+      "unusable": [],
+      "plan_sha256": "7a8eaae56732cfea8f398fd84ed3e31841bc61829d525ae588bc27b437a9a894",
+      "independent_audit_sha256": "75187c138f102df5f9a3de477baa877c5e93bcc486b3c7ee2cb8f23a8760e79c"
+    },
+    {
+      "name": "card-label-change",
+      "root": "runs/companion-story-card-label-change-luna-v1",
+      "positions": 23,
+      "attempts": 23,
+      "verified": 23,
+      "max_input_bytes": 2815,
+      "unusable": [],
+      "plan_sha256": "252dcf1d420971443cc4672cd2d57c129a7e397ec277da6361409b31f13c6b75",
+      "independent_audit_sha256": "552115cba83768eaf9a853747a30461cfc074428c8f763c25972592d681107ea"
+    }
+  ],
+  "status": "final-audited",
+  "receipt_scope": "Provider receipts were checked locally; this archive independently verifies its contents, exact input sizes, and ledger extensions.",
+  "archive": "archives/companion-intention-in-use-20261205.zip",
+  "sha256": "15d1abca3c99acdd00b88f075002cc712a75e511a699b08e22a9e8e0d3706c37",
+  "bytes": 678272
+}
