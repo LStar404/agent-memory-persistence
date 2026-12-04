@@ -18,8 +18,8 @@ from tool_memory_loop import run_loop
 
 UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封套", "停电那晚的蜡烛", "退潮后的贝壳"]
 S1 = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
-S2 = "又见面了。上次那件事，你现在打算做什么？"
-S2_BLANK = "又见面了。今天是空着的一下午，你想做什么都可以。"
+S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗？"
+S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
 ARMS = ("inject", "forced", "auto")
@@ -120,8 +120,13 @@ def run(out, model, model_name, episodes, prompt=S2):
                     if cond != "empty":
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
-                    answer2 = run_loop(caller, store, prompt, [], TOKENS, 4).get("answer") or ""
+                    res = run_loop(caller, store, prompt, [], TOKENS, 4)
+                    answer2 = res.get("answer") or ""
+                    recall_called = bool(res.get("recall_called") or res.get("recent_called"))
+                    recall_hit = bool(res.get("recall_hit"))
                 store.close()
+                if arm != "auto":
+                    recall_called = recall_hit = None
                 clause_hit = bool(plan) and shares(plan, answer2)
                 decoy_hit = shares(decoy_clause(), answer2)
                 answered = bool(answer2.strip())
@@ -131,10 +136,13 @@ def run(out, model, model_name, episodes, prompt=S2):
                 bucket["decoy_hit"] += int(decoy_hit)
                 bucket["anchor_missing"] += int(not plan)
                 bucket["answered"] += int(answered)
+                if recall_called is not None:
+                    bucket["recall_called"] = bucket.get("recall_called", 0) + int(recall_called)
+                    bucket["recall_hit"] = bucket.get("recall_hit", 0) + int(recall_hit)
                 rows.append({"episode": index, "arm": arm, "condition": cond,
                              "material": material, "plan": plan, "answer1": answer1,
                              "answer2": answer2, "clause_hit": clause_hit,
-                             "decoy_hit": decoy_hit, "anchor_missing": not plan,
+                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit,
                              "answered": answered})
     with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
         for row in rows:
