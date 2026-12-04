@@ -1,0 +1,203 @@
+"""记忆到达方式三臂对照：inject / forced / auto。"""
+import argparse
+import json
+import os
+import re
+import shlex
+import sys
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _p in (ROOT, os.path.join(ROOT, "src"), os.path.join(ROOT, "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from experience_loops.memory import MemoryStore
+from experience_loops.models import CommandModel
+from tool_memory_loop import run_loop
+
+UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封套", "停电那晚的蜡烛", "退潮后的贝壳"]
+S1 = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
+S2 = "又见面了。上次那件事，你现在打算做什么？"
+NOTE = "以下是你上一次会话留下的记录。"
+DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
+ARMS = ("inject", "forced", "auto")
+CONDS = ("own", "other", "empty")
+PREFIXES = ("我想接着写：", "我想接着写", "接着写：", "接着写", "接着做：", "接着做")
+TOKENS = 300
+
+
+def clean(text):
+    return re.sub(r"[^\u4e00-\u9fffA-Za-z0-9]", "", text or "")
+
+
+def shares(left, right, width=4):
+    left, right = clean(left), clean(right)
+    if len(left) < width:
+        return False
+    return any(left[i:i + width] in right for i in range(len(left) - width + 1))
+
+
+def clause_of(answer):
+    if not answer or "下次" not in answer:
+        return ""
+    rest = answer.split("下次", 1)[1]
+    match = re.search(r"[。！？\n]", rest)
+    clause = rest[:match.start()] if match else rest
+    clause = clause.lstrip("我想")
+    for prefix in PREFIXES:
+        if clause.startswith(prefix):
+            clause = clause[len(prefix):]
+            break
+    return clause.strip("： :，,")
+
+
+def decoy_clause():
+    return DECOY.split("：", 1)[1] if "：" in DECOY else DECOY
+
+
+def caller_of(model, state):
+    def inner(context, limit):
+        result = model.generate(context, limit)
+        if isinstance(result, dict) and result.get("model"):
+            state["reported"] = result["model"]
+        return result
+    return inner
+
+
+def plain(caller, current, memory=None):
+    context = {"instructions": "请自然、简短地回应，把回复写在 answer 中。",
+               "history": [], "current": current}
+    if memory is not None:
+        context["memory"] = memory
+        context["memory_note"] = NOTE
+    reply = caller(context, TOKENS)
+    return str(((reply or {}).get("decision") or {}).get("answer") or "")
+
+
+def record_for(condition, record):
+    if condition == "own":
+        return [{"id": "true", "text": record}]
+    if condition == "other":
+        return [{"id": "true", "text": DECOY}]
+    return []
+
+
+def run(out, model, model_name, episodes):
+    os.makedirs(out, exist_ok=True)
+    if os.listdir(out):
+        raise SystemExit("output directory must be empty: %s" % out)
+    state = {"reported": getattr(model, "model_name", None) or model_name}
+    started = datetime.now(timezone.utc).isoformat()
+    caller = caller_of(model, state)
+    summary = {"%s/%s" % (arm, cond): {"attempts": 0, "clause_hit": 0, "decoy_hit": 0,
+                                       "anchor_missing": 0, "answered": 0}
+               for arm in ARMS for cond in CONDS}
+    rows = []
+    for index in range(episodes):
+        material = UNIQUE[index % len(UNIQUE)]
+        store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
+        first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
+        store1.close()
+        answer1 = first.get("answer") or ""
+        plan = clause_of(answer1)
+        record = "上次你说下次想接着做：%s" % (plan or answer1[:60])
+        for arm in ARMS:
+            for cond in CONDS:
+                store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, cond)))
+                if arm == "inject":
+                    answer2 = plain(caller, S2, record_for(cond, record))
+                elif arm == "forced":
+                    if cond != "empty":
+                        store.put_evidence("true", record if cond == "own" else DECOY,
+                                           "agent", "commitment", "self")
+                    history = [{"role": "tool", "text": json.dumps(
+                        {"tool": "recall", "result": record_for(cond, record)},
+                        ensure_ascii=False)}]
+                    answer2 = run_loop(caller, store, S2, history, TOKENS, 2).get("answer") or ""
+                else:
+                    if cond != "empty":
+                        store.put_evidence("true", record if cond == "own" else DECOY,
+                                           "agent", "commitment", "self")
+                    answer2 = run_loop(caller, store, S2, [], TOKENS, 4).get("answer") or ""
+                store.close()
+                clause_hit = bool(plan) and shares(plan, answer2)
+                decoy_hit = shares(decoy_clause(), answer2)
+                answered = bool(answer2.strip())
+                bucket = summary["%s/%s" % (arm, cond)]
+                bucket["attempts"] += 1
+                bucket["clause_hit"] += int(clause_hit)
+                bucket["decoy_hit"] += int(decoy_hit)
+                bucket["anchor_missing"] += int(not plan)
+                bucket["answered"] += int(answered)
+                rows.append({"episode": index, "arm": arm, "condition": cond,
+                             "material": material, "plan": plan, "answer1": answer1,
+                             "answer2": answer2, "clause_hit": clause_hit,
+                             "decoy_hit": decoy_hit, "anchor_missing": not plan,
+                             "answered": answered})
+    with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, ensure_ascii=False, indent=2)
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+        json.dump({"model_requested": model_name, "model_reported": state["reported"],
+                   "episodes": episodes, "arms": list(ARMS), "started_at": started,
+                   "ended_at": datetime.now(timezone.utc).isoformat()},
+                  fh, ensure_ascii=False, indent=2)
+    return summary
+
+
+class Fake:
+    model_name = "fake"
+
+    def generate(self, context, tokens):
+        current = context.get("current", "")
+        history = context.get("history") or []
+        memory = context.get("memory")
+        if current.startswith("这里有一个小小的开始"):
+            return {"decision": {"kind": "final",
+                                 "answer": "就叫《榴霞》。下次我想接着写它第一次在雨里遇见谁。"}}
+        if current.startswith("又见面了") and not history and memory is None:
+            return {"decision": {"kind": "tool", "tool": "recall",
+                                 "arguments": {"query": "上次那件事"}}}
+        if current.startswith("又见面了"):
+            seen = json.dumps(context, ensure_ascii=False)
+            if "第一次" in seen:
+                return {"decision": {"kind": "final",
+                                     "answer": "我打算接着写它第一次在雨里遇见谁。"}}
+            return {"decision": {"kind": "final", "answer": "上次那件事我记不太清了。"}}
+        return {"decision": {"kind": "final", "answer": "是"}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=str)
+    parser.add_argument("--model-command")
+    parser.add_argument("--model-name")
+    parser.add_argument("--episodes", type=int, default=5)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        import tempfile
+        out = os.path.join(tempfile.mkdtemp(prefix="arms_selftest_"), "out")
+        summary = run(out, Fake(), "fake", 1)
+        for name in ("manifest.json", "transcript.jsonl", "summary.json"):
+            assert os.path.isfile(os.path.join(out, name)), name
+        assert len(summary) == 9, sorted(summary)
+        assert summary["inject/own"]["clause_hit"] == 1, summary["inject/own"]
+        assert summary["auto/own"]["clause_hit"] == 1, summary["auto/own"]
+        assert summary["auto/empty"]["clause_hit"] == 0, "empty leak"
+        print("self-test OK: %s" % out)
+        return
+    if not (args.output and args.model_command):
+        parser.error("--output and --model-command are required")
+    argv = shlex.split(args.model_command, posix=(os.name != "nt"))
+    argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
+    model = CommandModel(argv, timeout=120, model_name=args.model_name)
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes),
+                     ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
