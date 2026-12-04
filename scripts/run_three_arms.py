@@ -27,8 +27,11 @@ S2_OBJECTS = {"note_in": "那个本子", "note_out": "那份清单", "phys_out":
 S2_DEFINITE = True
 
 
-def object_prompt(key):
-    obj = S2_OBJECTS[key]
+S2_OBJECTS_INDEF = {"note_in": "某个本子", "note_out": "某份清单", "phys_out": "某个石阶"}
+
+
+def object_prompt(key, definite=True):
+    obj = S2_OBJECTS[key] if definite else S2_OBJECTS_INDEF[key]
     return "又见面了。这个下午，你想再动一动%s吗？" % obj
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
@@ -195,7 +198,7 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -215,7 +218,7 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out")}.get(args.prompt, S2)
+    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False)}.get(args.prompt, S2)
     print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen),
                      ensure_ascii=False, indent=2))
 
