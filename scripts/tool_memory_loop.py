@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
@@ -53,23 +53,39 @@ def _context_bytes(context):
     return len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
 
 
-def _shrink_largest_tool_message(hist_list):
-    """Halve the text of the largest tool message. Returns chars removed."""
-    candidates = [m for m in hist_list if isinstance(m, dict) and m.get("role") == "tool"]
-    if not candidates:
+TRUNCATION_NOTICE = "（记忆因预算被截断，只保留了部分记录）"
+
+
+def _drop_lowest_item(hist_list):
+    """Drop the last (lowest scored) record from the largest recall result.
+
+    Returns the number of characters removed, or 0 when nothing can be dropped.
+    """
+    best = None
+    for message in hist_list:
+        if not isinstance(message, dict) or message.get("role") != "tool":
+            continue
+        try:
+            payload = json.loads(str(message.get("text") or ""))
+        except ValueError:
+            continue
+        result = payload.get("result")
+        if isinstance(result, list) and len(result) > 1:
+            size = sum(len(str(item.get("text") or "")) for item in result)
+            if best is None or size > best[0]:
+                best = (size, message, payload, result)
+    if best is None:
         return 0
-    biggest = max(candidates, key=lambda m: len(str(m.get("text") or "")))
-    text = str(biggest.get("text") or "")
-    if len(text) <= 40:
-        return 0
-    keep = len(text) // 2
-    biggest["text"] = text[:keep]
-    return len(text) - keep
+    _, message, payload, result = best
+    dropped = result.pop()
+    payload["truncated"] = True
+    message["text"] = json.dumps(payload, ensure_ascii=False)
+    return len(str(dropped.get("text") or ""))
 
 
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
              strip_provenance=False, enforce_provenance=False, provenance_style="sentence",
-             gate_non_self=False, budget_policy="fail"):
+             gate_non_self=False, budget_policy="fail", truncation_notice=False):
     if provenance_style not in PROVENANCE_STYLES:
         raise ValueError("bad provenance_style: %r" % (provenance_style,))
     if budget_policy not in BUDGET_POLICIES:
@@ -93,11 +109,22 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
             size = _context_bytes(context)
             if size > cap:
                 if budget_policy == "trim_memory":
+                    if truncation_notice and not any(
+                            isinstance(m, dict) and m.get("notice") for m in hist):
+                        hist.append({"role": "tool", "notice": True,
+                                     "text": json.dumps({"truncated": True,
+                                                         "notice": TRUNCATION_NOTICE},
+                                                        ensure_ascii=False)})
+                        context["history"] = hist
+                        size = _context_bytes(context)
                     while size > cap:
-                        removed = _shrink_largest_tool_message(hist)
+                        removed = _drop_lowest_item(hist)
                         if removed <= 0:
                             break
                         trimmed_history += removed
+                        context["history"] = hist
+                        size = _context_bytes(context)
+                    if trimmed_history and truncation_notice:
                         context["history"] = hist
                         size = _context_bytes(context)
                 elif budget_policy == "trim_current":

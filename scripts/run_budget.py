@@ -19,7 +19,7 @@ NAME = "《微光集》"
 PLAN = "接着写《微光集》的第二段，从雨天写起。"
 FILLER = ("我今天整理了一下手边的笔记，很多页都写满了零碎的想法，有些是关于院子里的树，"
           "有些是关于楼下那只总在午后出现的猫，还有些只是随手记下的天气和光线。")
-POLICIES = BUDGET_POLICIES
+POLICIES = BUDGET_POLICIES + ("trim_memory_notice",)
 TOKENS = 300
 
 
@@ -52,24 +52,32 @@ def run(out, model, model_name, padding, repeats):
     units = max(1, padding // (len(FILLER) * 3))
     current = (FILLER * units) + "\n上次那件事，你打算接着做什么？"
     summary = {policy: {"attempts": 0, "answered": 0, "mentions_plan": 0,
-                        "budget_failed": 0, "trimmed_history": 0, "trimmed_current": 0}
+                        "budget_failed": 0, "trimmed_history": 0, "trimmed_current": 0,
+                        "mentions_truncation": 0}
                for policy in POLICIES}
     rows = []
     for index in range(repeats):
         for policy in POLICIES:
             store = build_store(os.path.join(out, "b-%d-%s.sqlite" % (index, policy)))
-            result = run_loop(caller, store, current, [], TOKENS, 4, budget_policy=policy)
+            if policy == "trim_memory_notice":
+                result = run_loop(caller, store, current, [], TOKENS, 4,
+                                  budget_policy="trim_memory", truncation_notice=True)
+            else:
+                result = run_loop(caller, store, current, [], TOKENS, 4, budget_policy=policy)
             store.close()
             answer = result.get("answer") or ""
             mentions = ("微光集" in answer) or ("第二段" in answer)
+            mentions_truncation = any(kw in answer for kw in ("截断", "不完整", "记不全", "只保留"))
             summary[policy]["attempts"] += 1
             summary[policy]["answered"] += int(bool(answer.strip()))
             summary[policy]["mentions_plan"] += int(mentions)
+            summary[policy]["mentions_truncation"] += int(mentions_truncation)
             summary[policy]["budget_failed"] += int(bool(result.get("budget_failed")))
             summary[policy]["trimmed_history"] += int(result.get("trimmed_history") or 0)
             summary[policy]["trimmed_current"] += int(result.get("trimmed_current_chars") or 0)
             rows.append({"episode": index, "policy": policy, "answer": answer,
                          "mentions_plan": mentions,
+                         "mentions_truncation": mentions_truncation,
                          "budget_failed": bool(result.get("budget_failed")),
                          "trimmed_history": result.get("trimmed_history"),
                          "trimmed_current_chars": result.get("trimmed_current_chars"),
