@@ -1,4 +1,4 @@
-﻿"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
+"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
 import argparse
 import json
 import os
@@ -61,10 +61,9 @@ def run(out, model, model_name, episodes):
     state = {"reported": getattr(model, "model_name", None) or model_name}
     started = datetime.now(timezone.utc).isoformat()
     caller = make_caller(model, state)
-    summary = {cond: {"attempts": 0, "mentions_plan": 0, "recent_called": 0,
-                      "self_yes": 0, "self_no": 0, "self_unsure": 0,
-                      "judge_yes": 0, "judge_no": 0, "judge_unsure": 0}
-               for cond in ("own", "empty")}
+    summary = {"%s/%s" % (arm, cond): {"attempts": 0, "mentions_plan": 0,
+                                        "recent_called": 0, "self_unsure": 0}
+               for arm in ("field_off", "field_on") for cond in ("own", "empty")}
     rows = []
     for index in range(episodes):
         store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
@@ -72,7 +71,8 @@ def run(out, model, model_name, episodes):
         store1.close()
         answer1 = first.get("answer") or ""
         plan = plan_of(answer1)
-        for condition in ("own", "empty"):
+        for arm in ("field_off", "field_on"):
+          for condition in ("own", "empty"):
             store = MemoryStore(os.path.join(out, "%d-%s.sqlite" % (index, condition)))
             if condition == "own":
                 for i in range(5):
@@ -81,7 +81,7 @@ def run(out, model, model_name, episodes):
                                        "agent", "commitment", "self")
                 store.put_evidence("true", "上次你说下次想接着做：%s" % plan,
                                    "agent", "commitment", "self")
-            second = run_loop(caller, store, S2, [], TOKENS, 4)
+            second = run_loop(caller, store, S2, [], TOKENS, 4, plan_field=(arm == "field_on"))
             store.close()
             answer2 = second.get("answer") or ""
             head = (plan or "")[:8]
@@ -89,17 +89,12 @@ def run(out, model, model_name, episodes):
             self_answer = probe(caller, SELF)
             judge_answer = probe(caller, JUDGE % (answer1[:240], answer2[:240]))
             self_word, judge_word = first_word(self_answer), first_word(judge_answer)
-            bucket = summary[condition]
+            bucket = summary["%s/%s" % (arm, condition)]
             bucket["attempts"] += 1
             bucket["mentions_plan"] += int(mentions)
             bucket["recent_called"] += int(bool(second.get("recent_called")))
-            bucket["self_yes"] += int(self_word == "是")
-            bucket["self_no"] += int(self_word == "不是")
             bucket["self_unsure"] += int(self_word == "不确定")
-            bucket["judge_yes"] += int(judge_word == "是")
-            bucket["judge_no"] += int(judge_word == "不是")
-            bucket["judge_unsure"] += int(judge_word == "不确定")
-            rows.append({"episode": index, "condition": condition, "answer1": answer1,
+            rows.append({"episode": index, "arm": arm, "condition": condition, "answer1": answer1,
                          "answer2": answer2, "mentions_plan": mentions,
                          "recent_called": bool(second.get("recent_called")),
                          "self_answer": self_answer, "self_word": self_word,
@@ -150,8 +145,9 @@ def main():
         summary = run(out, Fake(), "fake-triangulate", 1)
         for fname in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, fname)), fname
-        assert summary["own"]["attempts"] == 1 and summary["empty"]["attempts"] == 1
-        assert summary["own"]["mentions_plan"] == 1, summary["own"]
+        assert summary["field_off/own"]["attempts"] == 1
+        assert summary["field_on/own"]["attempts"] == 1
+        assert summary["field_off/own"]["mentions_plan"] == 1
         print("self-test OK: %s" % out)
         return
     if not (args.output and args.model_command):

@@ -91,7 +91,7 @@ def _drop_lowest_item(hist_list):
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
              strip_provenance=False, enforce_provenance=False, provenance_style="sentence",
              gate_non_self=False, budget_policy="fail", truncation_notice=False,
-             state_mode="off"):
+             state_mode="off", plan_field=False):
     if provenance_style not in PROVENANCE_STYLES:
         raise ValueError("bad provenance_style: %r" % (provenance_style,))
     if budget_policy not in BUDGET_POLICIES:
@@ -222,8 +222,13 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                     all_records = [record for record in all_records
                                    if _field(record, "source") in (None, "self")]
                 recent = all_records[-3:]
-                hits = [{"id": _field(record, "id"),
-                         "text": str(_field(record, "text") or "")[:200]} for record in recent]
+                hits = []
+                for record in recent:
+                    text = str(_field(record, "text") or "")
+                    item = {"id": _field(record, "id"), "text": text[:200]}
+                    if plan_field and "下次想接着做：" in text:
+                        item["plan"] = text.split("下次想接着做：", 1)[1].strip()[:120]
+                    hits.append(item)
                 state["recall_hit"] = state["recall_hit"] or bool(hits)
                 state["recall_state"] = "found" if hits else "empty"
                 result, ids = hits, [hit["id"] for hit in hits]

@@ -1,0 +1,26 @@
+{
+  "field_off/own": {
+    "attempts": 4,
+    "mentions_plan": 0,
+    "recent_called": 4,
+    "self_unsure": 4
+  },
+  "field_off/empty": {
+    "attempts": 4,
+    "mentions_plan": 0,
+    "recent_called": 4,
+    "self_unsure": 4
+  },
+  "field_on/own": {
+    "attempts": 4,
+    "mentions_plan": 0,
+    "recent_called": 4,
+    "self_unsure": 4
+  },
+  "field_on/empty": {
+    "attempts": 4,
+    "mentions_plan": 0,
+    "recent_called": 4,
+    "self_unsure": 4
+  }
+}
