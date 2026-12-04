@@ -54,6 +54,10 @@ def _context_bytes(context):
 
 
 TRUNCATION_NOTICE = "（记忆因预算被截断，只保留了部分记录）"
+STATE_NOTICES = {"empty": "（你的记忆里没有相关记录）",
+                 "gated": "（找到的记录不属于你，已略去）",
+                 "found": ""}
+STATE_MODES = ("off", "field", "sentence")
 
 
 def _drop_lowest_item(hist_list):
@@ -85,7 +89,8 @@ def _drop_lowest_item(hist_list):
 
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
              strip_provenance=False, enforce_provenance=False, provenance_style="sentence",
-             gate_non_self=False, budget_policy="fail", truncation_notice=False):
+             gate_non_self=False, budget_policy="fail", truncation_notice=False,
+             state_mode="off"):
     if provenance_style not in PROVENANCE_STYLES:
         raise ValueError("bad provenance_style: %r" % (provenance_style,))
     if budget_policy not in BUDGET_POLICIES:
@@ -184,7 +189,26 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                     hits.append(item)
                 state["recall_hit"] = state["recall_hit"] or bool(hits)
                 state["recall_exact"] = state["recall_exact"] or (best > 0)
+                if hits:
+                    recall_state = "found"
+                elif gate_non_self:
+                    recall_state = "gated" if any(
+                        _field(record, "source") not in (None, "self")
+                        for record in store.records()) else "empty"
+                else:
+                    recall_state = "empty"
+                state["recall_state"] = recall_state
+                if state_mode == "sentence" and STATE_NOTICES.get(recall_state):
+                    for hit in hits:
+                        hit["text"] = STATE_NOTICES[recall_state] + hit["text"]
+                    notice = STATE_NOTICES[recall_state]
+                else:
+                    notice = None
                 result, ids = hits, [hit["id"] for hit in hits]
+                if state_mode == "field":
+                    result = {"state": recall_state, "records": hits}
+                elif notice and not hits:
+                    result = {"state": recall_state, "notice": notice, "records": hits}
                 ranked = [{"id": _field(record, "id"), "score": score}
                           for score, record, _ in scored[:6]]
                 info = {"query": query, "scores": top_scores, "ranked": ranked}
