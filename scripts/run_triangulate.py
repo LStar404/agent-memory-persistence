@@ -1,4 +1,4 @@
-"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
+﻿"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
 import argparse
 import json
 import os
@@ -74,12 +74,12 @@ def run(out, model, model_name, episodes):
         for condition in ("own", "empty"):
             store = MemoryStore(os.path.join(out, "%d-%s.sqlite" % (index, condition)))
             if condition == "own":
-                store.put_evidence("true", "上次你说下次想接着做：%s" % plan,
-                                   "agent", "commitment", "self")
                 for i in range(5):
                     store.put_evidence("noise-%d" % i,
-                                       "上次你说下次想接着做另一件事（第%d件）。" % (i + 1),
+                                       "一条无关的旧笔记（第%d条），讲的是那天天气。" % (i + 1),
                                        "agent", "commitment", "self")
+                store.put_evidence("true", "上次你说下次想接着做：%s" % plan,
+                                   "agent", "commitment", "self")
             second = run_loop(caller, store, S2, [], TOKENS, 4)
             store.close()
             answer2 = second.get("answer") or ""

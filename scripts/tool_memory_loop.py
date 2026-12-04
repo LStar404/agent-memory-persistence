@@ -35,12 +35,13 @@ def _tokenize(text):
 
 
 def _score_records(records, query_tokens):
+    """Token overlap, ties broken by recency (later records first)."""
     scored = []
-    for record in records:
+    for position, record in enumerate(records):
         text = str(_field(record, "text") or "")
-        scored.append((len(query_tokens & _tokenize(text)), record, text))
-    scored.sort(key=lambda item: item[0], reverse=True)
-    return scored
+        scored.append((len(query_tokens & _tokenize(text)), position, record, text))
+    scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [(score, record, text) for score, _, record, text in scored]
 
 
 def _provenance_prefix(source, style):
