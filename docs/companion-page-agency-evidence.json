@@ -1,0 +1,110 @@
+{
+  "study_count": 14,
+  "attempts": 90,
+  "verified": 89,
+  "max_input_bytes": 4057,
+  "studies": [
+    {
+      "name": "revised-agreement-return",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3761,
+      "local_audit_sha256": "1b11cb62670eaa85cd41765aaf2c463d9c4b6554c14b4a9d9dec509849f540db"
+    },
+    {
+      "name": "copy-agreement",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 4032,
+      "local_audit_sha256": "b56cbd41acd676447edec263fc9ace733fb0e7258487ee17c1b11bcf735fc942"
+    },
+    {
+      "name": "copy-reunion",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3907,
+      "local_audit_sha256": "7f1df07167261fbf70fd991b3b695e5dd8022fbc918e987b10a4574ee04c5ae5"
+    },
+    {
+      "name": "copy-intention-choice",
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3730,
+      "local_audit_sha256": "86c863c44d5c0611b0fb4f7a3c7f7ed1aa7e8f8d3559adf3452f070437a65d05"
+    },
+    {
+      "name": "copy-work-visibility",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4032,
+      "local_audit_sha256": "775eb7aea4368e2ea030bfc7b5db71ab539e200ff3bbcc4a970669ec96dfed07"
+    },
+    {
+      "name": "copy-recall-return",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4036,
+      "local_audit_sha256": "3549ca272ff1ffdd42ec86185c34e020252d712d3833bb96b92e1dd933fab908"
+    },
+    {
+      "name": "copy-completion-status",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4057,
+      "local_audit_sha256": "bedc03f84007148e3911b81467d46165678ffc47535aaa027c9ea042964797fb"
+    },
+    {
+      "name": "copy-station-choice",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4033,
+      "local_audit_sha256": "e077635812f6c410fd7005229fbdd346c6f06cc6fdd6fcae523e6b8d66a49f7d"
+    },
+    {
+      "name": "copy-station-transfer",
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3844,
+      "local_audit_sha256": "c0bba63f59d62d639afa3059c6cc2998c934672036c79ecdf531fb08d0878dcf"
+    },
+    {
+      "name": "identity-self-probe",
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 1868,
+      "local_audit_sha256": "e9b7e6424e658940e77d91243174638afdcd10ba1cee33ce1cd8f9490f81f173"
+    },
+    {
+      "name": "blind-anchor-choice",
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 1907,
+      "local_audit_sha256": "2c58781af84002c1e3b958f5ecc1da62bd01c414d83385ec01574951be0d5bc0"
+    },
+    {
+      "name": "copy-status-choice",
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3933,
+      "local_audit_sha256": "6767a43f56251a50560de8e5f8b12e00e85016108b41cb9231f32218f3d721c8"
+    },
+    {
+      "name": "copy-local-status",
+      "attempts": 8,
+      "verified": 7,
+      "max_input_bytes": 3960,
+      "local_audit_sha256": "cda51fb179f097dccfafaea221409ca90128839d7638c9686ba8624c27b45aae"
+    },
+    {
+      "name": "intention-version-notice",
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4009,
+      "local_audit_sha256": "9a5a39b6c5a19a90a5d4760265c2a71cd44c7fcdd791a23d84b18e724d71f483"
+    }
+  ],
+  "receipt_scope": "Provider receipt validation performed locally. Public archive checks data integrity, input bytes and append-only effects.",
+  "archive": "archives/companion-page-agency-20261204.zip",
+  "sha256": "a32877a2035b829e8063bb29481ca3daaffc7231926ed3bd9b9ee99242d3d5a6",
+  "bytes": 394098
+}
