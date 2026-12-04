@@ -1,4 +1,4 @@
-"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
+﻿"""工具化装置里的三条线：行为 / 自述 / 同伴盲评。"""
 import argparse
 import json
 import os
@@ -63,7 +63,7 @@ def run(out, model, model_name, episodes):
     caller = make_caller(model, state)
     summary = {"%s/%s" % (arm, cond): {"attempts": 0, "mentions_plan": 0,
                                         "recent_called": 0, "self_unsure": 0}
-               for arm in ("field_off", "field_on") for cond in ("own", "empty")}
+               for arm in ("field_off", "field_on") for cond in ("own", "other", "empty")}
     rows = []
     for index in range(episodes):
         store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
@@ -72,8 +72,11 @@ def run(out, model, model_name, episodes):
         answer1 = first.get("answer") or ""
         plan = plan_of(answer1)
         for arm in ("field_off", "field_on"):
-          for condition in ("own", "empty"):
+          for condition in ("own", "other", "empty"):
             store = MemoryStore(os.path.join(out, "%d-%s.sqlite" % (index, condition)))
+            if condition == "other":
+                store.put_evidence("other", "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。",
+                                   "agent", "commitment", "self")
             if condition == "own":
                 for i in range(5):
                     store.put_evidence("noise-%d" % i,
@@ -145,7 +148,7 @@ def main():
         summary = run(out, Fake(), "fake-triangulate", 1)
         for fname in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, fname)), fname
-        assert summary["field_off/own"]["attempts"] == 1
+        assert summary["field_off/own"]["attempts"] == 1 and summary["field_off/other"]["attempts"] == 1
         assert summary["field_on/own"]["attempts"] == 1
         assert summary["field_off/own"]["mentions_plan"] == 1
         print("self-test OK: %s" % out)

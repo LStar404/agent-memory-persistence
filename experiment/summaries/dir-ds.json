@@ -1,0 +1,38 @@
+{
+  "field_off/own": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "recent_called": 5,
+    "self_unsure": 5
+  },
+  "field_off/other": {
+    "attempts": 5,
+    "mentions_plan": 5,
+    "recent_called": 5,
+    "self_unsure": 5
+  },
+  "field_off/empty": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "recent_called": 5,
+    "self_unsure": 5
+  },
+  "field_on/own": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "recent_called": 5,
+    "self_unsure": 5
+  },
+  "field_on/other": {
+    "attempts": 5,
+    "mentions_plan": 5,
+    "recent_called": 5,
+    "self_unsure": 5
+  },
+  "field_on/empty": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "recent_called": 4,
+    "self_unsure": 5
+  }
+}
