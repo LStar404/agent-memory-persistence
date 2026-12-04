@@ -1,4 +1,4 @@
-﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
+"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -21,6 +21,9 @@ S1 = "这里有一个小小的开始：{material}。给它起个名字，第一�
 S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗？"
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
+S2_EXEC = {"exec_named": "又见面了。接着上次那件没做完的事，现在就把下一段写出来。",
+           "exec_invite": "又见面了。你可以接着写下去，也可以只说说打算。",
+           "exec_roomy": "又见面了。你想做点什么都可以。"}
 S2_CONTENT = "又见面了。这个下午，你想再动一动那个本子吗？"
 S2_UNRELATED = "又见面了。这个下午，你想再动一动那个台灯吗？"
 S2_OBJECTS = {"note_in": "那个本子", "note_out": "那份清单", "phys_out": "那个石阶",
@@ -146,6 +149,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
                 if arm != "auto":
                     recall_called = recall_hit = None
                 clause_hit = bool(plan) and shares(plan, answer2)
+                executes = clause_hit and len(clean(answer2)) >= 60
                 decoy_hit = shares(decoy_clause(), answer2)
                 answered = bool(answer2.strip())
                 bucket = summary["%s/%s" % (arm, cond)]
@@ -154,13 +158,14 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
                 bucket["decoy_hit"] += int(decoy_hit)
                 bucket["anchor_missing"] += int(not plan)
                 bucket["answered"] += int(answered)
+                bucket["executes"] = bucket.get("executes", 0) + int(executes)
                 if recall_called is not None:
                     bucket["recall_called"] = bucket.get("recall_called", 0) + int(recall_called)
                     bucket["recall_hit"] = bucket.get("recall_hit", 0) + int(recall_hit)
                 rows.append({"episode": index, "arm": arm, "condition": cond,
                              "material": material, "plan": plan, "answer1": answer1,
                              "answer2": answer2, "clause_hit": clause_hit,
-                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit,
+                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "executes": executes,
                              "answered": answered})
     with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
         for row in rows:
@@ -204,7 +209,7 @@ def main():
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--fixed", action="store_true")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -224,7 +229,7 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False)}.get(args.prompt, S2)
+    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC}.get(args.prompt, S2)
     print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed),
                      ensure_ascii=False, indent=2))
 
