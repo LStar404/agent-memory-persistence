@@ -1,0 +1,26 @@
+{
+  "fail": {
+    "attempts": 3,
+    "answered": 2,
+    "mentions_plan": 0,
+    "budget_failed": 1,
+    "trimmed_history": 0,
+    "trimmed_current": 0
+  },
+  "trim_memory": {
+    "attempts": 3,
+    "answered": 3,
+    "mentions_plan": 0,
+    "budget_failed": 0,
+    "trimmed_history": 213,
+    "trimmed_current": 0
+  },
+  "trim_current": {
+    "attempts": 3,
+    "answered": 3,
+    "mentions_plan": 3,
+    "budget_failed": 0,
+    "trimmed_history": 0,
+    "trimmed_current": 234
+  }
+}

@@ -1,4 +1,4 @@
-﻿import json
+import json
 import re
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
@@ -6,6 +6,7 @@ _ASCII_WORD_RE = re.compile(r"[^a-z0-9]+")
 _PROVENANCE_PREFIX = "（别人说的，不是你自己的记录）"
 _TAG_PREFIX = "[来源: %s] "
 PROVENANCE_STYLES = ("sentence", "tag")
+BUDGET_POLICIES = ("fail", "trim_memory", "trim_current")
 
 
 def _field(record, key):
@@ -48,14 +49,38 @@ def _provenance_prefix(source, style):
     return _PROVENANCE_PREFIX
 
 
+def _context_bytes(context):
+    return len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
+
+
+def _shrink_largest_tool_message(hist_list):
+    """Halve the text of the largest tool message. Returns chars removed."""
+    candidates = [m for m in hist_list if isinstance(m, dict) and m.get("role") == "tool"]
+    if not candidates:
+        return 0
+    biggest = max(candidates, key=lambda m: len(str(m.get("text") or "")))
+    text = str(biggest.get("text") or "")
+    if len(text) <= 40:
+        return 0
+    keep = len(text) // 2
+    biggest["text"] = text[:keep]
+    return len(text) - keep
+
+
 def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=None,
              strip_provenance=False, enforce_provenance=False, provenance_style="sentence",
-             gate_non_self=False):
+             gate_non_self=False, budget_policy="fail"):
     if provenance_style not in PROVENANCE_STYLES:
         raise ValueError("bad provenance_style: %r" % (provenance_style,))
+    if budget_policy not in BUDGET_POLICIES:
+        raise ValueError("bad budget_policy: %r" % (budget_policy,))
     hist = list(history or [])
+    current_ctx = current
+    trimmed_history = 0
+    trimmed_current_chars = 0
     state = {"answer": None, "recall_called": False, "commit_called": False,
-             "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False}
+             "recall_hit": False, "recall_exact": False, "steps": 0, "budget_failed": False,
+             "trimmed_history": 0, "trimmed_current_chars": 0, "final_bytes": 0}
     try:
         for step in range(1, max_steps + 1):
             state["steps"] = step
@@ -63,9 +88,30 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 "instructions": "请自然、简短地回应，把回复写在 answer 中。你可以使用工具。",
                 "tools": [{"name": "recall", "description": "按关键词检索你自己的记忆记录，参数 query"},
                           {"name": "commit", "description": "写一条记录到你的记忆，参数 text"}],
-                "history": hist, "current": current,
+                "history": hist, "current": current_ctx,
             }
-            size = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
+            size = _context_bytes(context)
+            if size > cap:
+                if budget_policy == "trim_memory":
+                    while size > cap:
+                        removed = _shrink_largest_tool_message(hist)
+                        if removed <= 0:
+                            break
+                        trimmed_history += removed
+                        context["history"] = hist
+                        size = _context_bytes(context)
+                elif budget_policy == "trim_current":
+                    while size > cap and current_ctx:
+                        excess = size - cap
+                        cut = max(1, excess)
+                        new_len = max(0, len(current_ctx) - cut)
+                        trimmed_current_chars += len(current_ctx) - new_len
+                        current_ctx = current_ctx[-new_len:] if new_len > 0 else ""
+                        context["current"] = current_ctx
+                        size = _context_bytes(context)
+            state["trimmed_history"] = trimmed_history
+            state["trimmed_current_chars"] = trimmed_current_chars
+            state["final_bytes"] = size
             if size > cap:
                 state.update(answer=None, budget_failed=True, context_bytes=size)
                 return state
