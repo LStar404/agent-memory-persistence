@@ -20,6 +20,7 @@ UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封
 S1 = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
 S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗？"
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
+S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
 ARMS = ("inject", "forced", "auto")
@@ -185,7 +186,7 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
-    parser.add_argument("--prompt", default="task", choices=["task", "blank"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -205,7 +206,7 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = S2_BLANK if args.prompt == "blank" else S2
+    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL}.get(args.prompt, S2)
     print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen),
                      ensure_ascii=False, indent=2))
 
