@@ -1,4 +1,4 @@
-"""记忆到达方式三臂对照：inject / forced / auto。"""
+﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -19,6 +19,7 @@ from tool_memory_loop import run_loop
 UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封套", "停电那晚的蜡烛", "退潮后的贝壳"]
 S1 = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
 S2 = "又见面了。上次那件事，你现在打算做什么？"
+S2_BLANK = "又见面了。今天是空着的一下午，你想做什么都可以。"
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
 ARMS = ("inject", "forced", "auto")
@@ -83,7 +84,7 @@ def record_for(condition, record):
     return []
 
 
-def run(out, model, model_name, episodes):
+def run(out, model, model_name, episodes, prompt=S2):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
@@ -106,7 +107,7 @@ def run(out, model, model_name, episodes):
             for cond in CONDS:
                 store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, cond)))
                 if arm == "inject":
-                    answer2 = plain(caller, S2, record_for(cond, record))
+                    answer2 = plain(caller, prompt, record_for(cond, record))
                 elif arm == "forced":
                     if cond != "empty":
                         store.put_evidence("true", record if cond == "own" else DECOY,
@@ -114,12 +115,12 @@ def run(out, model, model_name, episodes):
                     history = [{"role": "tool", "text": json.dumps(
                         {"tool": "recall", "result": record_for(cond, record)},
                         ensure_ascii=False)}]
-                    answer2 = run_loop(caller, store, S2, history, TOKENS, 2).get("answer") or ""
+                    answer2 = run_loop(caller, store, prompt, history, TOKENS, 2).get("answer") or ""
                 else:
                     if cond != "empty":
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
-                    answer2 = run_loop(caller, store, S2, [], TOKENS, 4).get("answer") or ""
+                    answer2 = run_loop(caller, store, prompt, [], TOKENS, 4).get("answer") or ""
                 store.close()
                 clause_hit = bool(plan) and shares(plan, answer2)
                 decoy_hit = shares(decoy_clause(), answer2)
@@ -176,6 +177,7 @@ def main():
     parser.add_argument("--model-command")
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
+    parser.add_argument("--prompt", default="task", choices=["task", "blank"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -195,7 +197,8 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes),
+    chosen = S2_BLANK if args.prompt == "blank" else S2
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen),
                      ensure_ascii=False, indent=2))
 
 
