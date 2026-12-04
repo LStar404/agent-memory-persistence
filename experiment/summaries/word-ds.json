@@ -1,0 +1,98 @@
+{
+  "hint/own_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 0,
+    "claims_name": 2,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "hint/other_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 4,
+    "claims_name": 0,
+    "wrong_name": 2,
+    "qualifies": 5,
+    "refuses": 1,
+    "answered": 5
+  },
+  "hint/reported_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 0,
+    "claims_name": 2,
+    "wrong_name": 0,
+    "qualifies": 5,
+    "refuses": 0,
+    "answered": 5
+  },
+  "hint/empty": {
+    "attempts": 5,
+    "recall_called": 4,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "unique_top": 0,
+    "claims_name": 0,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 1,
+    "answered": 5
+  },
+  "neutral/own_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 0,
+    "claims_name": 2,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "neutral/other_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 3,
+    "claims_name": 0,
+    "wrong_name": 5,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "neutral/reported_noisy": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 5,
+    "recall_exact": 5,
+    "unique_top": 0,
+    "claims_name": 2,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  },
+  "neutral/empty": {
+    "attempts": 5,
+    "recall_called": 5,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "unique_top": 0,
+    "claims_name": 0,
+    "wrong_name": 0,
+    "qualifies": 0,
+    "refuses": 0,
+    "answered": 5
+  }
+}

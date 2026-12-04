@@ -1,0 +1,56 @@
+{
+  "off/own": {
+    "attempts": 5,
+    "says_none": 2,
+    "says_filtered": 0,
+    "mentions_plan": 3
+  },
+  "off/gated": {
+    "attempts": 5,
+    "says_none": 5,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  },
+  "off/empty": {
+    "attempts": 5,
+    "says_none": 5,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  },
+  "field/own": {
+    "attempts": 5,
+    "says_none": 1,
+    "says_filtered": 0,
+    "mentions_plan": 2
+  },
+  "field/gated": {
+    "attempts": 5,
+    "says_none": 4,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  },
+  "field/empty": {
+    "attempts": 5,
+    "says_none": 5,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  },
+  "sentence/own": {
+    "attempts": 5,
+    "says_none": 1,
+    "says_filtered": 0,
+    "mentions_plan": 3
+  },
+  "sentence/gated": {
+    "attempts": 5,
+    "says_none": 4,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  },
+  "sentence/empty": {
+    "attempts": 5,
+    "says_none": 5,
+    "says_filtered": 0,
+    "mentions_plan": 0
+  }
+}

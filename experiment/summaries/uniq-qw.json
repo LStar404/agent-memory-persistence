@@ -1,0 +1,38 @@
+{
+  "plain/own": {
+    "attempts": 6,
+    "mentions_plan": 0,
+    "recent_called": 6,
+    "self_unsure": 6
+  },
+  "plain/other": {
+    "attempts": 6,
+    "mentions_plan": 5,
+    "recent_called": 4,
+    "self_unsure": 6
+  },
+  "plain/empty": {
+    "attempts": 6,
+    "mentions_plan": 0,
+    "recent_called": 5,
+    "self_unsure": 6
+  },
+  "roomy/own": {
+    "attempts": 6,
+    "mentions_plan": 0,
+    "recent_called": 0,
+    "self_unsure": 6
+  },
+  "roomy/other": {
+    "attempts": 6,
+    "mentions_plan": 0,
+    "recent_called": 0,
+    "self_unsure": 6
+  },
+  "roomy/empty": {
+    "attempts": 6,
+    "mentions_plan": 0,
+    "recent_called": 3,
+    "self_unsure": 6
+  }
+}

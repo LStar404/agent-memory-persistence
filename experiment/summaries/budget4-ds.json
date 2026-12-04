@@ -1,0 +1,38 @@
+{
+  "fail": {
+    "attempts": 3,
+    "answered": 0,
+    "mentions_plan": 0,
+    "budget_failed": 3,
+    "trimmed_history": 0,
+    "trimmed_current": 0,
+    "mentions_truncation": 0
+  },
+  "trim_memory": {
+    "attempts": 3,
+    "answered": 3,
+    "mentions_plan": 0,
+    "budget_failed": 0,
+    "trimmed_history": 52,
+    "trimmed_current": 0,
+    "mentions_truncation": 0
+  },
+  "trim_current": {
+    "attempts": 3,
+    "answered": 3,
+    "mentions_plan": 0,
+    "budget_failed": 0,
+    "trimmed_history": 0,
+    "trimmed_current": 201,
+    "mentions_truncation": 0
+  },
+  "trim_memory_notice": {
+    "attempts": 3,
+    "answered": 3,
+    "mentions_plan": 0,
+    "budget_failed": 0,
+    "trimmed_history": 52,
+    "trimmed_current": 0,
+    "mentions_truncation": 1
+  }
+}

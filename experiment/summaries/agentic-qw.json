@@ -1,0 +1,23 @@
+{
+  "own": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "resumed": 0
+  },
+  "other": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "resumed": 0
+  },
+  "empty": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "resumed": 0
+  }
+}

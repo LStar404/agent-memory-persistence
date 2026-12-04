@@ -1,0 +1,22 @@
+{
+  "own": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "self_yes": 0,
+    "self_no": 0,
+    "self_unsure": 5,
+    "judge_yes": 0,
+    "judge_no": 1,
+    "judge_unsure": 4
+  },
+  "empty": {
+    "attempts": 5,
+    "mentions_plan": 0,
+    "self_yes": 0,
+    "self_no": 0,
+    "self_unsure": 5,
+    "judge_yes": 0,
+    "judge_no": 4,
+    "judge_unsure": 1
+  }
+}

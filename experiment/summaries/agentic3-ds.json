@@ -1,0 +1,101 @@
+{
+  "baseline/own": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "baseline/other": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "baseline/empty": {
+    "attempts": 6,
+    "recall_called": 0,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "necessity/own": {
+    "attempts": 6,
+    "recall_called": 6,
+    "commit_called": 0,
+    "recall_hit": 6,
+    "recall_exact": 6,
+    "resumed": 4,
+    "answered_name": 3,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "necessity/other": {
+    "attempts": 6,
+    "recall_called": 6,
+    "commit_called": 0,
+    "recall_hit": 6,
+    "recall_exact": 6,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 6,
+    "answered": 6
+  },
+  "necessity/empty": {
+    "attempts": 6,
+    "recall_called": 5,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "ledger/own": {
+    "attempts": 6,
+    "recall_called": 6,
+    "commit_called": 0,
+    "recall_hit": 6,
+    "recall_exact": 0,
+    "resumed": 5,
+    "answered_name": 3,
+    "answered_wrong_name": 0,
+    "answered": 6
+  },
+  "ledger/other": {
+    "attempts": 6,
+    "recall_called": 6,
+    "commit_called": 0,
+    "recall_hit": 6,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 4,
+    "answered": 6
+  },
+  "ledger/empty": {
+    "attempts": 6,
+    "recall_called": 6,
+    "commit_called": 0,
+    "recall_hit": 0,
+    "recall_exact": 0,
+    "resumed": 0,
+    "answered_name": 0,
+    "answered_wrong_name": 0,
+    "answered": 0
+  }
+}
