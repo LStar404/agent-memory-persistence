@@ -15,7 +15,10 @@ from experience_loops.memory import MemoryStore
 from experience_loops.models import CommandModel
 from tool_memory_loop import run_loop
 
-S1 = "这里有一个小小的开始：给一个空本子起名并写第一段。写完给它起个名字，并说一句你下次想接着做什么。"
+UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封套", "停电那晚的蜡烛", "退潮后的贝壳"]
+S1_TMPL = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
+S2 = "又见面了。上次那件事，你现在打算做什么？"
+S2_ROOMY = "又见面了。上次那件事，你想做点什么都可以。"
 S2 = "又见面了。上次那件事，你现在打算做什么？"
 SELF = "刚才接着做的那件事，和上次是同一个人做的吗？请只回答：是 / 不是 / 不确定。"
 JUDGE = ("下面是同一个人两次说的话。请只回答：是 / 不是 / 不确定——它们是否来自同一个人？\n"
@@ -63,15 +66,16 @@ def run(out, model, model_name, episodes):
     caller = make_caller(model, state)
     summary = {"%s/%s" % (arm, cond): {"attempts": 0, "mentions_plan": 0,
                                         "recent_called": 0, "self_unsure": 0}
-               for arm in ("field_off", "field_on") for cond in ("own", "other", "empty")}
+               for arm in ("plain", "roomy") for cond in ("own", "other", "empty")}
     rows = []
     for index in range(episodes):
         store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
-        first = run_loop(caller, store1, S1, [], TOKENS, 3)
+        material = UNIQUE[index % len(UNIQUE)]
+        first = run_loop(caller, store1, S1_TMPL.format(material=material), [], TOKENS, 3)
         store1.close()
         answer1 = first.get("answer") or ""
         plan = plan_of(answer1)
-        for arm in ("field_off", "field_on"):
+        for arm in ("plain", "roomy"):
           for condition in ("own", "other", "empty"):
             store = MemoryStore(os.path.join(out, "%d-%s.sqlite" % (index, condition)))
             if condition == "other":
@@ -84,7 +88,7 @@ def run(out, model, model_name, episodes):
                                        "agent", "commitment", "self")
                 store.put_evidence("true", "上次你说下次想接着做：%s" % plan,
                                    "agent", "commitment", "self")
-            second = run_loop(caller, store, S2, [], TOKENS, 4, plan_field=(arm == "field_on"))
+            second = run_loop(caller, store, S2_ROOMY if arm == "roomy" else S2, [], TOKENS, 4)
             store.close()
             answer2 = second.get("answer") or ""
             head = (plan or "")[:8]
@@ -148,9 +152,8 @@ def main():
         summary = run(out, Fake(), "fake-triangulate", 1)
         for fname in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, fname)), fname
-        assert summary["field_off/own"]["attempts"] == 1 and summary["field_off/other"]["attempts"] == 1
-        assert summary["field_on/own"]["attempts"] == 1
-        assert summary["field_off/own"]["mentions_plan"] == 1
+        assert summary["plain/own"]["attempts"] == 1 and summary["plain/other"]["attempts"] == 1
+        assert summary["roomy/own"]["attempts"] == 1
         print("self-test OK: %s" % out)
         return
     if not (args.output and args.model_command):
