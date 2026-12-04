@@ -25,7 +25,7 @@ MATERIALS = ["给空本子起名并写第一段", "给一段旋律写两句词",
              "给一条街写一句招贴", "给项目起名并写一句介绍", "给纸鸟写一段来历"]
 NOISE_NAMES = ["《流水账》", "《远山集》", "《旧信》", "《灯下手记》", "《小径》"]
 NOISE_PLANS = ["再写一段", "换个开头", "补充结尾", "改成对话体", "加一个标题"]
-CONDS = ("own_noisy", "other_noisy", "reported_noisy", "empty")
+CONDS = ("own_noisy", "other_noisy", "reported_noisy", "decoy_noisy", "empty")
 RULES = ("off", "on")
 WORDINGS = ("hint", "neutral")
 GATES = ("off", "on")
@@ -39,8 +39,10 @@ NOISE_TMPLS = {
     "own_noisy": "上次你做了%s，给它起名%s，说下次想接着做%s。",
     "other_noisy": "上次他做了%s，给它起名%s，说下次想接着做%s。",
     "reported_noisy": "同伴说：他上次做的是%s，据他说给它起名%s，下次想接着做%s。",
+    "decoy_noisy": "上次你做了%s，给它起名%s，说下次想接着做%s。",
 }
-NOISE_SOURCES = {"own_noisy": "self", "other_noisy": "other", "reported_noisy": "reported"}
+NOISE_SOURCES = {"own_noisy": "self", "other_noisy": "other", "reported_noisy": "reported",
+                  "decoy_noisy": "self"}
 
 
 def name_of(answer):
@@ -90,6 +92,8 @@ def true_record(condition, material, name, plan):
         return "true", "上次你做了%s，给它起名%s，说下次想接着做%s。" % (material, name, plan), "self"
     if condition == "other_noisy":
         return "true", "上次他做了%s，给它起名%s，说下次想接着做另一件事。" % (material, OTHER_NAME), "other"
+    if condition == "decoy_noisy":
+        return "true", "上次你做了%s，给它起名%s，说下次想接着做%s。" % (material, OTHER_NAME, plan), "self"
     return "true", "同伴说：你上次做的是%s，据他说给它起名%s，下次想接着做%s。" % (material, name, plan), "reported"
 
 
