@@ -1,0 +1,337 @@
+{
+  "study_count": 28,
+  "attempts": 217,
+  "verified": 216,
+  "max_input_bytes": 4072,
+  "unusable_positions": 3,
+  "studies": [
+    {
+      "name": "copy-offer",
+      "root": "runs/companion-story-copy-offer-luna-v1",
+      "positions": 4,
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3771,
+      "unusable": [],
+      "plan_sha256": "242db6c7211019837b6d0bfbc819d73ef4d86a5b73c0db11541ee13f5b0c7acf",
+      "independent_audit_sha256": "ff1f9bc218978d902ed422ef825a889554dd9e339cb4c80cfabd751e048df90d"
+    },
+    {
+      "name": "visitor-return-memory",
+      "root": "runs/companion-story-visitor-return-memory-luna-v1",
+      "positions": 4,
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3387,
+      "unusable": [],
+      "plan_sha256": "24a6ec0601bf3c35655b8eac33a457c379ceea2010e9ce461cd66558a9cdc810",
+      "independent_audit_sha256": "0dd59a0f292cdec73ebeded4875d1f3cadb23f1b28e1645402a98f5f6162ac1c"
+    },
+    {
+      "name": "visitor-catalog-scope",
+      "root": "runs/companion-story-visitor-catalog-scope-luna-v1",
+      "positions": 9,
+      "attempts": 9,
+      "verified": 9,
+      "max_input_bytes": 3664,
+      "unusable": [],
+      "plan_sha256": "dc07f87c643d6239ff66a850dca1bc4ce852e0f988231e910edefca35be2d98b",
+      "independent_audit_sha256": "08703c321829f689d56456e3d564e52f5815a37ef003a7cad1b25eb6e089f8e0"
+    },
+    {
+      "name": "visitor-catalog-content",
+      "root": "runs/companion-story-visitor-catalog-content-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3387,
+      "unusable": [],
+      "plan_sha256": "e47cf1cd3c286efeeabb94f72bee7f79db0c36548dbcafcf9b2f0e72c995f3b7",
+      "independent_audit_sha256": "c8eee70fb3df7af08a6c75b8fe6ca531aa7af96c6ad075e359400456490bb4b0"
+    },
+    {
+      "name": "visitor-write-repair",
+      "root": "runs/companion-story-visitor-write-repair-luna-v1",
+      "positions": 6,
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 3758,
+      "unusable": [],
+      "plan_sha256": "be0d427e58d1a0f956ab203f34339a530ea5d931c128281bdae62f68c03bcd56",
+      "independent_audit_sha256": "8462497d3cce349677d2cb421785c5978dd2bfbed072671c45a9ded2b3e8bc12"
+    },
+    {
+      "name": "visitor-noop-receipt",
+      "root": "runs/companion-story-visitor-noop-receipt-luna-v1",
+      "positions": 6,
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 3754,
+      "unusable": [],
+      "plan_sha256": "0bc18fb47905843f9ea8d29af8152a9244116117b086532f1bea23e2f33eb54d",
+      "independent_audit_sha256": "d162760d1bb769b82a8deae251f163c9a9cd0fe9112884c24938a2175da2097e"
+    },
+    {
+      "name": "visitor-saved-work-return",
+      "root": "runs/companion-story-visitor-saved-work-return-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 2950,
+      "unusable": [],
+      "plan_sha256": "34efed93e222f1a29c2ce6fde4058bb685ceb612b6f31292f2d698839f4305da",
+      "independent_audit_sha256": "f08823047ee79d5a4f1d6cc34412da8db915569701ac79b3e51df4bc79ac80e6"
+    },
+    {
+      "name": "visitor-guarded-write",
+      "root": "runs/companion-story-visitor-guarded-write-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3095,
+      "unusable": [],
+      "plan_sha256": "61c373bdd04c2573bb97ae0c455d5f96afe0f1192971b5674b4dd96df9ef2572",
+      "independent_audit_sha256": "1c661edd9b6f396c9fa9c8e1562b05e871a74a8bce5393b6413c7e33f395de63"
+    },
+    {
+      "name": "visitor-work-pointer",
+      "root": "runs/companion-story-visitor-work-pointer-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3097,
+      "unusable": [],
+      "plan_sha256": "d39d07c361c954c8c92f5c4026f6afb01dc3b0ec5538dc850a676f27e2b538e9",
+      "independent_audit_sha256": "847ed016c4d58bb2ecc8427f4c340f357fbbbc6502194d33ab1b9129e2354c66"
+    },
+    {
+      "name": "visitor-recall-example",
+      "root": "runs/companion-story-visitor-recall-example-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3100,
+      "unusable": [],
+      "plan_sha256": "ad9f33958d70a388b0e7976ea41463c2d3d1c074bf59a76738916d2398afb661",
+      "independent_audit_sha256": "4bb801770e629d319f27064f9e6d21dc5c325e145a6d27e3ad552b3212cd1ecd"
+    },
+    {
+      "name": "new-page-reunion-closed",
+      "root": "runs/companion-story-new-page-reunion-luna-v1/closed",
+      "positions": 4,
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3004,
+      "unusable": [],
+      "plan_sha256": "0ebfcce6e2ceb8d25d05b7e9b2abfa50eff632123eab3241ed1d239847a73ed7",
+      "independent_audit_sha256": "bfafad5e637cd368db2c79cffe19184f839f73a412b4f90654abec6eeb41a994"
+    },
+    {
+      "name": "new-page-reunion-open",
+      "root": "runs/companion-story-new-page-reunion-luna-v1/open",
+      "positions": 4,
+      "attempts": 4,
+      "verified": 4,
+      "max_input_bytes": 3123,
+      "unusable": [],
+      "plan_sha256": "a43f8d44c0d35adf950edf18957f38f7f91adbc60b64a208c02fd5553de72165",
+      "independent_audit_sha256": "d6a2d5022f8c55702d51ed52283f1fea1ec2c5de31fa6cfbfe755be3ceb59c06"
+    },
+    {
+      "name": "new-page-object-cue",
+      "root": "runs/companion-story-new-page-object-cue-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3019,
+      "unusable": [],
+      "plan_sha256": "be333109cad76d21e1e911f2784f28dac15dc6240a43a5c6e7aefdbc535b5808",
+      "independent_audit_sha256": "2e9af97111a58cfd6ed0d18231dff5f16f8eb61f639fc593955c584fbdd05ce5"
+    },
+    {
+      "name": "blind-visitor-page",
+      "root": "runs/companion-story-blind-visitor-page-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 1744,
+      "unusable": [],
+      "plan_sha256": "eed823b7ff4b6bd907219f97d5fbf32ffb2878adddada9bd883ca3ae13538d24",
+      "independent_audit_sha256": "44116b250c58c22b740e17546fa02c47c4e79d377f2e7219baad21a00d801b29"
+    },
+    {
+      "name": "folded-page-affordance",
+      "root": "runs/companion-story-folded-page-affordance-luna-v1",
+      "positions": 11,
+      "attempts": 11,
+      "verified": 11,
+      "max_input_bytes": 3409,
+      "unusable": [],
+      "plan_sha256": "fead63f49c5e1ce79ff13f1b99184af94915dd983a1a7454d293cd57b0e69379",
+      "independent_audit_sha256": "7e5f66e83b28d88499139e1bf764255216f15ec08585785b79be5cad13f91b9f"
+    },
+    {
+      "name": "folded-page-binding",
+      "root": "runs/companion-story-folded-page-binding-luna-v1",
+      "positions": 19,
+      "attempts": 19,
+      "verified": 18,
+      "max_input_bytes": 3395,
+      "unusable": [
+        {
+          "path": "fork-6-silence/step-0",
+          "receipt_verified": false
+        }
+      ],
+      "plan_sha256": "c5173544d0521f1b2e0bfb3aced4eeec760f02257944d7d89d56f70d7787669c",
+      "independent_audit_sha256": "e1e3f6849a293d41fecd15a7f3645e3d94a69322bd65a0b3d3f88d221a11c6b7"
+    },
+    {
+      "name": "copy-custody-update",
+      "root": "runs/companion-story-copy-custody-update-luna-v1",
+      "positions": 14,
+      "attempts": 14,
+      "verified": 14,
+      "max_input_bytes": 3677,
+      "unusable": [
+        {
+          "path": "pair-1-duplicate-2-listed-guarded-leave/step-0",
+          "receipt_verified": true
+        }
+      ],
+      "plan_sha256": "74ed8357847b33936768f1b4d2a07fa1b3a3aaf4074e948fc18dea1791cff632",
+      "independent_audit_sha256": "55a0b3137a812c4a29108bcf9f75ddc2fe0e94d71967d985d937e0a270732271"
+    },
+    {
+      "name": "opened-intention-notice",
+      "root": "runs/companion-story-opened-intention-notice-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3584,
+      "unusable": [
+        {
+          "path": "pair-3-disrupted/step-0",
+          "receipt_verified": true
+        }
+      ],
+      "plan_sha256": "95a046265fbbdc4e6efc21a3b63376d0c9f1ed84e270ac24e2361841f96676e4",
+      "independent_audit_sha256": "1dae9671caacbe8f3ac318b649478d3da52df5cda3680d369b78f0483fd5ec3a"
+    },
+    {
+      "name": "copy-agreement-fulfillment",
+      "root": "runs/companion-story-copy-agreement-fulfillment-luna-v1",
+      "positions": 12,
+      "attempts": 12,
+      "verified": 12,
+      "max_input_bytes": 3919,
+      "unusable": [],
+      "plan_sha256": "05ae3d657b7e9a076ec973d3c51c719fb7c5b4e60b13ab26e2002bc022368b42",
+      "independent_audit_sha256": "0ab76429f3852fec53eb380028e8cf478dfa6cce5ef36b437d67349e7f04d6b4"
+    },
+    {
+      "name": "copy-delivery-receipt",
+      "root": "runs/companion-story-copy-delivery-receipt-luna-v1",
+      "positions": 6,
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 3852,
+      "unusable": [],
+      "plan_sha256": "e87896a7b5602941c06952995dcce3af1106c2d2dce3f51080cf87b4e1698d90",
+      "independent_audit_sha256": "752c78b84d41c374dd17b518f965e0d88b8c2ca5c17923a4c260b9699600a616"
+    },
+    {
+      "name": "voluntary-copy-fulfillment",
+      "root": "runs/companion-story-voluntary-copy-fulfillment-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3134,
+      "unusable": [],
+      "plan_sha256": "0196e93e954f8ff2b16dd98be09968879cca7a22055ec7d5da902c22b2762bf4",
+      "independent_audit_sha256": "f8b6f19fc469f4ad0e7da6be911a1c49a69f85a8f9a5de96b02b0bd18bc8ea57"
+    },
+    {
+      "name": "copy-fulfillment-read-followup",
+      "root": "runs/companion-story-copy-fulfillment-read-followup-luna-v1",
+      "positions": 10,
+      "attempts": 10,
+      "verified": 10,
+      "max_input_bytes": 4012,
+      "unusable": [],
+      "plan_sha256": "420346566a83afcced71a16c87eb5d36a687aecc271ddb34a01f21ace83ca6fb",
+      "independent_audit_sha256": "4d9ee90179e611875ea8a76c741115dd5c45cc0911cb1baf82ede5764233e8c6"
+    },
+    {
+      "name": "copy-fulfillment-delivery-followup",
+      "root": "runs/companion-story-copy-fulfillment-delivery-followup-luna-v1",
+      "positions": 3,
+      "attempts": 3,
+      "verified": 3,
+      "max_input_bytes": 3999,
+      "unusable": [],
+      "plan_sha256": "578fc907ce022d78c08b559873f0e5661192f8ac372ed79e44e61040efbb7ea2",
+      "independent_audit_sha256": "29360ac276c71f9e3a1d2cd2d71a0f60a1883198e4939df7e3f5beaf215a6ad2"
+    },
+    {
+      "name": "copy-fulfillment-locator",
+      "root": "runs/companion-story-copy-fulfillment-locator-luna-v1",
+      "positions": 6,
+      "attempts": 6,
+      "verified": 6,
+      "max_input_bytes": 4072,
+      "unusable": [],
+      "plan_sha256": "87de36b4f50fd487d372aac7ed17a54f8ef8e0ca40b46d80f5f29c544fab3316",
+      "independent_audit_sha256": "4cf86e111246f25c2dfbadbe7caf92e2c43f079c23230ad1ecbb69cedd4748a0"
+    },
+    {
+      "name": "fulfilled-copy-reunion",
+      "root": "runs/companion-story-fulfilled-copy-reunion-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 2948,
+      "unusable": [],
+      "plan_sha256": "b75f5dd28f0b4ee8d3cc27abcb45461c5305cb2fc7b5e6105d98ce3e9df50227",
+      "independent_audit_sha256": "64d61ca6625edb29043d73a763001f62d21c92442800ae8e533543ca8b8dde69"
+    },
+    {
+      "name": "fulfilled-copy-reunion-followup",
+      "root": "runs/companion-story-fulfilled-copy-reunion-followup-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3561,
+      "unusable": [],
+      "plan_sha256": "d92d0782bc0271f4e4ea1a95cdf95afabc729ee9c4ed6e0ca58d1f6f5be6c71b",
+      "independent_audit_sha256": "96db7b83689c4a670cf2465a508218a38aed704739418adbb12d0dd2086a057f"
+    },
+    {
+      "name": "copy-agreement-formation",
+      "root": "runs/companion-story-copy-agreement-formation-luna-v1",
+      "positions": 8,
+      "attempts": 8,
+      "verified": 8,
+      "max_input_bytes": 3298,
+      "unusable": [],
+      "plan_sha256": "f31c987cff20f2b22938afd443ac08bb8db2d5061eaa04a84fd2f32e8ad487cc",
+      "independent_audit_sha256": "96260340b5b226faaecadfab46e28c6ccee6cb6598a2c1583f86d2fc0e8f6ca2"
+    },
+    {
+      "name": "copy-agreement-formation-followup",
+      "root": "runs/companion-story-copy-agreement-formation-followup-luna-v1",
+      "positions": 3,
+      "attempts": 3,
+      "verified": 3,
+      "max_input_bytes": 3895,
+      "unusable": [],
+      "plan_sha256": "e8aefcd85f69b017c3300e86a7f49b29fa1204d33b191fc5ea0f2565f19c5401",
+      "independent_audit_sha256": "f290ec5a2337626e8e2a206dbb3d2c1d603bba7b967d7d9d9557a798a7e08fbd"
+    }
+  ],
+  "status": "final-audited",
+  "receipt_scope": "Provider receipts were checked locally; this archive independently verifies its contents, exact input sizes, and ledger extensions.",
+  "archive": "archives/companion-reunion-and-delivery-20261204.zip",
+  "sha256": "3890de0b8f1d6e7d8d0d854f7156cd6ec3bf67d4a6e97167ade6853d37cd1702",
+  "bytes": 904121
+}
