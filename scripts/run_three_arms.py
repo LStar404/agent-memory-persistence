@@ -24,12 +24,12 @@ S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？
 S2_CONTENT = "又见面了。这个下午，你想再动一动那个本子吗？"
 S2_UNRELATED = "又见面了。这个下午，你想再动一动那个台灯吗？"
 S2_OBJECTS = {"note_in": "那个本子", "note_out": "那份清单", "phys_out": "那个石阶",
-              "lamp_neverseen": "那个纸灯笼"}
+              "lamp_neverseen": "那个纸灯笼", "table": "那张桌子"}
 S2_DEFINITE = True
 
 
 S2_OBJECTS_INDEF = {"note_in": "某个本子", "note_out": "某份清单", "phys_out": "某个石阶",
-                    "lamp_neverseen": "某个纸灯笼"}
+                    "lamp_neverseen": "某个纸灯笼", "table": "某张桌子"}
 FIXED_RECORD = "上次你说下次想接着做：给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
 
 
@@ -204,7 +204,7 @@ def main():
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--fixed", action="store_true")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -224,7 +224,7 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False)}.get(args.prompt, S2)
+    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False)}.get(args.prompt, S2)
     print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed),
                      ensure_ascii=False, indent=2))
 
