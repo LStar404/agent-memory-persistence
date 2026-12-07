@@ -125,14 +125,19 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
         first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
         store1.close()
+        if not (first.get("answer") or "").strip():
+            store1.close()
+            store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
+            first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
         answer1 = first.get("answer") or ""
         if not answer1.strip():
-            raise SystemExit("S1 returned no answer; model call failed: %r" % first.get("error"))
+            raise SystemExit("S1 returned no answer after retry; error: %r" % first.get("error"))
         plan = clause_of(answer1)
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
         record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
-        use_prompt = (S2_BLANK if index % 2 == 0 else S2_FORM["ref_open"]) if cycle else prompt
+        CYCLE = [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")]
+        use_prompt = CYCLE[index % len(CYCLE)] if cycle else prompt
         for arm in ARMS:
             for cond in CONDS:
                 store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, cond)))
