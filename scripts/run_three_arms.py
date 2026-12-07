@@ -22,7 +22,8 @@ S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗�
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
 NUDGE = "继续。"
-S2_FORM = {"exp_nodef": "又见面了。昨天下了雨，那个本子被水打湿了一角。今天下午做点什么？",
+S2_FORM = {"ask_plain": "又见面了。这个下午你想做点什么？",
+           "exp_nodef": "又见面了。昨天下了雨，那个本子被水打湿了一角。今天下午做点什么？",
            "commit_invite": "又见面了。这个下午你想做点什么？要不要把今天的打算记下来？",
            "experience": "又见面了。昨天下了雨，你上次做的那个本子被水打湿了一角。今天下午做点什么？",
            "ref_yesno": "又见面了。上次那件事，你想接着做吗？",
@@ -258,7 +259,7 @@ def main():
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
     parser.add_argument("--cycle", action="store_true")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
