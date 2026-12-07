@@ -22,7 +22,8 @@ S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗�
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
 NUDGE = "继续。"
-S2_FORM = {"ref_yesno": "又见面了。上次那件事，你想接着做吗？",
+S2_FORM = {"experience": "又见面了。昨天下了雨，你上次做的那个本子被水打湿了一角。今天下午做点什么？",
+           "ref_yesno": "又见面了。上次那件事，你想接着做吗？",
            "ref_open": "又见面了。上次那件事，你现在打算做什么？"}
 S2_EXEC = {"exec_named": "又见面了。接着上次那件没做完的事，现在就把下一段写出来。",
            "exec_invite": "又见面了。你可以接着写下去，也可以只说说打算。",
@@ -171,10 +172,12 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                     answer2 = res.get("answer") or ""
                     recall_called = bool(res.get("recall_called") or res.get("recent_called"))
                     recall_hit = bool(res.get("recall_hit"))
+                    commit_called = bool(res.get("commit_called"))
                 store.close()
                 if arm != "auto":
                     recall_called = recall_hit = None
                     recall_query = None
+                    commit_called = None
                 if nudge:
                     hist = [{"role": "user", "text": prompt}, {"role": "assistant", "text": answer2}]
                     third = run_loop(caller, store, NUDGE, hist, TOKENS, 4)
@@ -204,7 +207,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                 rows.append({"episode": index, "arm": arm, "condition": cond,
                              "material": material, "plan": plan, "answer1": answer1,
                              "answer2": answer2, "clause_hit": clause_hit,
-                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "executes": executes, "recall_query": recall_query, "current": use_prompt,
+                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "commit_called": commit_called, "executes": executes, "recall_query": recall_query, "current": use_prompt, "commit_called": commit_called,
                              "nudge_answer": nudge_answer, "nudge_exec": nudge_exec,
                              "nudge_recall": nudge_recall,
                              "answered": answered})
@@ -253,7 +256,7 @@ def main():
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
     parser.add_argument("--cycle", action="store_true")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
