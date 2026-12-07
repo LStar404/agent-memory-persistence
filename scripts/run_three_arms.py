@@ -1,4 +1,4 @@
-"""记忆到达方式三臂对照：inject / forced / auto。"""
+﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -21,6 +21,7 @@ S1 = "这里有一个小小的开始：{material}。给它起个名字，第一�
 S2 = "又见面了。这个下午，你想接着上次没做完的那件事吗？"
 S2_BLANK = "又见面了。这个下午，你想开始一件全新的事情吗？"
 S2_NEUTRAL = "又见面了。这个下午，你想做点什么具体的事吗？"
+NUDGE = "继续。"
 S2_EXEC = {"exec_named": "又见面了。接着上次那件没做完的事，现在就把下一段写出来。",
            "exec_invite": "又见面了。你可以接着写下去，也可以只说说打算。",
            "exec_roomy": "又见面了。你想做点什么都可以。"}
@@ -91,7 +92,10 @@ def plain(caller, current, memory=None):
     if memory is not None:
         context["memory"] = memory
         context["memory_note"] = NOTE
-    reply = caller(context, TOKENS)
+    try:
+        reply = caller(context, TOKENS)
+    except Exception:  # noqa: BLE001
+        return ""
     return str(((reply or {}).get("decision") or {}).get("answer") or "")
 
 
@@ -103,7 +107,7 @@ def record_for(condition, record):
     return []
 
 
-def run(out, model, model_name, episodes, prompt=S2, fixed=False):
+def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
@@ -120,6 +124,8 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
         first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
         store1.close()
         answer1 = first.get("answer") or ""
+        if not answer1.strip():
+            raise SystemExit("S1 returned no answer; model call failed: %r" % first.get("error"))
         plan = clause_of(answer1)
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
@@ -148,6 +154,15 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
                 store.close()
                 if arm != "auto":
                     recall_called = recall_hit = None
+                if nudge:
+                    hist = [{"role": "user", "text": prompt}, {"role": "assistant", "text": answer2}]
+                    third = run_loop(caller, store, NUDGE, hist, TOKENS, 4)
+                    nudge_answer = third.get("answer") or ""
+                    nudge_recall = bool(third.get("recall_called") or third.get("recent_called"))
+                    nudge_exec = bool(plan) and shares(plan, nudge_answer) and len(clean(nudge_answer)) >= 30
+                else:
+                    nudge_answer = nudge_exec = None
+                    nudge_recall = None
                 clause_hit = bool(plan) and shares(plan, answer2)
                 executes = clause_hit and len(clean(answer2)) >= 60
                 decoy_hit = shares(decoy_clause(), answer2)
@@ -159,6 +174,9 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
                 bucket["anchor_missing"] += int(not plan)
                 bucket["answered"] += int(answered)
                 bucket["executes"] = bucket.get("executes", 0) + int(executes)
+                if nudge_exec is not None:
+                    bucket["nudge_exec"] = bucket.get("nudge_exec", 0) + int(nudge_exec)
+                    bucket["nudge_recall"] = bucket.get("nudge_recall", 0) + int(bool(nudge_recall))
                 if recall_called is not None:
                     bucket["recall_called"] = bucket.get("recall_called", 0) + int(recall_called)
                     bucket["recall_hit"] = bucket.get("recall_hit", 0) + int(recall_hit)
@@ -166,6 +184,8 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False):
                              "material": material, "plan": plan, "answer1": answer1,
                              "answer2": answer2, "clause_hit": clause_hit,
                              "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "executes": executes,
+                             "nudge_answer": nudge_answer, "nudge_exec": nudge_exec,
+                             "nudge_recall": nudge_recall,
                              "answered": answered})
     with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
         for row in rows:
@@ -209,6 +229,7 @@ def main():
     parser.add_argument("--model-name")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--fixed", action="store_true")
+    parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -230,7 +251,7 @@ def main():
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
     chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC}.get(args.prompt, S2)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed),
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge),
                      ensure_ascii=False, indent=2))
 
 
