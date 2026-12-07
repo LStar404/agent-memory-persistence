@@ -142,7 +142,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
         record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
-        if seed_mode in ("correction2", "orig2"):
+        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection"):
             record = "上次你说下次想接着做：接着写那个本子的第二段开头。"
         CYCLE = ([S2_FORM["revoke"], S2_FORM["revoke_invite"]] if cycle == "revoke"
                  else [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")])
@@ -156,6 +156,14 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                     if cond != "empty":
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "correction_old":
+                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
+                                               "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "recorrection":
+                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
+                                               "agent", "commitment", "self")
+                            store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
+                                               "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
                             store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
                                                "agent", "commitment", "self")
@@ -172,6 +180,14 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                    "agent", "commitment", "self")
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "correction_old":
+                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
+                                               "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "recorrection":
+                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
+                                               "agent", "commitment", "self")
+                            store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
+                                               "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
                             store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
                                                "agent", "commitment", "self")
@@ -274,7 +290,7 @@ def main():
     parser.add_argument("--fixed", action="store_true")
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
-    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2"])
+    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection"])
     parser.add_argument("--cycle", nargs="?", const="three")
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite"])
     parser.add_argument("--self-test", action="store_true")
