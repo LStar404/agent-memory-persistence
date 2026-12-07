@@ -109,7 +109,7 @@ def record_for(condition, record):
     return []
 
 
-def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False):
+def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
@@ -147,6 +147,11 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False):
                     answer2 = run_loop(caller, store, prompt, history, TOKENS, 2).get("answer") or ""
                 else:
                     if cond != "empty":
+                        if cond == "own":
+                            for i in range(noise):
+                                store.put_evidence("noise-%d" % i,
+                                                   "一条无关的旧笔记（第%d条），讲的是那天天气。" % (i + 1),
+                                                   "agent", "commitment", "self")
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
                     res = run_loop(caller, store, prompt, [], TOKENS, 4)
@@ -232,6 +237,7 @@ def main():
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--fixed", action="store_true")
     parser.add_argument("--nudge", action="store_true")
+    parser.add_argument("--noise", type=int, default=0)
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -253,7 +259,7 @@ def main():
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
     chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC, **S2_FORM}.get(args.prompt, S2)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge),
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise),
                      ensure_ascii=False, indent=2))
 
 
