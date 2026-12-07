@@ -109,7 +109,7 @@ def record_for(condition, record):
     return []
 
 
-def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0):
+def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0, cycle=False):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
@@ -132,11 +132,12 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
         record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
+        use_prompt = (S2_BLANK if index % 2 == 0 else S2_FORM["ref_open"]) if cycle else prompt
         for arm in ARMS:
             for cond in CONDS:
                 store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, cond)))
                 if arm == "inject":
-                    answer2 = plain(caller, prompt, record_for(cond, record))
+                    answer2 = plain(caller, use_prompt, record_for(cond, record))
                 elif arm == "forced":
                     if cond != "empty":
                         store.put_evidence("true", record if cond == "own" else DECOY,
@@ -144,7 +145,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                     history = [{"role": "tool", "text": json.dumps(
                         {"tool": "recall", "result": record_for(cond, record)},
                         ensure_ascii=False)}]
-                    answer2 = run_loop(caller, store, prompt, history, TOKENS, 2).get("answer") or ""
+                    answer2 = run_loop(caller, store, use_prompt, history, TOKENS, 2).get("answer") or ""
                 else:
                     if cond != "empty":
                         if cond == "own":
@@ -154,7 +155,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                    "agent", "commitment", "self")
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
-                    res = run_loop(caller, store, prompt, [], TOKENS, 4)
+                    res = run_loop(caller, store, use_prompt, [], TOKENS, 4)
                     answer2 = res.get("answer") or ""
                     recall_called = bool(res.get("recall_called") or res.get("recent_called"))
                     recall_hit = bool(res.get("recall_hit"))
@@ -238,6 +239,7 @@ def main():
     parser.add_argument("--fixed", action="store_true")
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
+    parser.add_argument("--cycle", action="store_true")
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -259,7 +261,7 @@ def main():
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
     chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC, **S2_FORM}.get(args.prompt, S2)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise),
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise, args.cycle),
                      ensure_ascii=False, indent=2))
 
 
