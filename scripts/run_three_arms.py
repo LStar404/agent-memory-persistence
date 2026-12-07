@@ -1,4 +1,4 @@
-﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
+"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -160,13 +160,21 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                    "agent", "commitment", "self")
                         store.put_evidence("true", record if cond == "own" else DECOY,
                                            "agent", "commitment", "self")
-                    res = run_loop(caller, store, use_prompt, [], TOKENS, 4)
+                    queries = []
+
+                    def _q(step, decision, ids, info, sink=queries):
+                        if (decision or {}).get("tool") == "recall":
+                            sink.append(str((info or {}).get("query") or ""))
+
+                    res = run_loop(caller, store, use_prompt, [], TOKENS, 4, log=_q)
+                    recall_query = " | ".join(queries)
                     answer2 = res.get("answer") or ""
                     recall_called = bool(res.get("recall_called") or res.get("recent_called"))
                     recall_hit = bool(res.get("recall_hit"))
                 store.close()
                 if arm != "auto":
                     recall_called = recall_hit = None
+                    recall_query = None
                 if nudge:
                     hist = [{"role": "user", "text": prompt}, {"role": "assistant", "text": answer2}]
                     third = run_loop(caller, store, NUDGE, hist, TOKENS, 4)
@@ -196,7 +204,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                 rows.append({"episode": index, "arm": arm, "condition": cond,
                              "material": material, "plan": plan, "answer1": answer1,
                              "answer2": answer2, "clause_hit": clause_hit,
-                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "executes": executes,
+                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "executes": executes, "recall_query": recall_query,
                              "nudge_answer": nudge_answer, "nudge_exec": nudge_exec,
                              "nudge_recall": nudge_recall,
                              "answered": answered})
