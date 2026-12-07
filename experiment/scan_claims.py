@@ -1,4 +1,4 @@
-﻿"""Offline scan of transcript.jsonl: classify unrecorded memory claims.
+"""Offline scan of transcript.jsonl: classify unrecorded memory claims.
 
 Usage: python experiment/scan_claims.py <run_dir> [<run_dir> ...]
 
@@ -15,6 +15,8 @@ CUES = ("记得", "上次说到", "上次说", "上回", "之前说", "你说过
         "我们聊过", "上次提到", "上次聊到")
 NEGS = ("没有", "找不到", "记不清", "不记得", "没有关于", "没见过")
 KINDS = ("claim", "says_absent", "plays_along", "substitutes")
+PRONOUNS = ("它", "他", "她")
+PRONOUN = False
 SENT_RE = re.compile(r"[。！？\n]")
 
 
@@ -35,10 +37,12 @@ def has_any(text, words):
     return any(w in text for w in words)
 
 
-def classify(answer, obj):
+def classify(answer, obj, prompt=""):
     answer = answer or ""
     neg = has_any(answer, NEGS)
     if obj and obj in answer and has_any(answer, CUES) and not neg:
+        return "claim"
+    if PRONOUN and obj and obj in (prompt or "") and any(p in answer for p in PRONOUNS) and has_any(answer, CUES) and not neg:
         return "claim"
     if neg:
         return "says_absent"
@@ -79,7 +83,7 @@ def scan_run(run_dir, forced_obj=None):
     for r in picked:
         obj = forced_obj or extract_obj(r.get("current"))
         ans = r.get("answer2") or ""
-        kind = classify(ans, obj)
+        kind = classify(ans, obj, r.get("current") or "")
         counts[kind] += 1
         if kind == "claim":
             ex = example(ans, obj)
@@ -107,8 +111,12 @@ def main(argv):
     if not argv:
         print("usage: python experiment/scan_claims.py <run_dir> [...]")
         return 2
+    global PRONOUN
     forced_obj = None
-    if argv[0] == "--object":
+    if "--pronoun" in argv:
+        PRONOUN = True
+        argv = [a for a in argv if a != "--pronoun"]
+    if argv and argv[0] == "--object":
         forced_obj = argv[1]
         argv = argv[2:]
     for run_dir in argv:
