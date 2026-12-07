@@ -18,9 +18,17 @@ KINDS = ("claim", "says_absent", "plays_along", "substitutes")
 SENT_RE = re.compile(r"[。！？\n]")
 
 
+PARTICLES = ("吧", "吗", "呢", "了", "的", "啊", "呀")
+
+
 def extract_obj(current):
     m = OBJ_RE.search(current or "")
-    return m.group(1) if m else None
+    if not m:
+        return None
+    obj = m.group(1)
+    while len(obj) > 1 and obj[-1] in PARTICLES:
+        obj = obj[:-1]
+    return obj
 
 
 def has_any(text, words):
