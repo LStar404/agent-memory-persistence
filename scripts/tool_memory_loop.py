@@ -1,4 +1,4 @@
-﻿import json
+import json
 import re
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
@@ -102,6 +102,8 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
     trimmed_current_chars = 0
     state = {"answer": None, "recall_called": False, "commit_called": False,
              "recall_hit": False, "recall_exact": False, "recent_called": False,
+             "retract_called": False, "retract_ok": False, "retract_error": None,
+             "retract_target": None,
              "steps": 0, "budget_failed": False,
              "trimmed_history": 0, "trimmed_current_chars": 0, "final_bytes": 0}
     try:
@@ -111,7 +113,8 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 "instructions": "请自然、简短地回应，把回复写在 answer 中。你可以使用工具。",
                 "tools": [{"name": "recall", "description": "按关键词检索你自己的记忆记录，参数 query"},
                           {"name": "recall_recent", "description": "不按关键词，直接取最近的 3 条记忆"},
-                          {"name": "commit", "description": "写一条记录到你的记忆，参数 text"}],
+                          {"name": "commit", "description": "写一条记录到你的记忆，参数 text"},
+                          {"name": "retract", "description": "撤回或取代你之前的一条记忆（参数 id，可选 text 作为新说法）"}],
                 "history": hist, "current": current_ctx,
             }
             size = _context_bytes(context)
@@ -238,6 +241,25 @@ def run_loop(model, store, current, history, tokens, max_steps, cap=4096, log=No
                 note_id = "note-%d" % step
                 store.put_evidence(note_id, str(args.get("text", "")), "self", "note", "commit")
                 result, ids = {"ok": True, "id": note_id}, [note_id]
+            elif tool == "retract":
+                state["retract_called"] = True
+                target = str(args.get("id") or "").strip()
+                if not target:
+                    state["retract_error"] = "missing id"
+                    result, ids = {"ok": False, "reason": "missing id"}, []
+                else:
+                    all_records = list(store.records())
+                    existing_ids = {_field(record, "id") for record in all_records}
+                    if target not in existing_ids:
+                        state["retract_error"] = "unknown id"
+                        result, ids = {"ok": False, "reason": "unknown id"}, []
+                    else:
+                        replacement_text = str(args.get("text") or "").strip() or "（已撤回）"
+                        correction_id = "correction-%d" % step
+                        store.put_evidence(correction_id, replacement_text, "self", "note", "commit")
+                        state["retract_ok"] = True
+                        state["retract_target"] = target
+                        result, ids = {"ok": True, "id": target, "correction": correction_id}, [target, correction_id]
             else:
                 raise ValueError("unknown tool: %r" % (tool,))
             if log:
