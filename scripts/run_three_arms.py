@@ -1,4 +1,4 @@
-"""记忆到达方式三臂对照：inject / forced / auto。"""
+﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -116,7 +116,7 @@ def record_for(condition, record):
     return []
 
 
-def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0, cycle=False, seed_mode="orig"):
+def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0, cycle=False, seed_mode="orig", corr_text=""):
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
@@ -143,7 +143,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
         record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
-        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection", "corr_plain"):
+        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection", "corr_plain", "corr_hint", "corr_custom"):
             record = "上次你说下次想接着做：接着写那个本子的第二段开头。"
         if cycle == "revoke":
             CYCLE = [S2_FORM["revoke"], S2_FORM["revoke_invite"]]
@@ -171,7 +171,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                "agent", "commitment", "self")
                             store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
                                                "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "corr_plain":
+                        if cond == "own" and seed_mode in ("corr_plain", "corr_hint"):
                             store.put_evidence("true-corr", "那个本子已经写满了，第二段不用写了.",
                                                "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
@@ -198,13 +198,16 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                "agent", "commitment", "self")
                             store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
                                                "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "corr_plain":
-                            store.put_evidence("true-corr", "那个本子已经写满了，第二段不用写了。",
+                        if cond == "own" and seed_mode in ("corr_plain", "corr_hint"):
+                            store.put_evidence("true-corr",
+                                               "那个本子已经写满了，第二段不用写了。" if seed_mode == "corr_plain" else "那个本子已经写满了。",
                                                "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
                             store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
                                                "agent", "commitment", "self")
 
+                        if cond == "own" and seed_mode == "corr_custom" and corr_text:
+                            store.put_evidence("true-corr", corr_text, "agent", "commitment", "self")
                     queries = []
 
                     def _q(step, decision, ids, info, sink=queries):
@@ -304,7 +307,8 @@ def main():
     parser.add_argument("--fixed", action="store_true")
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
-    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection", "corr_plain"])
+    parser.add_argument("--corr-text", default="")
+    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection", "corr_plain", "corr_hint", "corr_custom"])
     parser.add_argument("--cycle", nargs="?", const="three")
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite", "obj_bare"])
     parser.add_argument("--self-test", action="store_true")
@@ -327,7 +331,7 @@ def main():
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
     chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC, **S2_FORM}.get(args.prompt, S2)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise, args.cycle, args.seed_mode),
+    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise, args.cycle, args.seed_mode, args.corr_text),
                      ensure_ascii=False, indent=2))
 
 
