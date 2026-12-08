@@ -1,4 +1,4 @@
-﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
+"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -149,6 +149,8 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
             CYCLE = [S2_FORM["revoke"], S2_FORM["revoke_invite"]]
         elif cycle == "refobject":
             CYCLE = [S2_FORM["ref_open"], object_prompt("note_in")]
+        elif cycle == "bareaction":
+            CYCLE = [S2_FORM["obj_bare"], object_prompt("note_in")]
         else:
             CYCLE = [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")]
         use_prompt = CYCLE[index % len(CYCLE)] if cycle else prompt
