@@ -171,6 +171,9 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                "agent", "commitment", "self")
                             store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
                                                "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "corr_plain":
+                            store.put_evidence("true-corr", "那个本子已经写满了，第二段不用写了.",
+                                               "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
                             store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
                                                "agent", "commitment", "self")
@@ -195,9 +198,13 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
                                                "agent", "commitment", "self")
                             store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
                                                "agent", "commitment", "self")
+                        if cond == "own" and seed_mode == "corr_plain":
+                            store.put_evidence("true-corr", "那个本子已经写满了，第二段不用写了。",
+                                               "agent", "commitment", "self")
                         if cond == "own" and seed_mode in ("correction", "correction2"):
                             store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
                                                "agent", "commitment", "self")
+
                     queries = []
 
                     def _q(step, decision, ids, info, sink=queries):
