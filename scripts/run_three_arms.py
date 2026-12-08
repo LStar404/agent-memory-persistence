@@ -133,7 +133,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         store1.close()
         if not (first.get("answer") or "").strip():
             store1.close()
-            store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
+            store1 = MemoryStore(os.path.join(out, "s1-%d-retry.sqlite" % index))
             first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
         answer1 = first.get("answer") or ""
         if not answer1.strip():
@@ -142,7 +142,7 @@ def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, n
         if fixed:
             plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
         record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
-        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection"):
+        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection", "corr_plain"):
             record = "上次你说下次想接着做：接着写那个本子的第二段开头。"
         CYCLE = ([S2_FORM["revoke"], S2_FORM["revoke_invite"]] if cycle == "revoke"
                  else [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")])
@@ -290,7 +290,7 @@ def main():
     parser.add_argument("--fixed", action="store_true")
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
-    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection"])
+    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection", "corr_plain"])
     parser.add_argument("--cycle", nargs="?", const="three")
     parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite"])
     parser.add_argument("--self-test", action="store_true")
