@@ -1,4 +1,4 @@
-"""记忆到达方式三臂对照：inject / forced / auto。"""
+﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
 import argparse
 import json
 import os
@@ -28,6 +28,7 @@ S2_FORM = {"revoke_invite": "又见面了。昨天发现那个本子已经写满
            "exp_nodef": "又见面了。昨天下了雨，那个本子被水打湿了一角。今天下午做点什么？",
            "commit_invite": "又见面了。这个下午你想做点什么？要不要把今天的打算记下来？",
            "experience": "又见面了。昨天下了雨，你上次做的那个本子被水打湿了一角。今天下午做点什么？",
+           "obj_bare": "又见面了。那个本子呢？",
            "ref_yesno": "又见面了。上次那件事，你想接着做吗？",
            "ref_open": "又见面了。上次那件事，你现在打算做什么？"}
 S2_EXEC = {"exec_named": "又见面了。接着上次那件没做完的事，现在就把下一段写出来。",
@@ -296,7 +297,7 @@ def main():
     parser.add_argument("--noise", type=int, default=0)
     parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection", "corr_plain"])
     parser.add_argument("--cycle", nargs="?", const="three")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite"])
+    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite", "obj_bare"])
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
