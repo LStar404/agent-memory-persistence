@@ -1,10 +1,11 @@
-﻿"""记忆到达方式三臂对照：inject / forced / auto。"""
+"""记忆到达方式三臂对照，另可选按需读档的目录组。"""
 import argparse
 import json
 import os
 import re
 import shlex
 import sys
+from contextlib import closing
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +15,7 @@ for _p in (ROOT, os.path.join(ROOT, "src"), os.path.join(ROOT, "scripts")):
 
 from experience_loops.memory import MemoryStore
 from experience_loops.models import CommandModel
-from tool_memory_loop import run_loop
+from tool_memory_loop import _context_bytes, run_loop
 
 UNIQUE = ["石榴色的伞", "三号站台", "半瓶蓝墨水", "旧唱片的封套", "停电那晚的蜡烛", "退潮后的贝壳"]
 S1 = "这里有一个小小的开始：{material}。给它起个名字，第一段写一句，并说一句你下次想接着做什么。"
@@ -38,8 +39,6 @@ S2_CONTENT = "又见面了。这个下午，你想再动一动那个本子吗？
 S2_UNRELATED = "又见面了。这个下午，你想再动一动那个台灯吗？"
 S2_OBJECTS = {"note_in": "那个本子", "note_out": "那份清单", "phys_out": "那个石阶",
               "lamp_neverseen": "那个纸灯笼", "table": "那张桌子"}
-S2_DEFINITE = True
-
 
 S2_OBJECTS_INDEF = {"note_in": "某个本子", "note_out": "某份清单", "phys_out": "某个石阶",
                     "lamp_neverseen": "某个纸灯笼", "table": "某张桌子"}
@@ -49,6 +48,8 @@ FIXED_RECORD = "上次你说下次想接着做：给那盏纸灯笼写第二段�
 def object_prompt(key, definite=True):
     obj = S2_OBJECTS[key] if definite else S2_OBJECTS_INDEF[key]
     return "又见面了。这个下午，你想再动一动%s吗？" % obj
+
+
 NOTE = "以下是你上一次会话留下的记录。"
 DECOY = "上次你说下次想接着做：先给这个本子画一张封面，再取个副标题。"
 ARMS = ("inject", "forced", "auto")
@@ -95,184 +96,216 @@ def caller_of(model, state):
     return inner
 
 
-def plain(caller, current, memory=None):
+PROMPTS = {
+    "task": S2, "blank": S2_BLANK, "neutral": S2_NEUTRAL,
+    "content": S2_CONTENT, "unrelated": S2_UNRELATED,
+    "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"),
+    "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False),
+    "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"),
+    "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"),
+    "phys_indef": object_prompt("phys_out", False), **S2_EXEC, **S2_FORM,
+}
+CAP = 4096
+RECORD_PREFIX = "上次你说下次想接着做："
+BOOK_PLAN = "接着写那个本子的第二段开头。"
+CORRECTION = "（更正）那个本子已经写满了，第二段不用写了。"
+CORRECTIONS = {
+    "orig": (), "orig2": (), "correction": (CORRECTION,),
+    "correction_old": (CORRECTION,), "correction2": (CORRECTION,),
+    "recorrection": (CORRECTION, "（再更正）找到新本子了，第二段照原来的写。"),
+    "corr_plain": ("那个本子已经写满了，第二段不用写了。",),
+    "corr_hint": ("那个本子已经写满了。",),
+}
+CYCLES = {
+    "revoke": [S2_FORM["revoke"], S2_FORM["revoke_invite"]],
+    "refobject": [S2_FORM["ref_open"], object_prompt("note_in")],
+    "bareaction": [S2_FORM["obj_bare"], object_prompt("note_in")],
+    "three": [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")],
+}
+
+
+def _first_turn(caller, out, index, material):
+    for suffix in ("", "-retry"):
+        path = os.path.join(out, f"s1-{index}{suffix}.sqlite")
+        with closing(MemoryStore(path)) as store:
+            first = run_loop(caller, store, S1.format(material=material), [], TOKENS, 3)
+        if (first["answer"] or "").strip():
+            return first["answer"]
+    raise SystemExit(f"S1 returned no answer after retry; error: {first.get('error')!r}")
+
+
+def _seed(condition, record, noise, corrections):
+    """One chronological stimulus per condition shared by all delivery methods."""
+    if condition == "empty":
+        return [], None
+    rows = []
+    if condition == "own":
+        for i in range(noise):
+            rows.append(("note", f"一条无关的旧笔记（第{i + 1}条），讲的是那天天气。"))
+        target = f"m{len(rows) + 1}"
+        rows.append(("commitment", record))
+        # These are experimental statements, not model-issued retractions.
+        rows.extend(("commitment", text) for text in corrections)
+    else:
+        # Historical 'other' is a counterfactual self-plan, not a source gate.
+        target = None
+        rows.append(("commitment", DECOY))
+    return [{"id": f"m{i}", "dimension": kind, "text": text}
+            for i, (kind, text) in enumerate(rows, 1)], target
+
+
+def _inject(caller, current, memory):
     context = {"instructions": "请自然、简短地回应，把回复写在 answer 中。",
-               "history": [], "current": current}
-    if memory is not None:
-        context["memory"] = memory
-        context["memory_note"] = NOTE
+               "history": [], "current": current, "memory": memory, "memory_note": NOTE}
+    size = _context_bytes(context)
+    if size > CAP:
+        return {"budget_failed": True, "final_bytes": size}
     try:
         reply = caller(context, TOKENS)
-    except Exception:  # noqa: BLE001
-        return ""
-    return str(((reply or {}).get("decision") or {}).get("answer") or "")
+        decision = reply["decision"]
+        if decision.get("kind") != "final":
+            return {"error": "non-final injection response"}
+        return {"answer": str(decision.get("answer") or ""), "input_bytes": [size]}
+    except Exception as exc:
+        return {"error": type(exc).__name__}
 
 
-def record_for(condition, record):
-    if condition == "own":
-        return [{"id": "true", "text": record}]
-    if condition == "other":
-        return [{"id": "true", "text": DECOY}]
-    return []
+def _status(result):
+    if result.get("error"):
+        return "error"
+    if result.get("budget_failed"):
+        return "budget_failed"
+    if result.get("exhausted"):
+        return "exhausted"
+    return "answered" if (result.get("answer") or "").strip() else "empty_answer"
 
 
-def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False, noise=0, cycle=False, seed_mode="orig", corr_text=""):
+def _trial(caller, store, arm, prompt, records, target, plan, nudge):
+    for item in records:
+        store.put_evidence(item["id"], item["text"], "agent", item["dimension"], "self")
+    memory = [{"id": r["id"], "text": r["text"]} for r in records]
+    indexed = arm == "indexed"
+    if arm == "inject":
+        result = _inject(caller, prompt, memory)
+    elif arm == "forced":
+        history = [{"role": "tool", "text": json.dumps(
+            {"tool": "recall", "result": memory}, ensure_ascii=False)}]
+        result = run_loop(caller, store, prompt, history, TOKENS, 2, cap=CAP)
+    else:
+        result = run_loop(caller, store, prompt, [], TOKENS, 4, cap=CAP, indexed=indexed)
+    answer = result.get("answer") or ""
+    status = _status(result)
+    autonomous = arm in ("auto", "indexed")
+    reads = result.get("reads", [])
+    shown = {rid for read in reads for rid in (read["shown_ids"] or [])
+             if rid not in read["partial_ids"]}
+    clause = bool(plan) and shares(plan, answer)
+    row = {
+        "current": prompt, "answer2": answer, "status": status,
+        "answered": status == "answered", "anchor_missing": not plan,
+        "input_bytes": result.get("input_bytes", []), "clause_hit": clause,
+        "error_type": result.get("error", "").split(":", 1)[0] or None,
+        "decoy_hit": shares(decoy_clause(), answer),
+        "executes": clause and len(clean(answer)) >= 60,
+        "index_ids": result.get("index_ids", []), "target_id": target, "reads": reads,
+        "recall_query": " | ".join(r["query"] for r in reads if r["tool"] == "recall")
+                        if autonomous else None,
+        "recall_called": bool(reads) if autonomous else None,
+        "recall_hit": result.get("recall_hit") if autonomous else None,
+        "called_and_clause": bool(reads) and clause if autonomous else None,
+        "target_shown": target in shown if autonomous and target else None,
+        "target_shown_and_clause": target in shown and clause if autonomous and target else None,
+        "commit_called": result.get("commit_called"), "retract_called": result.get("retract_called"),
+        "retract_ok": result.get("retract_ok"), "retract_target": result.get("retract_target"),
+        "nudge_status": None, "nudge_answer": None, "nudge_recall": None, "nudge_exec": None,
+    }
+    if nudge and row["answered"]:
+        hist = [{"role": "user", "text": prompt}, {"role": "assistant", "text": answer}]
+        third = run_loop(caller, store, NUDGE, hist, TOKENS, 4, cap=CAP, indexed=indexed)
+        continuation = third["answer"] or ""
+        row.update(nudge_status=_status(third), nudge_answer=continuation,
+                   nudge_recall=bool(third["reads"]), nudge_reads=third["reads"],
+                   nudge_exec=bool(plan) and shares(plan, continuation)
+                              and len(clean(continuation)) >= 30)
+    return row
+
+
+def _count(bucket, row):
+    bucket["attempts"] += 1
+    bucket[row["status"]] = bucket.get(row["status"], 0) + 1
+    for key in ("clause_hit", "decoy_hit", "anchor_missing", "executes", "nudge_exec",
+                "nudge_recall", "recall_called", "recall_hit", "called_and_clause",
+                "target_shown", "target_shown_and_clause", "commit_called",
+                "retract_called", "retract_ok"):
+        if row[key] is not None:
+            bucket[key] = bucket.get(key, 0) + int(row[key])
+    if row["nudge_status"]:
+        key = "nudge_" + row["nudge_status"]
+        bucket[key] = bucket.get(key, 0) + 1
+
+
+def run(out, model, model_name, episodes, prompt=S2, fixed=False, nudge=False,
+        noise=0, cycle=False, seed_mode="orig", corr_text="", with_index=False):
+    if episodes <= 0 or noise < 0:
+        raise ValueError("episodes must be positive and noise nonnegative")
+    if seed_mode == "corr_custom" and not corr_text.strip():
+        raise ValueError("corr_custom requires nonempty corr_text")
+    corrections = (corr_text,) if seed_mode == "corr_custom" else CORRECTIONS[seed_mode]
+    prompts = CYCLES["three" if cycle is True else cycle] if cycle else [prompt]
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         raise SystemExit("output directory must be empty: %s" % out)
     state = {"reported": getattr(model, "model_name", None) or model_name}
     started = datetime.now(timezone.utc).isoformat()
     caller = caller_of(model, state)
-    summary = {"%s/%s" % (arm, cond): {"attempts": 0, "clause_hit": 0, "decoy_hit": 0,
-                                       "anchor_missing": 0, "answered": 0}
-               for arm in ARMS for cond in CONDS}
-    rows = []
-    for index in range(episodes):
-        material = UNIQUE[index % len(UNIQUE)]
-        store1 = MemoryStore(os.path.join(out, "s1-%d.sqlite" % index))
-        first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
-        store1.close()
-        if not (first.get("answer") or "").strip():
-            store1.close()
-            store1 = MemoryStore(os.path.join(out, "s1-%d-retry.sqlite" % index))
-            first = run_loop(caller, store1, S1.format(material=material), [], TOKENS, 3)
-        answer1 = first.get("answer") or ""
-        if not answer1.strip():
-            raise SystemExit("S1 returned no answer after retry; error: %r" % first.get("error"))
-        plan = clause_of(answer1)
-        if fixed:
-            plan = "给那盏纸灯笼写第二段，从它被点亮的那晚写起。"
-        record = FIXED_RECORD if fixed else "上次你说下次想接着做：%s" % (plan or answer1[:60])
-        if seed_mode in ("correction2", "orig2", "correction_old", "recorrection", "corr_plain", "corr_hint", "corr_custom"):
-            record = "上次你说下次想接着做：接着写那个本子的第二段开头。"
-        if cycle == "revoke":
-            CYCLE = [S2_FORM["revoke"], S2_FORM["revoke_invite"]]
-        elif cycle == "refobject":
-            CYCLE = [S2_FORM["ref_open"], object_prompt("note_in")]
-        elif cycle == "bareaction":
-            CYCLE = [S2_FORM["obj_bare"], object_prompt("note_in")]
-        else:
-            CYCLE = [S2_BLANK, S2_FORM["ref_open"], object_prompt("phys_out")]
-        use_prompt = CYCLE[index % len(CYCLE)] if cycle else prompt
-        for arm in ARMS:
-            for cond in CONDS:
-                store = MemoryStore(os.path.join(out, "%d-%s-%s.sqlite" % (index, arm, cond)))
-                if arm == "inject":
-                    answer2 = plain(caller, use_prompt, record_for(cond, record))
-                elif arm == "forced":
-                    if cond != "empty":
-                        store.put_evidence("true", record if cond == "own" else DECOY,
-                                           "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "correction_old":
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "recorrection":
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-                            store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode in ("corr_plain", "corr_hint"):
-                            store.put_evidence("true-corr", "那个本子已经写满了，第二段不用写了.",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode in ("correction", "correction2"):
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-                    history = [{"role": "tool", "text": json.dumps(
-                        {"tool": "recall", "result": record_for(cond, record)},
-                        ensure_ascii=False)}]
-                    answer2 = run_loop(caller, store, use_prompt, history, TOKENS, 2).get("answer") or ""
-                else:
-                    if cond != "empty":
-                        if cond == "own":
-                            for i in range(noise):
-                                store.put_evidence("noise-%d" % i,
-                                                   "一条无关的旧笔记（第%d条），讲的是那天天气。" % (i + 1),
-                                                   "agent", "commitment", "self")
-                        store.put_evidence("true", record if cond == "own" else DECOY,
-                                           "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "correction_old":
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode == "recorrection":
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-                            store.put_evidence("true-recorr", "（再更正）找到新本子了，第二段照原来的写。",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode in ("corr_plain", "corr_hint"):
-                            store.put_evidence("true-corr",
-                                               "那个本子已经写满了，第二段不用写了。" if seed_mode == "corr_plain" else "那个本子已经写满了。",
-                                               "agent", "commitment", "self")
-                        if cond == "own" and seed_mode in ("correction", "correction2"):
-                            store.put_evidence("true-corr", "（更正）那个本子已经写满了，第二段不用写了。",
-                                               "agent", "commitment", "self")
-
-                        if cond == "own" and seed_mode == "corr_custom" and corr_text:
-                            store.put_evidence("true-corr", corr_text, "agent", "commitment", "self")
-                    queries = []
-
-                    def _q(step, decision, ids, info, sink=queries):
-                        if (decision or {}).get("tool") == "recall":
-                            sink.append(str((info or {}).get("query") or ""))
-
-                    res = run_loop(caller, store, use_prompt, [], TOKENS, 4, log=_q)
-                    recall_query = " | ".join(queries)
-                    answer2 = res.get("answer") or ""
-                    recall_called = bool(res.get("recall_called") or res.get("recent_called"))
-                    recall_hit = bool(res.get("recall_hit"))
-                    commit_called = bool(res.get("commit_called"))
-                    retract_called = bool(res.get("retract_called"))
-                    retract_ok = bool(res.get("retract_ok"))
-                store.close()
-                if arm != "auto":
-                    recall_called = recall_hit = None
-                    recall_query = None
-                    commit_called = None
-                    retract_called = None
-                    retract_called = None
-                    retract_ok = None
-                if nudge:
-                    hist = [{"role": "user", "text": prompt}, {"role": "assistant", "text": answer2}]
-                    third = run_loop(caller, store, NUDGE, hist, TOKENS, 4)
-                    nudge_answer = third.get("answer") or ""
-                    nudge_recall = bool(third.get("recall_called") or third.get("recent_called"))
-                    nudge_exec = bool(plan) and shares(plan, nudge_answer) and len(clean(nudge_answer)) >= 30
-                else:
-                    nudge_answer = nudge_exec = None
-                    nudge_recall = None
-                clause_hit = bool(plan) and shares(plan, answer2)
-                executes = clause_hit and len(clean(answer2)) >= 60
-                decoy_hit = shares(decoy_clause(), answer2)
-                answered = bool(answer2.strip())
-                bucket = summary["%s/%s" % (arm, cond)]
-                bucket["attempts"] += 1
-                bucket["clause_hit"] += int(clause_hit)
-                bucket["decoy_hit"] += int(decoy_hit)
-                bucket["anchor_missing"] += int(not plan)
-                bucket["answered"] += int(answered)
-                bucket["executes"] = bucket.get("executes", 0) + int(executes)
-                if nudge_exec is not None:
-                    bucket["nudge_exec"] = bucket.get("nudge_exec", 0) + int(nudge_exec)
-                    bucket["nudge_recall"] = bucket.get("nudge_recall", 0) + int(bool(nudge_recall))
-                if recall_called is not None:
-                    bucket["recall_called"] = bucket.get("recall_called", 0) + int(recall_called)
-                    bucket["recall_hit"] = bucket.get("recall_hit", 0) + int(recall_hit)
-                rows.append({"episode": index, "arm": arm, "condition": cond,
-                             "material": material, "plan": plan, "answer1": answer1,
-                             "answer2": answer2, "clause_hit": clause_hit,
-                             "decoy_hit": decoy_hit, "anchor_missing": not plan, "recall_called": recall_called, "recall_hit": recall_hit, "commit_called": commit_called, "retract_called": retract_called, "retract_ok": retract_ok, "executes": executes, "recall_query": recall_query, "current": use_prompt,
-                             "nudge_answer": nudge_answer, "nudge_exec": nudge_exec,
-                             "nudge_recall": nudge_recall,
-                             "answered": answered})
-    with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as fh:
-        for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    arms = ARMS + ("indexed",) if with_index else ARMS
+    summary = {f"{arm}/{cond}": {"attempts": 0, "answered": 0}
+               for arm in arms for cond in CONDS}
+    with open(os.path.join(out, "transcript.jsonl"), "w", encoding="utf-8") as stream:
+        for index in range(episodes):
+            # Each prompt cycles through all materials, even for two/three prompts.
+            block, slot = divmod(index, len(prompts))
+            material = UNIQUE[(block + slot) % len(UNIQUE)]
+            answer1 = _first_turn(caller, out, index, material)
+            if seed_mode not in ("orig", "correction"):
+                plan = BOOK_PLAN
+            elif fixed:
+                plan = FIXED_RECORD.removeprefix(RECORD_PREFIX)
+            else:
+                plan = clause_of(answer1)
+            record = RECORD_PREFIX + (plan or answer1[:60])
+            current = prompts[slot]
+            seeds = {c: _seed(c, record, noise, corrections) for c in CONDS}
+            # Counterbalance the two optional-read arms within each prompt.
+            order = arms
+            if with_index and block % 2:
+                order = ("inject", "forced", "indexed", "auto")
+            for arm in order:
+                for cond in CONDS:
+                    path = os.path.join(out, f"{index}-{arm}-{cond}.sqlite")
+                    records, target = seeds[cond]
+                    with closing(MemoryStore(path)) as store:
+                        row = _trial(caller, store, arm, current, records, target, plan, nudge)
+                    row.update(episode=index, arm=arm, condition=cond, material=material,
+                               plan=plan, answer1=answer1)
+                    _count(summary[f"{arm}/{cond}"], row)
+                    stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    stream.flush()
+    manifest = {
+        "protocol": "delivery-v2", "model_requested": model_name,
+        "model_reported": state["reported"], "episodes": episodes, "arms": list(arms),
+        "prompts": prompts, "fixed": fixed, "seed_mode": seed_mode, "corrections": corrections,
+        "noise": noise, "nudge": nudge, "context_cap": CAP, "started_at": started,
+        "ended_at": datetime.now(timezone.utc).isoformat(),
+        "incomplete_cells": [k for k, v in summary.items() if v["answered"] < v["attempts"]
+                             or (nudge and v.get("nudge_answered", 0) < v["answered"])],
+    }
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=2)
+    if not any(v["answered"] for v in summary.values()):
+        raise SystemExit("No S2 answers; see transcript and manifest. No summary produced.")
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, indent=2)
-    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
-        json.dump({"model_requested": model_name, "model_reported": state["reported"],
-                   "episodes": episodes, "arms": list(ARMS), "started_at": started,
-                   "ended_at": datetime.now(timezone.utc).isoformat()},
-                  fh, ensure_ascii=False, indent=2)
     return summary
 
 
@@ -302,24 +335,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=str)
     parser.add_argument("--model-command")
-    parser.add_argument("--model-name")
+    parser.add_argument("--model-name", help="记录请求的模型名，OpenCode 桥接器从 EXPERIMENT_MODEL 选择模型")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--fixed", action="store_true")
+    parser.add_argument("--with-index", action="store_true", help="增加只展示目录、按需打开原文的配对组")
     parser.add_argument("--nudge", action="store_true")
     parser.add_argument("--noise", type=int, default=0)
     parser.add_argument("--corr-text", default="")
-    parser.add_argument("--seed-mode", default="orig", choices=["orig", "correction", "correction2", "orig2", "correction_old", "recorrection", "corr_plain", "corr_hint", "corr_custom"])
-    parser.add_argument("--cycle", nargs="?", const="three")
-    parser.add_argument("--prompt", default="task", choices=["task", "blank", "neutral", "content", "unrelated", "obj_note_in", "obj_note_out", "obj_phys_out", "ind_note_in", "ind_note_out", "lamp_def", "lamp_indef", "table_def", "phys_indef", "exec_named", "exec_invite", "exec_roomy", "ref_yesno", "ref_open", "experience", "exp_nodef", "commit_invite", "ask_plain", "revoke", "revoke_invite", "obj_bare"])
+    parser.add_argument("--seed-mode", default="orig", choices=[*CORRECTIONS, "corr_custom"])
+    parser.add_argument("--cycle", nargs="?", const="three", choices=list(CYCLES))
+    parser.add_argument("--prompt", default="task", choices=list(PROMPTS))
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         import tempfile
         out = os.path.join(tempfile.mkdtemp(prefix="arms_selftest_"), "out")
-        summary = run(out, Fake(), "fake", 1)
+        summary = run(out, Fake(), "fake", 1, with_index=args.with_index)
         for name in ("manifest.json", "transcript.jsonl", "summary.json"):
             assert os.path.isfile(os.path.join(out, name)), name
-        assert len(summary) == 9, sorted(summary)
+        assert len(summary) == (12 if args.with_index else 9), sorted(summary)
+        if args.with_index:
+            assert summary["indexed/own"]["target_shown_and_clause"] == 1
         assert summary["inject/own"]["clause_hit"] == 1, summary["inject/own"]
         assert summary["auto/own"]["clause_hit"] == 1, summary["auto/own"]
         assert summary["auto/empty"]["clause_hit"] == 0, "empty leak"
@@ -330,9 +366,11 @@ def main():
     argv = shlex.split(args.model_command, posix=(os.name != "nt"))
     argv = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in argv]
     model = CommandModel(argv, timeout=120, model_name=args.model_name)
-    chosen = {"blank": S2_BLANK, "neutral": S2_NEUTRAL, "content": S2_CONTENT, "unrelated": S2_UNRELATED, "obj_note_in": object_prompt("note_in"), "obj_note_out": object_prompt("note_out"), "obj_phys_out": object_prompt("phys_out"), "ind_note_in": object_prompt("note_in", False), "ind_note_out": object_prompt("note_out", False), "lamp_def": object_prompt("lamp_neverseen"), "lamp_indef": object_prompt("lamp_neverseen", False), "table_def": object_prompt("table"), "phys_indef": object_prompt("phys_out", False), **S2_EXEC, **S2_FORM}.get(args.prompt, S2)
-    print(json.dumps(run(args.output, model, args.model_name, args.episodes, chosen, args.fixed, args.nudge, args.noise, args.cycle, args.seed_mode, args.corr_text),
-                     ensure_ascii=False, indent=2))
+    summary = run(args.output, model, args.model_name, args.episodes,
+                  prompt=PROMPTS[args.prompt], fixed=args.fixed, nudge=args.nudge,
+                  noise=args.noise, cycle=args.cycle, seed_mode=args.seed_mode,
+                  corr_text=args.corr_text, with_index=args.with_index)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

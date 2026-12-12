@@ -49,6 +49,19 @@ def _supports(value: Any) -> list[list[str]]:
     return [list(members) for members in sorted(alternatives)]
 
 
+def _evidence_payload(
+    id: str, text: str, subject: str, dimension: str, source: str, accepted: bool,
+) -> dict[str, Any]:
+    if not isinstance(accepted, bool):
+        raise ValueError("accepted must be a boolean")
+    return {
+        "id": _text(id, "id"), "kind": "evidence", "text": _text(text, "text"),
+        "subject": _text(subject, "subject"),
+        "dimension": _text(dimension, "dimension"),
+        "source": _text(source, "source"), "accepted": accepted, "support_sets": [],
+    }
+
+
 class MemoryStore:
     """Immutable record payloads with transactional revisions and status updates.
 
@@ -203,6 +216,23 @@ class MemoryStore:
                 ).fetchall()
             ]
 
+    def recent_evidence(
+        self, limit: int, *, self_only: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Read the latest active observations in chronological order."""
+        if type(limit) is not int or not 0 <= limit < 2**63:
+            raise ValueError("limit must be a nonnegative signed 64-bit integer")
+        if not isinstance(self_only, bool):
+            raise ValueError("self_only must be a boolean")
+        query = "SELECT * FROM memory_records WHERE kind = 'evidence' AND status = 'active'"
+        if self_only:
+            query += " AND source = 'self'"
+        with self._lock:
+            rows = self._connection.execute(
+                query + " ORDER BY sequence DESC LIMIT ?", (limit,),
+            ).fetchall()
+            return [self._record(row) for row in reversed(rows)]
+
     def snapshot(self) -> dict[str, Any]:
         """Read records and their revision from one SQLite read transaction."""
         with self._lock:
@@ -242,14 +272,7 @@ class MemoryStore:
         self, id: str, text: str, subject: str, dimension: str, source: str,
         accepted: bool = True,
     ) -> dict[str, Any]:
-        if not isinstance(accepted, bool):
-            raise ValueError("accepted must be a boolean")
-        payload = {
-            "id": _text(id, "id"), "kind": "evidence", "text": _text(text, "text"),
-            "subject": _text(subject, "subject"),
-            "dimension": _text(dimension, "dimension"),
-            "source": _text(source, "source"), "accepted": accepted, "support_sets": [],
-        }
+        payload = _evidence_payload(id, text, subject, dimension, source, accepted)
         with self._transaction():
             return self._insert(payload, "active" if accepted else "unaccepted")
 
@@ -313,51 +336,78 @@ class MemoryStore:
             ):
                 raise ValueError("Correction evidence must match the target subject and dimension")
 
+            return self._apply_retraction(target, correction_id, self._advance_revision())
+
+    def correct_self(self, target_id: str, correction_id: str, text: str) -> list[str]:
+        """Replace an active self observation and invalidate its dependents atomically.
+
+        The replacement must be new. As with retract, the result lists only
+        existing records whose status changed, in insertion order.
+        """
+        _text(target_id, "target_id")
+        with self._transaction():
+            target = self._row(target_id)
+            if (target is None or target["kind"] != "evidence"
+                    or target["source"] != "self" or target["status"] != "active"):
+                raise ValueError("Only active self evidence can be corrected")
+            payload = _evidence_payload(
+                correction_id, text, target["subject"], target["dimension"], "self", True,
+            )
+            if self._row(correction_id) is not None:
+                raise RecordConflict("Correction ID already exists")
             revision = self._advance_revision()
-            self._connection.execute(
-                "UPDATE memory_records SET status = 'retracted', updated_revision = ? "
-                "WHERE record_id = ?", (revision, target_id),
+            self._insert(payload, "active", revision=revision)
+            return self._apply_retraction(target, correction_id, revision)
+
+    def _apply_retraction(
+        self, target: sqlite3.Row, correction_id: str, revision: int,
+    ) -> list[str]:
+        """Apply a validated retraction inside the caller's write transaction."""
+        target_id = target["record_id"]
+        self._connection.execute(
+            "UPDATE memory_records SET status = 'retracted', updated_revision = ? "
+            "WHERE record_id = ?", (revision, target_id),
+        )
+        self._connection.execute(
+            "INSERT INTO memory_retractions(target_id, correction_id, revision) VALUES (?, ?, ?)",
+            (target_id, correction_id, revision),
+        )
+        rows = self._connection.execute(
+            "SELECT * FROM memory_records ORDER BY sequence"
+        ).fetchall()
+        statuses = {row["record_id"]: row["status"] for row in rows}
+        changed = {target_id}
+        # References must exist at insertion, and payloads cannot change:
+        # insertion order is therefore a topological order of the DAG.
+        for row in rows:
+            if row["kind"] == "evidence" or row["status"] == "retracted":
+                continue
+            support_sets = json.loads(row["support_sets"])
+            active = any(
+                all(statuses[member] == "active" for member in members)
+                for members in support_sets
             )
-            self._connection.execute(
-                "INSERT INTO memory_retractions(target_id, correction_id, revision) VALUES (?, ?, ?)",
-                (target_id, correction_id, revision),
-            )
-            rows = self._connection.execute(
-                "SELECT * FROM memory_records ORDER BY sequence"
-            ).fetchall()
-            statuses = {row["record_id"]: row["status"] for row in rows}
-            changed = {target_id}
-            # References must exist at insertion, and payloads cannot change:
-            # insertion order is therefore a topological order of the DAG.
-            for row in rows:
-                if row["kind"] == "evidence" or row["status"] == "retracted":
-                    continue
-                support_sets = json.loads(row["support_sets"])
-                active = any(
-                    all(statuses[member] == "active" for member in members)
-                    for members in support_sets
+            status = "active" if active else "stale"
+            if status != row["status"]:
+                self._connection.execute(
+                    "UPDATE memory_records SET status = ?, updated_revision = ? "
+                    "WHERE record_id = ?", (status, revision, row["record_id"]),
                 )
-                status = "active" if active else "stale"
-                if status != row["status"]:
-                    self._connection.execute(
-                        "UPDATE memory_records SET status = ?, updated_revision = ? "
-                        "WHERE record_id = ?", (status, revision, row["record_id"]),
-                    )
-                    statuses[row["record_id"]] = status
-                    changed.add(row["record_id"])
-            # A retraction is a change of the current view, not only the removal
-            # of a record. Without a replacement statement the derived layer can
-            # end up empty, and a state-only context has nothing to act on.
-            self._insert({
-                "id": f"revision-of-{target_id}",
-                "kind": "revision",
-                "text": (f"The conclusion recorded as {target_id} no longer holds: "
-                         f"it was withdrawn by correction {correction_id}."),
-                "subject": target["subject"], "dimension": target["dimension"],
-                "source": "retraction", "accepted": None,
-                "support_sets": _supports([[correction_id]]),
-            }, "active", revision=revision)
-            return [row["record_id"] for row in rows if row["record_id"] in changed]
+                statuses[row["record_id"]] = status
+                changed.add(row["record_id"])
+        # A retraction is a change of the current view, not only the removal
+        # of a record. Without a replacement statement the derived layer can
+        # end up empty, and a state-only context has nothing to act on.
+        self._insert({
+            "id": f"revision-of-{target_id}",
+            "kind": "revision",
+            "text": (f"The conclusion recorded as {target_id} no longer holds: "
+                     f"it was withdrawn by correction {correction_id}."),
+            "subject": target["subject"], "dimension": target["dimension"],
+            "source": "retraction", "accepted": None,
+            "support_sets": _supports([[correction_id]]),
+        }, "active", revision=revision)
+        return [row["record_id"] for row in rows if row["record_id"] in changed]
 
     def close(self) -> None:
         with self._lock:

@@ -53,6 +53,7 @@
 | 看我们想让记忆成为什么 | [哲学架构](docs/philosophical-agent-architecture.md) |
 | 看现在到底发现了什么 | [近期陪伴实验](docs/story-writing-continuity-across-encounters.md) · [早期实测与失败记录](docs/research-findings.md) |
 | 看实验怎么对照、怎样核验行动 | [近期实验方法](docs/story-writing-continuity-across-encounters.md#问题和方法) · [早期研究协议](docs/lifespan-protocol.md) |
+| 看代理有没有读到自己的计划 | [第 91 轮复核与目录对照](experiment/memory-read-review.md) · [工具化记忆报告](experiment/AGENTIC-REPORT.md) |
 | 看代码怎么接起来 | [实现约定](docs/implementation-contract.md) · [接入说明](docs/integration.md) |
 | 接手继续研究 | [当前进展与早期交接](docs/handoff-to-codex.md) |
 | 下载并核对实验资料 | [解包与校验说明](DELIVERY.md) |
