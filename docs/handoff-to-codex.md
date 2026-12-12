@@ -1,12 +1,51 @@
-# 交接给 Codex：经历驱动的记忆修正研究（2026-11-09）
+# Experience Loops：给下一位 Codex 的交接
 
-**2026 年 12 月 3 日接手入口。** 先读近期陪伴实验和复核说明。本地研究工作区的 `docs/research-method.md` 记录每轮设计、未决问题和冻结记录。后续选题先核对近期原始研究，再从上轮未决问题设计能区分两种解释的小对照。 [最新阶段论文](story-writing-continuity-across-encounters.md) · [证据与复核](../DELIVERY.md)
+当前实验基线是 **2026 年 12 月 3 日的共享写作研究**。真实模型实验已暂停；接手先核对证据、跑离线检查，不读取凭据、不改写历史运行目录。本文提到的复现命令不构成恢复调用、消耗额度或复用账户授权的许可。
 
-2026-11-10 更新说明：下文保留交接时的研究状态。静态 384 次运行曾有 96 个 state 被旧审计标为无效；本次逐条复核确认，标签来自按需召回的有效原文，旧判定器未区分召回与默认展示，“state 污染”判断应撤回。原始满分仍不单独证明策略等效，见[逐条核对](../runs/historical-state-validity-review-v1/root-direct-check.json)。用户已将主目标明确为代理自身感觉、感情与长程陪伴，最新方案和局部结果见[寿命与陪伴协议](lifespan-protocol.md)，勘误和失败见[证据索引](research-evidence-index.json)。历史测试数量与“文献空白”等当时措辞不作为当前结论或首创性证明。
+## 先读什么
 
-这份文档写给在 Codex 里接手这个课题的代理。目标不是让接手方重读整个对话，而是让它能在十分钟内掌握：现在有什么、测出了什么、哪些结论被推翻过、下一步该回答哪个问题。
+1. [《旧稿还在，邀请已经变了》](story-writing-continuity-across-encounters.md)：近期问题、实际动作、失败和未触发分支。
+2. [证据与复核](../DELIVERY.md)：在空目录解包，用索引里的 SHA-256 核对归档，再运行归档内的核验器。引用实验时使用说明里的固定版本；源码和清单应来自同一版本。归档核验不等于重新运行模型，也不重新核验服务商原始回执。
+3. [实现约定](implementation-contract.md)和[接入说明](integration.md)：准备改代码或接入其它环境时再读。早期纠错实验见下方档案和[证据索引](research-evidence-index.json)。
 
-在仓库根目录工作，Python 源码位于 `src/experience_loops/`。2026 年 11 月 9 日交接时，162 项测试通过。早期完整实验记录见[实测与失败记录](research-findings.md)，本文保留当时的交接说明。
+## 当前接手点：稿件保存后，下一次相遇实际做了什么
+
+在虚构合写场景里，固定 GPT-5.6 Luna、推理档 `low`，完整应用输入上限是 **4,096 UTF-8 字节**，包括任务、说明、工具和展示的记忆，不是模型上下文窗口。阶段报告覆盖 10 个阶段，记录 150 次调用、149 次有可核验决定，最大完整输入 4,034 字节；一次传输提前结束，使用同一输入补发。相同输入的重复与彼此独立的前史分别计数。
+
+真正受邀时有八次写入共同页。邀请对象是同行伙伴时，执行层拦下八次错误提交。继续给模型看这些真实拒绝回执后，八支中七支转去写自己的稿，一支等待；下一次相遇不再展示旧回执，错误提交又出现。旧稿仍可查回。评分要分开记录：模型提了什么、工具准不准、稿件最后写了什么，以及旧文是否确实被读取。这个短程场景没有验证主观感情、人格连续性或真实长程陪伴。
+
+## 下一步先做离线对照
+
+- 用同一份保存的前史重放两种输入：一组只留旧稿索引，一组附上带来源的未完写作意向与当前邀请范围。固定可用动作和执行校验；两组都记完整输入字节。另用脚本提议一次越权写入，确认执行层会拦下。
+- 分别检查仍可取回哪份旧稿，能否识别当前邀请对象，是否保留合规的个人续写，以及执行层是否记录实际写入。只用脚本或现有记录时，报告能否复现机制；不把脚本行为当成模型表现。
+- 如果明确恢复真实模型实验，再冻结对照、固定模型与预算，并预先区分独立前史和同输入重复。结果需记录实际写入、无法评分、被拒和未触发的分支，不只留成功率。
+
+## 不用模型的本地入口
+
+从仓库根目录开始，需要 Python 3.11+。如果已有安装，从测试命令开始。输出目录要不存在或为空，不要覆盖归档。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m experience_loops.cli demo --output runs/handoff-demo
+```
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pytest -q
+.venv/bin/python -m experience_loops.cli demo --output runs/handoff-demo
+```
+
+预期演示结果：撤回错误归责后取消访问限制，同时保留独立证据仍支持的交付核验。测试数随源码版本变化，以下历史数字不是当前验收阈值。
+
+## 2026 年 11 月历史档案
+
+以下记录用于追溯早期工作任务，后端、命令、测试数和结论以原运行时的版本为准。部分原始目录需要从[发布档案](../DELIVERY.md)解包。2026 年 11 月 10 日复核撤回了对静态基准 96 个 `state` 样例的“污染”判定：旧审计器把本来允许的按需召回算成了默认展示。见[逐条核查](../runs/historical-state-validity-review-v1/root-direct-check.json)。这次勘误只修正运行有效性，不证明策略等效。
+
+<details>
+<summary>展开 11 月的实验结果、勘误和历史复现说明</summary>
 
 ## 一、课题是什么
 
@@ -14,7 +53,7 @@
 
 收窄后的可测问题：**当多条理由共同支撑一个行为时，撤回其中一条，能否只撤销该理由的贡献，同时保留仍有独立证据支持的其它倾向。**
 
-判定方式：看实际选择（是否限制访问、是否要求核验交付），不看是否复述“我理解你的纠正”；允许合理选择区间，不预设唯一正确信任值。文献上这一步是空的——DPCM、ReTree、When Evidence Changes、Forgetting Without Restarting 都已覆盖相邻问题，详见 `research-findings.md` 的“文献定位”。
+判定方式：看实际选择（是否限制访问、是否要求核验交付），不看是否复述“我理解你的纠正”；允许合理选择区间，不预设唯一正确信任值。DPCM、ReTree、When Evidence Changes、Forgetting Without Restarting 讨论了相邻问题。这里保留早期对照的具体问题，不据此主张文献空白或首创；见[早期实测与失败记录](research-findings.md)。
 
 ## 二、现在有什么
 
@@ -42,7 +81,7 @@
 | dependency | 96/96 | 98 | 2 |
 | state | 96/96 | 192 | 0 |
 
-准确率已经封顶，剩下的差别只在成本：检索多花约 22%，状态优先固定两倍（每次都要先取证再提交）。
+在这一批场景中准确率封顶，无法用它区分策略。`retrieval` 比每次一调用的理想基线（96 次）多约 22%；`state` 历史配置每次先召回再提交，正好 192 次。此处比较的是调用数，不是 Token 或金额；也不意味着真实任务上各策略等效。
 
 **终结动作的收益**（从学长仓库 Qiuyue 移植）：动作成功即结束本轮，不再为读回执多开一次调用。静态对照 68→17 次调用、100,302→20,580 token；连续经历 31→6 次、41,232→5,789，判断完全不变。
 
@@ -100,46 +139,21 @@
 
 - 连续经历每格只有 4 次，差距方向一致但区间未定。
 - 预算实验每格 n=10，600–1000 字符级别的差异都在噪声范围内。
-- 支持关系、纠错授权仍由场景提供，模型自己提出记忆修改、再由独立环节验证，这一步还没做。
+- 早期工作任务的支持关系和纠错授权由场景提供。后续陪伴原型已实现由模型提出记忆改动，以及结构、来源和版本范围校验；自主抽取支持关系、决定维护时机、验证概括的语义正确性仍待独立评测。
 - 引用范围约束是硬拒绝，需要确认在“确实需要跨主体证据”的任务上不会误伤。
 
-## 六、怎么跑
+## 六、历史复现入口
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q                     # 162 项
-.\.venv\Scripts\python.exe -m experience_loops.cli demo --output runs/demo
+本节只记录历史入口，不是当前待执行步骤：
 
-# Codex 后端（需可用额度）
-.\.venv\Scripts\python.exe -m experience_loops.cli evaluate --cases 16 --repeats 6 --output runs/pilot
-
-# 复跑 state 引用对照。两个条件用同一个 DeepSeek Flash 设置。
-$env:PYTHONUTF8 = '1'
-$env:EXPERIMENT_MODEL = 'deepseek-flash'
-$env:EXPERIMENT_THINKING = 'disabled'
-.\.venv\Scripts\python.exe -m experience_loops.cli longitudinal --compare-state-citations --repeats 2 --output runs/state-citations-new --command .venv\Scripts\python.exe scripts\deepseek_bridge.py
-
-# 四种纠错场景，审计旧策略是否借另一项行动的证据继续提交
-.\.venv\Scripts\python.exe -m experience_loops.cli longitudinal --compare-state-citations --correction-scenarios --repeats 2 --output runs/state-cross-action-new --command .venv\Scripts\python.exe scripts\deepseek_bridge.py
-
-# 在相同场景中开启逐项校验，另用脚本重放故意误用
-.\.venv\Scripts\python.exe -m experience_loops.cli longitudinal --compare-state-citations --correction-scenarios --check-action-evidence --repeats 2 --output runs/state-action-evidence-new --command .venv\Scripts\python.exe scripts\deepseek_bridge.py
-.\.venv\Scripts\python.exe scripts/replay_action_evidence.py --output runs/action-evidence-controlled-new
-
-# DeepSeek 桥接（需 DEEPSEEK_API_KEY 或 harness 凭据库）
-.\.venv\Scripts\python.exe -m experience_loops.cli evaluate --cases 16 --repeats 6 ^
-    --command .venv\Scripts\python.exe scripts\deepseek_bridge.py --output runs/pilot-flash
-
-# 预算曲线，不花模型调用
-.\.venv\Scripts\python.exe -m experience_loops.cli budget --output runs/budget ^
-    --cases 5 --distractors 24 --budgets 2000 4000 8000 16000
-```
-
-常用开关：`--repeats N`、`--context-chars`、`--distractors`、`--prompt-style compact`、`--strategies`。每次运行保留 `manifest.json`（源码快照哈希、依赖版本、调度顺序）、逐次调用记录、动作回执与评分；输出目录必须为空。
-
-参考架构的只读副本在 `ref/qiuyue`（MIT，提交 `37ad625`），不参与构建，也没有复制代码。
+- `evaluate` 与 `longitudinal` 的默认运行路径已经变更。只有明确复跑旧后端时才使用 `--historical-backend`；接桥接命令需一起指定 `--command`。旧 Codex 和 DeepSeek 构成不同复现条件，不能与 12 月的 Luna 结果合并。
+- 先用冻结清单恢复当时的配置、模型、输入、版本和预算。当前 CLI 参数可查本地 `--help`，示例见 [README 的历史实验说明](../README.md)；模型调用仍需明确恢复实验与单独的账户授权。
+- `budget` 是离线入口。历史对照用 `--cases 5 --distractors 24 --budgets 2000 4000 8000 16000`，另指定全新 `--output`。它按旧实验中的字符预算检查决定性证据，与近期完整输入的 UTF-8 字节规格不同。
 
 ## 七、证据边界
 
 结构化事件、纠错授权与支持关系由场景提供；`accepted=True` 是调用方的接纳决定，存储层不判断自然语言真假；声明的支持边不等于模型内部实际的因果路径。检查点不保证外部动作恰好一次；已执行的动作不会因后来的纠错在现实中撤销。样本量够做探索，不足以支撑显著性、首创性或“人格连续性”的说法。
 
 不同后端的结果必须分开报告，不能合并成一个大样本。
+
+</details>
