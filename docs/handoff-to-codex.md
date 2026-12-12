@@ -42,7 +42,7 @@ python3 -m venv .venv
 
 ## 2026 年 11 月历史档案
 
-以下记录用于追溯早期工作任务，后端、命令、测试数和结论以原运行时的版本为准。部分原始目录需要从[发布档案](../DELIVERY.md)解包。2026 年 11 月 10 日复核撤回了对静态基准 96 个 `state` 样例的“污染”判定：旧审计器把本来允许的按需召回算成了默认展示。见[逐条核查](../runs/historical-state-validity-review-v1/root-direct-check.json)。这次勘误只修正运行有效性，不证明策略等效。
+以下记录用于追溯早期工作任务，后端、命令、测试数和结论以原运行时的版本为准。已公开资料可从[发布档案](../DELIVERY.md)解包。下文 `runs/state-citations-*`、`runs/state-cross-action-flash` 只标识历史工作区记录，不在公开主分支及分卷归档索引内。2026 年 11 月 10 日复核撤回了对静态基准 96 个 `state` 样例的“污染”判定：旧审计器把本来允许的按需召回算成了默认展示。见[逐条核查](../runs/historical-state-validity-review-v1/root-direct-check.json)。这次勘误只修正运行有效性，不证明策略等效。
 
 <details>
 <summary>展开 11 月的实验结果、勘误和历史复现说明</summary>
