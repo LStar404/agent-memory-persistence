@@ -32,6 +32,17 @@ def _json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
+def _runtime_owner(action_id: str) -> str | None:
+    """Runtime IDs end in /model/<step> or /tool/<step>. Run IDs can contain slashes."""
+    parts = action_id.rsplit("/", 2)
+    if len(parts) != 3:
+        return None
+    run_id, kind, step = parts
+    if kind in ("model", "tool") and step.isascii() and step.isdecimal():
+        return run_id
+    return None
+
+
 class _ActionLock:
     """Nonblocking process lock; lock files are retained to avoid inode races."""
 
@@ -105,6 +116,7 @@ class ActionJournal:
         self._closed = False
         self._db = sqlite3.connect(db_path, timeout=10, isolation_level=None, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
+        self._db.create_function("runtime_owner", 1, _runtime_owner, deterministic=True)
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=FULL")
         self._db.execute(
@@ -147,19 +159,22 @@ class ActionJournal:
         }
 
     def pending(self, prefix: str | None = None, limit: int = 8) -> list[dict[str, Any]]:
-        """Unresolved actions, supplied directly instead of through recall.
+        """Unresolved actions matching a literal, case-sensitive prefix, including custom IDs."""
+        return self._pending(prefix or "", limit, exact_run=False)
 
-        Continuing state must not depend on a lucky retrieval hit: an action whose
-        outcome was never confirmed has to be visible to the next decision.
-        """
-        query = ("SELECT * FROM action_receipts WHERE status != 'succeeded'"
-                 + (" AND action_id LIKE ?" if prefix else "")
-                 + " ORDER BY updated_at DESC LIMIT ?")
-        params: tuple[Any, ...] = ((prefix + "%", limit) if prefix else (limit,))
+    def pending_for_run(self, run_id: str, limit: int = 8) -> list[dict[str, Any]]:
+        """Unconfirmed runtime actions for exactly this run, excluding nested runs."""
+        return self._pending(run_id, limit, exact_run=True)
+
+    def _pending(self, key: str, limit: int, *, exact_run: bool) -> list[dict[str, Any]]:
+        # Scope before LIMIT so newer actions in another run cannot hide a pending receipt.
+        match = "runtime_owner(action_id) = ?" if exact_run else "instr(action_id, ?) = 1"
+        query = ("SELECT * FROM action_receipts WHERE status != 'succeeded' AND "
+                 + match + " ORDER BY updated_at DESC, rowid DESC LIMIT ?")
         with self._mutex:
             if self._closed:
                 raise RuntimeError("ActionJournal is closed")
-            rows = self._db.execute(query, params).fetchall()
+            rows = self._db.execute(query, (key, limit)).fetchall()
         return [self._receipt(row) for row in rows]
 
     def close(self) -> None:

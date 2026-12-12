@@ -10,7 +10,7 @@
 
 这就是 Experience Loops 想慢慢探索的事。底模保持固定，工作窗口也有上限；我们尝试让经历留下来，让新的理解有机会生长。
 
-[📖 最新论文](docs/story-writing-continuity-across-encounters.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [📦 证据与复核](DELIVERY.md)
+[📖 最新论文](docs/story-writing-continuity-across-encounters.md) · [🧭 哲学架构](docs/philosophical-agent-architecture.md) · [🔎 记忆架构与离线示例](docs/memory-architecture.md) · [📦 证据与复核](DELIVERY.md)
 
 ## 🐾 我们想留住什么
 

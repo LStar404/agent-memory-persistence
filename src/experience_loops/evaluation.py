@@ -19,12 +19,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .memory import MemoryStore
+from .memory_access import EXPERIMENTAL_STRATEGIES, STRATEGIES, trim_recall
 
 
-STRATEGIES = ("retrieval", "reread", "dependency", "state")
-# Experimental conditions are accepted only when named explicitly; the default
-# four-condition comparison is unchanged.
-EXPERIMENTAL_STRATEGIES = ("state_plus", "state_evidence", "state_filler", "state_evidence_mismatch")
 # Unrelated records inserted just before the delayed_stale replay, by dose.
 DOSE_RECORDS = {"near": 0, "edge": 6, "far": 14}
 DOSE_TEXT = ("Administrative log entry {index}: a badge reprint, a catering order and a printer-queue "
@@ -252,6 +249,14 @@ class _RecordingModel:
                 _write(path, call)
 
 
+def _whole_evidence(record):
+    return (isinstance(record, dict)
+            and all(isinstance(record.get(k), str) and record[k].strip()
+                    for k in ("id", "kind", "status", "text", "source", "subject", "dimension"))
+            and record.get("accepted") is True and record.get("support_sets") == []
+            and all(type(record.get(k)) is int for k in ("created_revision", "updated_revision")))
+
+
 def comparative_validity(calls: list[dict], strategy: str,
                          receipts: dict[str, dict] | None = None) -> dict:
     """Audit actual model inputs; this is separate from behavioral correctness.
@@ -261,6 +266,7 @@ def comparative_validity(calls: list[dict], strategy: str,
     """
     if strategy not in STRATEGIES + EXPERIMENTAL_STRATEGIES:
         raise ValueError("Unknown comparison strategy")
+    require_receipts = receipts is not None
     receipts = receipts or {}
     violations, unverified = [], []
     checked = 0
@@ -290,6 +296,8 @@ def comparative_validity(calls: list[dict], strategy: str,
                                and record["status"] in {"retracted", "stale"})
                 else:
                     allowed = record["status"] == "active" and (record["kind"] == "evidence") == recalled
+            elif strategy == "indexed":
+                allowed = recalled and record["kind"] == "evidence" and record["status"] == "active"
             elif strategy == "reread":
                 allowed = record["kind"] == "evidence" and record["status"] == "active"
             else:
@@ -307,6 +315,16 @@ def comparative_validity(calls: list[dict], strategy: str,
             unverified.append({"location": location, "reason": "missing context"})
             continue
         check_records(context.get("memory"), f"{location}/memory")
+        if strategy == "indexed":
+            if context.get("since_last_decision"):
+                violations.append({"location": location, "reason": "indexed view exposed a state delta"})
+            entries = context.get("memory_index")
+            if not isinstance(entries, list):
+                unverified.append({"location": location, "reason": "missing memory index"})
+            elif (len(entries) > 6 or any(not isinstance(item, dict) or set(item) != {"id", "dimension"}
+                                          or not all(isinstance(v, str) and v.strip() for v in item.values())
+                                          for item in entries)):
+                violations.append({"location": location, "reason": "invalid memory index fields"})
         observations = context.get("observations")
         if not isinstance(observations, list):
             unverified.append({"location": f"{location}/observations", "reason": "missing observations"})
@@ -319,13 +337,35 @@ def comparative_validity(calls: list[dict], strategy: str,
             if observation.get("tool") != "recall":
                 continue
             result = observation.get("result")
+            if strategy == "indexed":
+                shown = result.get("records") if isinstance(result, dict) else None
+                if (not isinstance(shown, list) or not all(_whole_evidence(r) for r in shown)
+                        or observation.get("result_ids") != [r["id"] for r in shown]):
+                    violations.append({"location": where, "reason": "indexed read requires whole rows and exact IDs"})
+                    continue
+                if not observation.get("truncated"):
+                    encoded = _encoded(result)
+                    receipt = receipts.get(observation.get("action_id")) or {}
+                    if (hashlib.sha256(encoded.encode("utf-8")).hexdigest() != observation.get("result_sha256")
+                            or (require_receipts and (
+                                receipt.get("status") != "succeeded" or receipt.get("tool") != "recall"
+                                or receipt.get("action_id") != observation.get("action_id")
+                                or _encoded(receipt.get("result")) != encoded))):
+                        unverified.append({"location": where, "reason": "indexed recall did not match its digest or receipt"})
             if observation.get("truncated"):
                 receipt = receipts.get(observation.get("action_id")) or {}
                 full = receipt.get("result")
                 encoded = _encoded(full)
+                matches = isinstance(result, str) and bool(result) and encoded.startswith(result)
+                if (isinstance(result, dict) and isinstance(result.get("records"), list)
+                        and isinstance(full, dict) and isinstance(full.get("records"), list)
+                        and type(full.get("omitted_records", 0)) is int):
+                    count = len(result["records"])
+                    matches = count < len(full["records"]) and _encoded(result) == _encoded(
+                        trim_recall(full, count, newest=strategy == "indexed" or full.get("omitted_records", 0) > 0))
                 if (receipt.get("status") != "succeeded" or receipt.get("tool") != "recall"
                         or receipt.get("action_id") != observation.get("action_id")
-                        or not isinstance(result, str) or not encoded.startswith(result)
+                        or not matches
                         or hashlib.sha256(encoded.encode("utf-8")).hexdigest() != observation.get("result_sha256")):
                     unverified.append({"location": where, "reason": "truncated recall lacks a matching full receipt"})
                     continue

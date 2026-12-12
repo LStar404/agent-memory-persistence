@@ -284,6 +284,97 @@ def current_intentions(state):
     return deepcopy(list(_current(state["events"]).values()))
 
 
+def _bounded_view(view, cap):
+    size = len(_encoded(view).encode("utf-8"))
+    if size > cap:
+        return {"view": None, "bytes": size, "error": "input_budget_exceeded"}
+    return {"view": view, "bytes": size, "error": None}
+
+
+def intention_directory(state, *, cap=4096, limit=6):
+    """List latest revisions first, including paused and dropped intentions.
+
+    Only view goes into the request. The host reserves room for the surrounding
+    request before setting cap and checks the complete serialized input.
+    """
+    _integer(cap, "Byte cap")
+    _integer(limit, "Entry limit")
+    events = validate_state(state)["events"]
+    heads = _current(events)
+    entries = []
+    view = {"intentions": entries, "omitted": len(heads)}
+    for event in reversed(events):
+        if len(entries) == limit:
+            break
+        head = heads.pop(event.get("intention_id"), None)
+        if head is None:
+            continue
+        entries.append({k: head[k] for k in ("id", "version", "status")})
+        view["omitted"] -= 1
+        if _bounded_view(view, cap)["error"]:
+            entries.pop()
+            view["omitted"] += 1
+            break
+    return _bounded_view(view, cap)
+
+
+def _intention_view(events, key, version):
+    revisions = [e for e in events if e["kind"] == "intention" and e["intention_id"] == key
+                 and (version is None or e["version"] <= version)]
+    if not revisions or (version is not None and revisions[-1]["version"] != version):
+        return None
+    item = _current(revisions)[key]
+    origins = {item[k] for k in ("text_event_id", "scope_event_id", "status_event_id", "latest_event_id")}
+    return {"intention": item, "events": [e for e in revisions if e["id"] in origins]}
+
+
+def open_intention(state, intention_id, *, version=None, cap=4096):
+    """Open exactly one version and its complete field origins, or show nothing.
+
+    Omit version for the current head. References inside events remain pointers.
+    On overflow bytes is the cost of the whole refused view.
+    """
+    _text(intention_id, "Intention ID")
+    if version is not None:
+        _integer(version, "Version", 1)
+    _integer(cap, "Byte cap")
+    view = _intention_view(validate_state(state)["events"], intention_id, version)
+    if view is None:
+        return {"view": None, "bytes": 0, "error": "not_found"}
+    return _bounded_view(view, cap)
+
+
+def revise_opened_intention(decision, state, *, displayed, cap=4096, other_visible_events=None):
+    """Optional stricter revision path using the host's actual displayed view.
+
+    The host must supply the view from the decision input, never model claims.
+    Matching the archive alone cannot prove that the model received the view.
+    Additional complete events (e.g. a new notice) must come from the same input.
+    The host reserves space for them before passing the remaining view cap.
+    """
+    _integer(cap, "Byte cap")
+    before = validate_state(state)
+    try:
+        if (not isinstance(decision, dict) or decision.get("kind") != "tool"
+                or decision.get("tool") != "revise_intention"
+                or not isinstance(decision.get("arguments"), dict)):
+            raise ValueError("Expected an explicit intention revision")
+        if other_visible_events is not None and not isinstance(other_visible_events, list):
+            raise ValueError("Additional displayed events must be a list")
+        args = decision["arguments"]
+        key = _text(args.get("id"), "Intention ID")
+        base = _integer(args.get("base_version"), "Base version", 1)
+        view = _intention_view(before["events"], key, None)
+        if view is None or view["intention"]["version"] != base:
+            raise ValueError("Unknown intention or stale base version")
+        if _bounded_view(view, cap)["error"] or _encoded(_json(displayed)) != _encoded(view):
+            raise ValueError("Expected the complete displayed current intention and its field origins")
+    except ValueError as exc:
+        return before, {"kind": "expression_rejected", "error": str(exc), "proposal": deepcopy(decision)}, "rejected"
+    return apply_expression(decision, before,
+                            visible_events=displayed["events"] + (other_visible_events or []))
+
+
 def project_view(state, mode="chronological"):
     """Same whole event set/fields, once each; linked order adds no assertions."""
     state = validate_state(state)

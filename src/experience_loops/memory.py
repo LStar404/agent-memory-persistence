@@ -34,6 +34,11 @@ def _text(value: Any, name: str) -> str:
     return value
 
 
+def _check_limit(limit: int) -> None:
+    if type(limit) is not int or not 0 <= limit < 2**63:
+        raise ValueError("limit must be a nonnegative signed 64-bit integer")
+
+
 def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
@@ -85,6 +90,10 @@ class MemoryStore:
                 "cursor INTEGER NOT NULL CHECK(cursor >= 0))"
             )
             self._connection.execute(
+                "CREATE TABLE IF NOT EXISTS memory_scoped_cursors "
+                "(scope TEXT PRIMARY KEY, cursor INTEGER NOT NULL CHECK(cursor >= 0))"
+            )
+            self._connection.execute(
                 "CREATE TABLE IF NOT EXISTS memory_meta "
                 "(singleton INTEGER PRIMARY KEY CHECK(singleton = 1), "
                 "revision INTEGER NOT NULL CHECK(revision >= 0))"
@@ -109,6 +118,12 @@ class MemoryStore:
                     created_revision INTEGER NOT NULL,
                     updated_revision INTEGER NOT NULL
                 )"""
+            )
+            # Cover both newest-first directory reads and exact scope counts.
+            self._connection.execute(
+                """CREATE INDEX IF NOT EXISTS memory_active_evidence_scope
+                   ON memory_records(subject, dimension, sequence, record_id)
+                   WHERE status = 'active' AND kind = 'evidence'"""
             )
             self._connection.execute(
                 """CREATE TABLE IF NOT EXISTS memory_retractions (
@@ -146,27 +161,47 @@ class MemoryStore:
             "SELECT revision FROM memory_meta WHERE singleton = 1"
         ).fetchone()[0]
 
-    def read_cursor(self) -> int:
-        """Revision up to which a previous decision has already been shown.
+    @staticmethod
+    def _cursor_scope(subject, dimension):
+        # Keep the original singleton for unscoped runs and historical pilots.
+        if subject is None and dimension is None:
+            return "memory_cursor", "singleton", 1
+        if subject is not None:
+            _text(subject, "subject")
+        if dimension is not None:
+            _text(dimension, "dimension")
+        return "memory_scoped_cursors", "scope", _json([subject, dimension])
 
-        A state-first agent keeps conclusions out of the archive, but it still has
-        to notice what happened since it last thought. The cursor is that horizon;
-        it lives with the memory so it survives new runs and process restarts.
-        """
+    def read_cursor(self, *, subject=None, dimension=None) -> int:
+        """Last decision boundary for exactly this view, or zero if not yet opened."""
+        table, column, key = self._cursor_scope(subject, dimension)
         with self._lock:
             row = self._connection.execute(
-                "SELECT cursor FROM memory_cursor WHERE singleton = 1"
+                f"SELECT cursor FROM {table} WHERE {column} = ?", (key,)
             ).fetchone()
             return row["cursor"] if row else 0
 
-    def write_cursor(self, revision: int) -> None:
+    def start_cursor(self, *, subject=None, dimension=None) -> int:
+        """Freeze the first prehistory boundary, including an empty revision zero."""
+        table, column, key = self._cursor_scope(subject, dimension)
+        with self._transaction():
+            self._connection.execute(
+                f"INSERT OR IGNORE INTO {table}({column}, cursor) VALUES(?, ?)",
+                (key, self._revision()),
+            )
+            return self.read_cursor(subject=subject, dimension=dimension)
+
+    def write_cursor(self, revision: int, *, subject=None, dimension=None,
+                     require_current: bool = False) -> None:
+        """Require the verified revision at runtime. Pilots may reset a fixed boundary."""
         if type(revision) is not int or revision < 0:
             raise ValueError("cursor must be a non-negative integer")
-        with self._lock:
+        table, column, key = self._cursor_scope(subject, dimension)
+        with self._transaction(revision if require_current else None):
             self._connection.execute(
-                "INSERT INTO memory_cursor(singleton, cursor) VALUES(1, ?) "
-                "ON CONFLICT(singleton) DO UPDATE SET cursor = excluded.cursor",
-                (revision,),
+                f"INSERT INTO {table}({column}, cursor) VALUES(?, ?) "
+                f"ON CONFLICT({column}) DO UPDATE SET cursor = excluded.cursor",
+                (key, revision),
             )
 
     @property
@@ -216,34 +251,145 @@ class MemoryStore:
                 ).fetchall()
             ]
 
-    def recent_evidence(
-        self, limit: int, *, self_only: bool = False,
-    ) -> list[dict[str, Any]]:
-        """Read the latest active observations in chronological order."""
-        if type(limit) is not int or not 0 <= limit < 2**63:
-            raise ValueError("limit must be a nonnegative signed 64-bit integer")
-        if not isinstance(self_only, bool):
-            raise ValueError("self_only must be a boolean")
-        query = "SELECT * FROM memory_records WHERE kind = 'evidence' AND status = 'active'"
-        if self_only:
-            query += " AND source = 'self'"
-        with self._lock:
-            rows = self._connection.execute(
-                query + " ORDER BY sequence DESC LIMIT ?", (limit,),
-            ).fetchall()
-            return [self._record(row) for row in reversed(rows)]
-
-    def snapshot(self) -> dict[str, Any]:
-        """Read records and their revision from one SQLite read transaction."""
+    @contextmanager
+    def _read_transaction(self) -> Iterator[None]:
         with self._lock:
             self._connection.execute("BEGIN")
             try:
-                result = {"revision": self._revision(), "records": self.records()}
+                yield
                 self._connection.execute("COMMIT")
-                return result
             except BaseException:
                 self._connection.execute("ROLLBACK")
                 raise
+
+    def _window_records(
+        self, where: str, parameters: list[str], limit: int | None, *, metadata_only: bool,
+    ) -> list[dict[str, Any]]:
+        """Read filtered rows under the caller's lock. Never fetch bodies for an index."""
+        columns = "record_id AS id, dimension" if metadata_only else "*"
+        query = f"SELECT {columns} FROM memory_records{where} ORDER BY sequence"
+        if limit is None:
+            rows = self._connection.execute(query, parameters)
+        else:
+            rows = reversed(self._connection.execute(
+                query + " DESC LIMIT ?", (*parameters, limit),
+            ).fetchall())
+        return [dict(row) if metadata_only else self._record(row) for row in rows]
+
+    def recent_evidence(
+        self, limit: int, *, self_only: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Read recent active observations in one query, without counting older rows."""
+        _check_limit(limit)
+        if not isinstance(self_only, bool):
+            raise ValueError("self_only must be a boolean")
+        where = " WHERE kind = 'evidence' AND status = 'active'"
+        if self_only:
+            where += " AND source = 'self'"
+        with self._lock:
+            return self._window_records(where, [], limit, metadata_only=False)
+
+    def read_window(
+        self, *, subject: str | None = None, dimension: str | None = None,
+        kind: str | None = None, record_id: str | None = None, limit: int | None = None,
+        active_only: bool = True, self_only: bool = False, metadata_only: bool = False,
+    ) -> dict[str, Any]:
+        """Read the latest matching records in chronological order at one revision.
+
+        Omissions count matching rows outside the limit or hidden because their
+        dependencies cannot be resolved within the requested scope. The special
+        kind "derived" includes all non-evidence records. Metadata entries
+        contain only the record ID and dimension. Within a subject or dimension,
+        suppress entire support alternatives crossing the requested scope.
+        Stored records and the support graph remain unchanged.
+        """
+        if limit is not None:
+            _check_limit(limit)
+        for name, flag in (("active_only", active_only), ("self_only", self_only),
+                           ("metadata_only", metadata_only)):
+            if not isinstance(flag, bool):
+                raise ValueError(f"{name} must be a boolean")
+
+        filters, parameters = [], []
+        if active_only:
+            filters.append("status = 'active'")
+        if self_only:
+            filters.append("source = 'self'")
+        if kind == "derived":
+            filters.append("kind != 'evidence'")
+        elif kind is not None:
+            filters.append("kind = ?")
+            parameters.append(_text(kind, "kind"))
+        for field, value in (("subject", subject), ("dimension", dimension), ("record_id", record_id)):
+            if value is not None:
+                filters.append(f"{field} = ?")
+                parameters.append(_text(value, field))
+        where = " WHERE " + " AND ".join(filters) if filters else ""
+
+        with self._read_transaction():
+            revision = self._revision()
+            records = self._window_records(where, parameters, limit, metadata_only=metadata_only)
+            omitted = 0
+            # A short window or a unique ID already gives the exact count.
+            if limit == len(records) and (record_id is None or limit == 0):
+                total = self._connection.execute(
+                    "SELECT COUNT(*) FROM memory_records" + where, parameters,
+                ).fetchone()[0]
+                omitted = total - len(records)
+            if (not metadata_only and (subject is not None or dimension is not None)
+                    and any(r["support_sets"] for r in records)):
+                visible = self._scope_supports(records, subject, dimension)
+                omitted += len(records) - len(visible)
+                records = visible
+            return {"revision": revision, "records": records, "omitted_records": omitted}
+
+    def _scope_supports(self, records, subject, dimension):
+        """Hide pointers outside the window's scope without weakening any AND branch."""
+        """Project whole support paths. A scoped claim must have a scoped basis.
+
+        Walk the immutable DAG bottom-up, including ancestors outside a limited
+        window. Only metadata is needed for those ancestors. A stale in-scope
+        alternative cannot rescue an active claim based on a hidden source.
+        """
+        nodes = {r["id"]: r for r in records}
+        visible = {}
+        stack = list(reversed(nodes))
+        while stack:
+            key = stack[-1]
+            if key in visible:
+                stack.pop()
+                continue
+            if key not in nodes:
+                row = self._connection.execute(
+                    "SELECT subject, dimension, status, support_sets FROM memory_records WHERE record_id = ?",
+                    (key,),
+                ).fetchone()
+                if (row is None or (subject is not None and row["subject"] != subject)
+                        or (dimension is not None and row["dimension"] != dimension)):
+                    visible[key] = False
+                    continue
+                nodes[key] = {"status": row["status"], "support_sets": json.loads(row["support_sets"])}
+            record = nodes[key]
+            branches = record["support_sets"]
+            if not branches:
+                visible[key] = True
+                continue
+            pending = {member for branch in branches for member in branch if member not in visible}
+            if pending:
+                stack.extend(pending)
+                continue
+            kept = [branch for branch in branches if all(visible[m] for m in branch)]
+            visible[key] = any(record["status"] != "active"
+                               or all(nodes[m]["status"] == "active" for m in branch) for branch in kept)
+            if len(kept) < len(branches):
+                record["support_sets"] = kept
+                record["omitted_support_sets"] = len(branches) - len(kept)
+        return [r for r in records if visible[r["id"]]]
+
+    def snapshot(self) -> dict[str, Any]:
+        """Read records and their revision from one SQLite read transaction."""
+        with self._read_transaction():
+            return {"revision": self._revision(), "records": self.records()}
 
     def _insert(self, payload: dict[str, Any], status: str,
                 revision: int | None = None) -> dict[str, Any]:

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from experience_loops.memory import MemoryStore
+from experience_loops.memory_access import evidence_directory, recall_window
 from tool_memory_loop import run_loop
 
 
@@ -48,6 +49,41 @@ def benchmark_recent(sizes=(6, 1000, 10000), repeats=31):
                          "median_ms": {name: round(median(ns) / 1e6, 4)
                                        for name, ns in times.items()}})
     return rows
+
+
+def benchmark_scoped(n=10000, repeats=31):
+    """Match an indexed opening and one exact read to full-snapshot equivalents."""
+    scope = {"subject": "reader-0", "dimension": "note"}
+    with closing(MemoryStore(":memory:")) as store:
+        for i in range(n):
+            store.put_evidence(str(i), f"第 {i} 次观察", f"reader-{i % 100}", "note", "self")
+
+        def materialize(directory):
+            snapshot = store.snapshot()
+            rows = [r for r in snapshot["records"] if r["kind"] == "evidence"
+                    and r["status"] == "active" and all(r[k] == v for k, v in scope.items())]
+            if not directory:
+                rows = [r for r in rows if r["id"] == "0"]
+                return {**snapshot, "records": rows, "omitted_records": 0}
+            pointers = [{"id": r["id"], "dimension": r["dimension"]} for r in rows[:-7:-1]]
+            return {**snapshot, "records": pointers, "omitted_records": len(rows) - len(pointers)}
+
+        timings = {}
+        for name, read in (("directory", lambda: evidence_directory(store, **scope)),
+                           ("exact", lambda: recall_window(store, {"id": "0"}, strategy="indexed", **scope))):
+            calls = [("snapshot", lambda: materialize(name == "directory")), ("window", read)]
+            expected = read()
+            samples = {label: [] for label, _ in calls}
+            for turn in range(repeats):
+                for label, fn in calls if turn % 2 == 0 else reversed(calls):
+                    start = perf_counter_ns()
+                    result = fn()
+                    elapsed = perf_counter_ns() - start
+                    if result != expected:
+                        raise AssertionError("scoped read differs from snapshot")
+                    samples[label].append(elapsed)
+            timings[name] = {label: round(median(ns) / 1e6, 4) for label, ns in samples.items()}
+        return {"records": n, "subjects": 100, "repeats": repeats, "median_ms": timings}
 
 
 def probe(store, indexed, query, *, prefix=""):
@@ -94,5 +130,6 @@ def scripted_reads():
 
 
 if __name__ == "__main__":
-    print(json.dumps({"scripted_reads": scripted_reads(), "recent": benchmark_recent()},
+    print(json.dumps({"scripted_reads": scripted_reads(), "recent": benchmark_recent(),
+                      "scoped": benchmark_scoped()},
                      ensure_ascii=False, indent=2))

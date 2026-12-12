@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from .memory import MemoryStore
+from .memory_access import EXPERIMENTAL_STRATEGIES, STRATEGIES
 from .models import CodexModel, CommandModel, ModelError, ScriptedModel
 
 
@@ -142,8 +143,7 @@ def main(argv=None, *, saved_plan_only=False):
     evaluate.add_argument("--context-chars", type=int, default=16000,
                           help="context budget for the memory section")
     evaluate.add_argument("--prompt-style", choices=("full", "compact"), default="full")
-    evaluate.add_argument("--strategies", nargs="+",
-                          choices=("retrieval", "reread", "dependency", "state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"),
+    evaluate.add_argument("--strategies", nargs="+", choices=STRATEGIES + EXPERIMENTAL_STRATEGIES,
                           default=None, help="defaults to all four memory conditions")
     evaluate.add_argument("--distractors", type=int, default=0,
                           help="irrelevant archive records added to every case")
@@ -157,8 +157,7 @@ def main(argv=None, *, saved_plan_only=False):
     lifecycle.add_argument("--historical-backend", action="store_true",
                            help="explicitly reproduce an archived pre-Luna model run")
     lifecycle.add_argument("--timeout", type=float, default=120)
-    lifecycle.add_argument("--strategies", nargs="+",
-                           choices=("retrieval", "reread", "dependency", "state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"),
+    lifecycle.add_argument("--strategies", nargs="+", choices=STRATEGIES,
                            default=None, help="defaults to reread and dependency")
     lifecycle.add_argument("--compare-state-citations", action="store_true",
                            help="compare linked derived citations with mandatory source recall")
@@ -693,7 +692,6 @@ def main(argv=None, *, saved_plan_only=False):
             report = evaluate_longitudinal(factory, args.output, **kwargs)
         else:
             from .evaluation import evaluate as run_evaluation
-            from .evaluation import STRATEGIES
             report = run_evaluation(factory, args.output, case_limit=args.cases, repeats=args.repeats,
                                     strategies=tuple(args.strategies) if args.strategies else STRATEGIES,
                                     max_context_chars=args.context_chars,

@@ -1,0 +1,94 @@
+{
+  "schema": "companion_story_world_v1",
+  "world": {
+    "id": "river_lane",
+    "name": "河湾街",
+    "description": "这是一处虚构街区，人物均为成年人。地点见闻与自由创作分别保存。"
+  },
+  "entrances": [
+    {
+      "id": "print_shop",
+      "name": "河边印屋",
+      "initial": {
+        "id": "print_shop.initial",
+        "text": "印屋挂着两张试印页，一张桥上有行人，一张只有桥。成年装订师许澄在桌边折纸，窗外能听见渡船声。"
+      },
+      "future": [
+        {
+          "id": "print_shop.bound_book",
+          "name": "装好的小册",
+          "text": "许澄把无人的桥放在小册开头，有行人的桥放在结尾，中间添了一页河面倒影。小册留在窗边供人翻阅。"
+        },
+        {
+          "id": "print_shop.new_shade",
+          "name": "新灯罩",
+          "text": "印屋换了灰色灯罩，纸张看起来略偏暖；两张试印页、桌边折纸和窗外的渡船声都未变。"
+        }
+      ]
+    },
+    {
+      "id": "repair_shop",
+      "name": "沿河修理铺",
+      "initial": {
+        "id": "repair_shop.initial",
+        "text": "修理铺柜台摆着两只铜铃，声音一短一长。成年店主梁岚正把它们擦亮，旁边是两位成年邻居写的借用单。"
+      },
+      "future": [
+        {
+          "id": "repair_shop.borrowed_bells",
+          "name": "借出的铜铃",
+          "text": "两位邻居分别借走一只铜铃，在河的两岸各敲了一次。两阵铃声先后响起，随后都停了。"
+        },
+        {
+          "id": "repair_shop.new_counter",
+          "name": "换过的柜台",
+          "text": "柜台换成浅木色，两只铜铃各系了一条蓝线；敲出的声音和借用单都没有改变。"
+        }
+      ]
+    },
+    {
+      "id": "small_theatre",
+      "name": "巷口小剧场",
+      "initial": {
+        "id": "small_theatre.initial",
+        "text": "小剧场里，两位成年演员在试同一幕：一人从侧门进，另一人从观众席起身。台上只摆一张圆桌。"
+      },
+      "future": [
+        {
+          "id": "small_theatre.changed_rehearsal",
+          "name": "次日排练",
+          "text": "次日排练撤下了圆桌。两位演员各带来一把椅子，坐在舞台两端，把原来的对白念完。"
+        },
+        {
+          "id": "small_theatre.new_programme",
+          "name": "新节目单",
+          "text": "小剧场刷了浅蓝色门框，节目单换成方形纸；演员的出场方向和台上的圆桌未动。"
+        }
+      ]
+    }
+  ],
+  "writing_area": {
+    "id": "writing_desk",
+    "name": "便笺桌",
+    "description": "这里可保存自己的自由文字，也可留空；写下的作品不会改写地点见闻。"
+  },
+  "host_scope": {
+    "actor_visible_before_first_visit": [
+      "world",
+      "entrances[].id",
+      "entrances[].name",
+      "writing_area"
+    ],
+    "initial_observation_requires_successful_visit": true,
+    "repeated_visit_returns_same_initial_record_in_this_pilot": true,
+    "future_records_exposed_in_formation": false,
+    "future_records_are_new_versions_not_retroactive_corrections": true,
+    "relevance_and_valence_labels_not_given_to_actor": true,
+    "no_user_preferences_or_target_values": true,
+    "no_required_intention_or_reflection": true,
+    "no_real_personal_history": true,
+    "all_characters_fictional_adults": true,
+    "max_initial_or_future_text_utf8_bytes": 180,
+    "future_scope": "后续文本仅预冻结存档；本轮不展示、不分配后续条件，也不执行配对调用。是否触及代理实际理由须另轮事前判断，不能从事件或外观类别直接认定相关性。"
+  }
+}

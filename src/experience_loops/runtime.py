@@ -18,7 +18,11 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from .actions import ActionJournal
-from .memory import MemoryStore
+from .memory import MemoryStore, RevisionConflict
+from .memory_access import (
+    EXPERIMENTAL_STRATEGIES, STATE_STRATEGIES, STRATEGIES,
+    evidence_directory, recall_window, trim_recall,
+)
 from .models import ModelError
 
 MAX_OBSERVATION_IDS = 200
@@ -234,6 +238,7 @@ class LoopState(TypedDict, total=False):
     action_evidence_rejections: int
     action_evidence_rejection_details: dict[str, list[str]]
     memory_revision: int
+    decision_cursor: int
     context: dict
     decision: dict
     pending_action_id: str
@@ -304,17 +309,16 @@ class ExperienceLoop:
 
     def run(self, run_id: str, task: str, strategy="dependency", subject=None, dimension=None,
             focus_subject=None, state_citations="legacy") -> dict:
-        if strategy not in {"dependency", "retrieval", "reread", "state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"}:
+        for name, value in (("subject", subject), ("dimension", dimension), ("focus_subject", focus_subject)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be nonblank text or None")
+        if strategy not in STRATEGIES + EXPERIMENTAL_STRATEGIES:
             raise ValueError("unknown memory strategy")
         if state_citations not in {"legacy", "linked", "source"} or (
             strategy not in {"state", "state_evidence", "state_filler", "state_evidence_mismatch"} and state_citations != "legacy"
         ):
             raise ValueError("state_citations must be legacy, linked or source (state only)")
         config = self._config(run_id)
-        if strategy in {"state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"} and self.memory.read_cursor() == 0:
-            # Everything already in the archive predates this agent's first thought;
-            # only what arrives later counts as news.
-            self.memory.write_cursor(self.memory.revision)
         existing = self.graph.get_state(config)
         if existing.values:
             same = (existing.values["task"], existing.values["strategy"], existing.values.get("subject"),
@@ -334,6 +338,9 @@ class ExperienceLoop:
             "model_metadata": [], "usage_by_call": {}, "pending_model_id": "",
             "answer": "",
         }
+        if strategy in STATE_STRATEGIES:
+            # A concurrent decision cannot change the starting boundary of this run.
+            initial["decision_cursor"] = self.memory.start_cursor(subject=subject, dimension=dimension)
         return dict(self.graph.invoke(initial, config))
 
     def resume(self, run_id: str) -> dict:
@@ -346,7 +353,7 @@ class ExperienceLoop:
         if snapshot.values.get("status") == "needs_reconciliation":
             pending = snapshot.values.get("pending_action_id", "")
             # A model call whose result was lost cannot be safely invented/reissued.
-            if "/model/" in pending:
+            if pending.rpartition("/")[0].endswith("/model"):
                 receipt = self.journal.get(pending)
                 if receipt and receipt["status"] == "succeeded":
                     self.graph.update_state(config, {"status": "running", "reason": ""}, as_node="context")
@@ -358,6 +365,9 @@ class ExperienceLoop:
 
     @staticmethod
     def _select_records(records, strategy, index=None):
+        if strategy == "indexed":
+            # Pointers never authorize a citation. Only fully displayed reads can.
+            return []
         if strategy == "reread":
             return [r for r in records if r["kind"] == "evidence" and r["status"] == "active"]
         if strategy == "retrieval":
@@ -398,34 +408,11 @@ class ExperienceLoop:
         return [r for r in records if r["status"] == "active"]
 
     def _recall(self, arguments, action_id, strategy="retrieval", subject=None, dimension=None):
-        snapshot = self.memory.snapshot()
-        # State-first runs keep the archive out of the default context, so an
-        # explicit recall is also the way to read the original evidence.
-        source = "reread" if strategy in {"state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"} else strategy
-        records = self._select_records(snapshot["records"], source)
-        for field, scope in (("subject", subject), ("dimension", dimension)):
-            if scope:
-                records = [r for r in records if r[field] == scope]
-            if arguments.get(field):
-                records = [r for r in records if r[field] == arguments[field]]
-        if arguments.get("kind") == "derived":
-            records = [r for r in records if r["kind"] != "evidence"]
-        elif arguments.get("kind"):
-            records = [r for r in records if r["kind"] == arguments["kind"]]
-        if arguments.get("id"):
-            records = [r for r in records if r["id"] == arguments["id"]]
-        limit = arguments.get("limit")
-        omitted = 0
-        if limit is not None:
-            # Asking for one dimension or a couple of records is how a state-first
-            # run keeps its fallback inside a tight context budget.
-            omitted = max(0, len(records) - limit)
-            records = records[-limit:]
-        # Historical/retracted entries remain explicitly labelled, never promoted.
-        return {"revision": snapshot["revision"], "records": records, "omitted_records": omitted}
+        return recall_window(self.memory, arguments, strategy=strategy,
+                             subject=subject, dimension=dimension)
 
     @staticmethod
-    def _observation_variants(observation):
+    def _observation_variants(observation, *, indexed=False):
         """Progressively smaller forms of one observation, largest first.
 
         A recall result is a structured list, so it is trimmed record by record
@@ -434,20 +421,26 @@ class ExperienceLoop:
         """
         yield observation
         result = observation.get("result")
-        if isinstance(result, dict) and isinstance(result.get("records"), list):
+        if (observation.get("tool") == "recall" and isinstance(result, dict)
+                and isinstance(result.get("records"), list)):
             records = result["records"]
-            for keep in range(min(len(records), 4), 0, -1):
-                kept = records[:keep]
-                kept_ids, _ = _result_record_ids({"records": kept})
-                yield {**observation,
-                       "result": {**result, "records": kept,
-                                  "omitted_records": len(records) - keep},
-                       "truncated": True,
+            newest = indexed or result.get("omitted_records", 0) > 0
+            sizes = (reversed(range(len(records))) if indexed
+                     else range(min(len(records) - 1, 4), 0, -1))
+            for keep in sizes:
+                trimmed = trim_recall(result, keep, newest=newest)
+                kept_ids, _ = _result_record_ids(trimmed)
+                yield {**observation, "result": trimmed, "truncated": True,
                        "result_ids": kept_ids,
-                       "result_ids_omitted": len(records) - keep}
+                       "result_ids_omitted": observation.get("result_ids_omitted", 0) + len(records) - keep}
+            if indexed:
+                return
         observation = {**observation, "result_ids": [],
                        "result_ids_omitted": observation.get("result_ids_omitted", 0)}
-        yield {**observation, "result": canonical(result)[:200], "truncated": True}
+        # Legacy recall may already be a prefix of the encoded full result.
+        prefix = (result if observation.get("tool") == "recall" and observation.get("truncated")
+                  and isinstance(result, str) else canonical(result))
+        yield {**observation, "result": prefix[:200], "truncated": True}
 
     def _context(self, state):
         if state["steps"] >= self.limits.max_steps:
@@ -456,14 +449,16 @@ class ExperienceLoop:
             return {"status": "budget_exhausted", "reason": "deadline reached between calls"}
         if state["input_tokens"] + state["output_tokens"] >= self.limits.max_reported_tokens:
             return {"status": "budget_exhausted", "reason": "reported-token limit reached"}
-        snapshot = self.memory.snapshot()
-        records = snapshot["records"]
-        for field in ("subject", "dimension"):
-            if state.get(field):
-                records = [r for r in records if r[field] == state[field]]
-        # Support summaries resolve against the whole store, not the scoped slice.
-        records = self._select_records(records, state["strategy"],
-                                       index={r["id"]: r for r in snapshot["records"]})
+        indexed = state["strategy"] == "indexed"
+        scope = {key: state.get(key) for key in ("subject", "dimension")}
+        if indexed:
+            snapshot = evidence_directory(self.memory, **scope)
+            records = []
+        else:
+            snapshot = self.memory.read_window(active_only=False, **scope)
+            # Resolve previews only against the run's own view of the archive.
+            records = self._select_records(snapshot["records"], state["strategy"],
+                                           index={r["id"]: r for r in snapshot["records"]})
         if state["strategy"] == "retrieval":
             terms = set(state["task"].lower().split())
             records.sort(key=lambda r: (len(terms & set(r["text"].lower().split())), r.get("created_revision", 0)), reverse=True)
@@ -487,7 +482,7 @@ class ExperienceLoop:
                 {"action_id": receipt["action_id"], "tool": receipt["tool"],
                  "status": receipt["status"], "arguments": receipt["arguments"],
                  "error": receipt["error"]}
-                for receipt in self.journal.pending(state["run_id"] + "/")
+                for receipt in self.journal.pending_for_run(state["run_id"])
             ],
             "observations": [], "omitted_observations": 0,
             "feedback": state["feedback"][-4:],
@@ -497,7 +492,15 @@ class ExperienceLoop:
                       for t in self.tools.values()],
         }
         limit = self.limits.max_context_chars
-        if state["strategy"] in {"state", "state_plus", "state_evidence", "state_filler", "state_evidence_mismatch"}:
+        if indexed:
+            context["instructions"] += (
+                " memory_index lists recent active evidence IDs and dimensions only. "
+                "Use recall with id for an original or limit for recent records (default 3). "
+                "Only complete evidence in displayed recall results may be cited."
+            )
+            context["memory_index"] = []
+            context["omitted_records"] = snapshot["omitted_records"] + len(snapshot["records"])
+        if state["strategy"] in STATE_STRATEGIES:
             policy = state.get("state_citations", "legacy")
             if policy != "legacy":
                 rule = (
@@ -524,7 +527,9 @@ class ExperienceLoop:
                     )
             # Conclusions stay small; the delta is how the agent notices what
             # appeared since it last decided, instead of re-reading the archive.
-            cursor = self.memory.read_cursor()
+            cursor = state.get("decision_cursor")
+            if cursor is None:  # Checkpoints saved before scoped cursors.
+                cursor = self.memory.read_cursor(**scope)
             fresh = [r for r in snapshot["records"] if r.get("created_revision", 0) > cursor]
             shown = fresh[-5:]
             context["since_last_decision"] = [
@@ -542,13 +547,28 @@ class ExperienceLoop:
         # can be larger than the whole budget; dropping it entirely would end the
         # run with "budget_exhausted" and no decision at all.
         for observation in reversed(state["observations"][-4:]):
-            for attempt in self._observation_variants(observation):
+            is_indexed_read = indexed and observation["tool"] == "recall"
+            if is_indexed_read and (not isinstance(observation["result"], dict)
+                                    or observation["result"]["revision"] != snapshot["revision"]):
+                # A successful old lookup is still in the journal, but the body
+                # may have been withdrawn since the last proposal.
+                context["omitted_observations"] += 1
+                continue
+            for attempt in self._observation_variants(observation, indexed=is_indexed_read):
                 trial = {**context, "observations": [attempt] + context["observations"]}
                 if len(canonical(trial)) <= limit:
                     context["observations"].insert(0, attempt)
                     break
             else:
                 context["omitted_observations"] += 1
+        if indexed:
+            # An explicitly requested body takes priority over optional hints.
+            for pointer in snapshot["records"]:
+                context["memory_index"].append(pointer)
+                context["omitted_records"] -= 1
+                if len(canonical(context)) > limit:
+                    context["memory_index"].pop()
+                    context["omitted_records"] += 1
         while context.get("since_last_decision") and len(canonical(context)) > limit:
             context["since_last_decision"].pop(0)
             context["new_records_omitted"] += 1
@@ -616,17 +636,18 @@ class ExperienceLoop:
 
     def _evidence_errors(self, decision, state):
         ids = decision.get("evidence_ids", [])
-        if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids):
+        if not isinstance(ids, list) or any(not isinstance(i, str) or not i.strip() for i in ids):
             return ["evidence_ids must be a list of record IDs"]
         if state.get("state_citations", "legacy") != "legacy":
             return self._state_citation_errors(decision, state, ids)
         errors = []
-        observed_actions = {o["action_id"] for o in state.get("observations", [])}
+        observed_actions = {o["action_id"] for o in state.get("observations", [])
+                            if state["strategy"] != "indexed" or o["tool"] != "recall"}
         # A state-first run reads originals through recall; those become citable
-        # only because the model actually saw them in this run.
+        # only while they are actually present in this decision input.
         recalled = {
             rid
-            for observation in state.get("observations", [])
+            for observation in state.get("context", {}).get("observations", [])
             if observation.get("tool") == "recall"
             for rid in _observation_record_ids(observation)
         }
@@ -635,8 +656,16 @@ class ExperienceLoop:
         shown_delta = {item.get("id") for item in state.get("context", {}).get("since_last_decision", [])}
         for evidence_id in ids:
             record = self.memory.get(evidence_id)
+            if (record and record["kind"] != "evidence"
+                    and (state.get("subject") or state.get("dimension"))):
+                visible = self.memory.read_window(record_id=evidence_id, subject=state.get("subject"),
+                                                  dimension=state.get("dimension"))["records"]
+                if not visible:
+                    errors.append(f"Evidence {evidence_id!r} is missing or no longer valid; re-evaluate using current evidence.")
+                    continue
             focus = state.get("focus_subject")
-            if record is not None and focus and record["subject"] != focus:
+            if record is not None and focus and record["subject"] != focus and all(
+                    not state.get(key) or record[key] == state[key] for key in ("subject", "dimension")):
                 # Another person's record is not evidence about this subject, even
                 # when it is active and visible in the archive.
                 errors.append(
@@ -670,7 +699,14 @@ class ExperienceLoop:
             if observation["tool"] == "recall"
             for rid in _observation_record_ids(observation)
         }
-        records = {r["id"]: r for r in self.memory.snapshot()["records"]} if ids else {}
+        # Follow only the declared support paths of cited records.
+        records = {}
+
+        def lookup(key):
+            if key not in records:
+                records[key] = self.memory.get(key)
+            return records[key]
+
         observed_actions = {o["action_id"] for o in state.get("observations", [])}
 
         def in_scope(record):
@@ -684,7 +720,7 @@ class ExperienceLoop:
         def has_live_sources(record_id, subject):
             key = (record_id, subject)
             if key not in checked:
-                record = records.get(record_id)
+                record = lookup(record_id)
                 # Records form a DAG. A false entry also fails closed on a cycle.
                 checked[key] = False
                 if record and record["status"] == "active" and record["subject"] == subject and in_scope(record):
@@ -698,7 +734,7 @@ class ExperienceLoop:
         errors = []
         valid_memory = False
         for evidence_id in ids:
-            record = records.get(evidence_id)
+            record = lookup(evidence_id)
             if record and has_live_sources(evidence_id, record["subject"]):
                 if (record["kind"] == "evidence" and evidence_id in recalled) or (
                     linked and record["kind"] != "evidence" and evidence_id in shown
@@ -737,8 +773,10 @@ class ExperienceLoop:
             if "limit" in recall_args and (type(recall_args["limit"]) is not int
                                            or not 1 <= recall_args["limit"] <= 10):
                 return self._repair(state, ["recall.limit must be an integer from 1 to 10."])
-            if "id" in recall_args and not isinstance(recall_args["id"], str):
-                return self._repair(state, ["recall.id must be a record ID string."])
+            for field in ("id", "subject", "dimension", "kind"):
+                if field in recall_args and (not isinstance(recall_args[field], str)
+                                             or not recall_args[field].strip()):
+                    return self._repair(state, [f"recall.{field} must be a nonblank string."])
         tool = self.tools[decision["tool"]]
         action_id = f"{state['run_id']}/tool/{state['steps']}"
         try:
@@ -849,10 +887,23 @@ class ExperienceLoop:
         obs_truncated = len(output) > obs_cap
         result_ids, result_ids_omitted = _visible_record_ids(
             receipt["result"], output[:obs_cap] if obs_truncated else output, obs_truncated)
+        displayed = output[:obs_cap] if obs_truncated else receipt["result"]
+        if obs_truncated and state["strategy"] == "indexed" and tool.name == "recall":
+            full = receipt["result"]
+            for keep in reversed(range(len(full["records"]))):
+                subset = trim_recall(full, keep, newest=True)
+                if len(canonical(subset)) <= obs_cap:
+                    displayed = subset
+                    result_ids, _ = _result_record_ids(subset)
+                    result_ids_omitted = len(full["records"]) - keep
+                    break
+            else:
+                # Even a structured empty envelope would overflow this cap.
+                displayed, result_ids, result_ids_omitted = "", [], len(full["records"])
         observation = {
             "action_id": state["pending_action_id"], "tool": tool.name,
-            "result": receipt["result"] if len(output) <= self.limits.max_observation_chars else output[:self.limits.max_observation_chars],
-            "truncated": len(output) > self.limits.max_observation_chars,
+            "result": displayed,
+            "truncated": obs_truncated,
             "result_sha256": hashlib.sha256(output.encode("utf-8")).hexdigest(),
             "result_ids": result_ids,
             "result_ids_omitted": result_ids_omitted,
@@ -909,7 +960,11 @@ class ExperienceLoop:
             # it so the next decision can actually be executed instead of being
             # verified again without ever running.
             return {**self._repair(state, errors), "terminal_action_id": ""}
-        # The agent has now faced everything up to this revision; the next run
-        # starts from here rather than replaying the same news.
-        self.memory.write_cursor(self.memory.revision)
+        if state["strategy"] in STATE_STRATEGIES:
+            try:
+                self.memory.write_cursor(state["memory_revision"], subject=state.get("subject"),
+                                         dimension=state.get("dimension"), require_current=True)
+            except RevisionConflict:
+                return {**self._repair(state, ["Memory changed before completion; refresh the proposal."]),
+                        "terminal_action_id": ""}
         return {"status": "completed", "reason": "completion checks passed", "answer": decision["answer"]}

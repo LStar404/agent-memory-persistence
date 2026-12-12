@@ -2,6 +2,8 @@ import json
 import re
 from uuid import uuid4
 
+from experience_loops.memory_access import evidence_directory
+
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
 _ASCII_WORD_RE = re.compile(r"[^a-z0-9]+")
 _PROVENANCE_PREFIX = "（别人说的，不是你自己的记录）"
@@ -73,8 +75,7 @@ def _visible(record, self_only):
 
 def _add_index(context, store, cap):
     # Metadata only. A directory entry never counts as a body read.
-    entries = [{"id": r["id"], "dimension": r["dimension"]}
-               for r in reversed(store.recent_evidence(6, self_only=True))]
+    entries = evidence_directory(store, self_only=True)["records"]
     context["memory_index"] = entries
     while entries and _context_bytes(context) > cap:
         entries.pop()
