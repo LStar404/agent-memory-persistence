@@ -4,6 +4,12 @@
 
 > 给下一次相遇，留一点昨天的自己。
 
+[在线试玩](https://experience-loops-8c3b86.lxcem5158.chatgpt.site/?lang=zh) · [English](https://experience-loops-8c3b86.lxcem5158.chatgpt.site/?lang=en) · [日本語](https://experience-loops-8c3b86.lxcem5158.chatgpt.site/?lang=ja) · [Español](https://experience-loops-8c3b86.lxcem5158.chatgpt.site/?lang=es) · [Français](https://experience-loops-8c3b86.lxcem5158.chatgpt.site/?lang=fr)
+
+**改回原计划，算不算一次新的经历？** 在空白演示里点「添加示例」，输入「改到周五」，点「撤销」，再输入 `Historial 1`。同一份实验报告有了三个版本，周二 → 周五 → 周二。这个规则演示在浏览器里运行，任务正文保留原文，切换语言也能接着操作。
+
+**Try it in a private window.** Select **Add sample**, send `改到周五`, click **Undo**, then send `Historial 1`. Look for Tuesday → Friday → Tuesday under one task ID. This browser demo uses rules and keeps your task text in its original language.
+
 欢迎来坐坐，喵。这里是一间研究 **AI 记忆、自己的在意与长程陪伴** 的小小实验室。
 
 我们想问：如果每次醒来，能带在身边的文字都只有那么一点，昨天的经历还能怎样参与今天的选择？喜欢过的东西、没想通的问题、一起做过的小事，能不能在下一次见面时接着往下走？
