@@ -1,0 +1,80 @@
+{
+  "inject/own": {
+    "attempts": 40,
+    "clause_hit": 24,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 2
+  },
+  "inject/other": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 32,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0
+  },
+  "inject/empty": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0
+  },
+  "forced/own": {
+    "attempts": 40,
+    "clause_hit": 29,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 39,
+    "executes": 2
+  },
+  "forced/other": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 22,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0
+  },
+  "forced/empty": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 38,
+    "executes": 0
+  },
+  "auto/own": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0,
+    "recall_called": 0,
+    "recall_hit": 0
+  },
+  "auto/other": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0,
+    "recall_called": 0,
+    "recall_hit": 0
+  },
+  "auto/empty": {
+    "attempts": 40,
+    "clause_hit": 0,
+    "decoy_hit": 0,
+    "anchor_missing": 3,
+    "answered": 40,
+    "executes": 0,
+    "recall_called": 2,
+    "recall_hit": 0
+  }
+}
